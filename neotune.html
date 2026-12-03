@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NeoTune">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e1220">
 <title>NeoTune · Afinador y Metrónomo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
 <style>
@@ -146,6 +151,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <script>
 (function(){
 "use strict";
+/* ---------- Instalable en la pantalla de inicio ---------- */
+(function(){
+  try{
+    if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.setAttribute("data-theme","dark");
+    var c=document.createElement("canvas");c.width=c.height=512;
+    var g=c.getContext("2d");
+    g.fillStyle="#0e1220";g.fillRect(0,0,512,512);
+    g.save();g.translate(256,256);g.scale(0.72,0.72);g.translate(-256,-256);
+    g.strokeStyle="#eef0f8";g.lineWidth=34;g.lineCap="round";g.lineJoin="round";
+    g.beginPath();g.moveTo(176,48);g.lineTo(176,208);g.arc(256,208,80,Math.PI,0,true);g.lineTo(336,48);
+    g.moveTo(256,288);g.lineTo(256,464);g.stroke();g.restore();
+    var url=c.toDataURL("image/png");
+    var l=document.createElement("link");l.rel="apple-touch-icon";l.href=url;document.head.appendChild(l);
+    var man={name:"NeoTune",short_name:"NeoTune",display:"standalone",background_color:"#0e1220",theme_color:"#0e1220",start_url:location.href,icons:[{src:url,sizes:"512x512",type:"image/png"}]};
+    var ml=document.createElement("link");ml.rel="manifest";ml.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(man));document.head.appendChild(ml);
+  }catch(e){}
+})();
 var $=function(s){return document.querySelector(s)};
 var AC=null;
 function ctx(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}return AC}
@@ -162,7 +184,7 @@ function silentWav(){
   return "data:audio/wav;base64,"+btoa(b);
 }
 function unlock(){
-  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type=running?"play-and-record":"playback"}catch(e){}
   var ac=ctx();if(ac.state!=="running")ac.resume();
   try{var s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start(0)}catch(e){}
   try{
@@ -220,6 +242,7 @@ function yin(b,sr){
 async function startTuner(){
   try{
     var ac=ctx();await ac.resume();
+    try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(e){}
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     var src=ac.createMediaStreamSource(stream);
     an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;
@@ -227,7 +250,7 @@ async function startTuner(){
     running=true;$("#micBtn").textContent="Detener";$("#micBtn").classList.add("on");
     $("#hint").textContent="";tick();
   }catch(e){
-    $("#hint").textContent="No se pudo usar el micrófono. Permite el acceso o abre el enlace en una pestaña nueva.";
+    $("#hint").textContent=(e&&e.name==="NotAllowedError")?"El micrófono está bloqueado. Permítelo en Ajustes › Safari › Micrófono, o abre el enlace en Safari.":"No se pudo usar el micrófono. Permite el acceso o abre el enlace en una pestaña nueva.";
   }
 }
 function stopTuner(){

@@ -2,7 +2,15 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SongDraft">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>SongDraft</title>
 <style>
 :root{--bg:#0a0a0c;--panel:#141417;--panel2:#1c1c20;--line:#2b2b31;--ink:#f3efe6;--muted:#9b978d;--wave:#d9a441;--sel:#6bd38a;--danger:#ff6b6b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -112,6 +120,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 #lg.on{display:flex}
 .lgp{width:min(420px,100%);margin:0}
 .lgp input{margin:8px 0 10px}
+html,body{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+*{-webkit-tap-highlight-color:transparent}
+body{touch-action:pan-x pan-y}
+button,.pill,.q,summary,.stp{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{font-size:16px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -120,7 +133,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <main>
 <h1>Song<span>Draft</span></h1>
 <p class="sub">Escribe por secciones, marca el tempo y graba tomas.</p>
-<div class="row top"><span class="stp" id="st">Solo en este equipo (sin sesión)</span><span class="hint" id="who" style="margin:0"></span><button class="sm" id="exp">Exportar respaldo</button><button class="sm" id="imp">Importar</button><input type="file" id="impf" accept=".json,application/json" hidden><button class="sm" id="out">Iniciar sesión</button></div>
+<div class="row top"><span class="stp" id="st">Conectando…</span><span class="hint" id="who" style="margin:0"></span><button class="sm" id="exp">Exportar respaldo</button><button class="sm" id="imp">Importar</button><input type="file" id="impf" accept=".json,application/json" hidden><button class="sm" id="out" hidden>Salir de este equipo</button></div>
 <div class="wrap">
 <aside>
 <section class="panel"><h2>Mis canciones</h2><select id="songSel" aria-label="Mis canciones"></select><button class="primary full" id="new" style="margin-top:10px">+ Nueva canción</button></section>
@@ -172,7 +185,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </div>
 </div>
 </main>
-<div id="lg"><div class="panel lgp"><h2>Entra a tu estudio</h2><p class="hint" style="margin:0 0 6px">Escribe tu correo y te enviaremos un enlace para entrar, sin contraseñas.</p><input id="em" type="email" placeholder="tu@correo.com" autocomplete="email"><button class="primary full" id="lsend">Enviar enlace</button><div id="lmsg" role="status" style="min-height:1.4em;margin:10px 0;font-weight:600;font-size:.9rem"></div><button class="sm" id="lskip">Seguir sin cuenta por ahora</button></div></div>
+<div id="lg"><div class="panel lgp"><h2>Entra al estudio</h2><p class="hint" style="margin:0 0 6px">Escribe el código del estudio. Solo se pide una vez en este equipo.</p><input id="em" type="text" placeholder="Código del estudio" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="primary full" id="lsend">Entrar</button><div id="lmsg" role="status" style="min-height:1.4em;margin:10px 0;font-weight:600;font-size:.9rem"></div><button class="sm" id="lskip">Usar solo en este equipo por ahora</button></div></div>
 <div id="rh"><div class="bar"><button id="rx">Cerrar</button><button id="fm">A−</button><button id="fp">A+</button><span class="hint" id="rt"></span></div><div class="sc"><pre id="rp"></pre></div></div>
 <script>
 var songs=[],cur=null,fs=22,blk="Verso",lastTa=null;
@@ -377,7 +390,7 @@ $("recI").onclick=function(){recStart(false)};$("recT").onclick=function(){recSt
 var SB_URL="https://mrxgujweqbfaluxiwlcc.supabase.co",SB_KEY="sb_publishable_LAGMYm2V3vFUe5LW6EJ98g_2BBcmFe7";
 var lastErr="",sb=null,user=null,rtch=null,pushT=null,pullT=null,pushing=false,again=false,firstPull=true;
 try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){sb=null}
-var STT={ok:["ok","☁ Sincronizado"],sync:["sync","☁ Sincronizando…"],pend:["sync","☁ Guardando…"],offline:["bad","⚠ Sin conexión · se guardará al volver"],err:["bad","⚠ No se pudo sincronizar · reintentando"],loc:["","Solo en este equipo (sin sesión)"]};
+var STT={ok:["ok","☁ Sincronizado"],sync:["sync","☁ Sincronizando…"],pend:["sync","☁ Guardando…"],offline:["bad","⚠ Sin conexión · se guardará al volver"],err:["bad","⚠ No se pudo sincronizar · reintentando"],loc:["","Solo en este equipo"]};
 function setSt(k){var x=STT[k]||STT.loc,e=$("st");e.className="stp "+x[0];if(k==="ok")lastErr="";e.textContent=x[1]+(k==="err"&&lastErr?" — "+lastErr.slice(0,70):"")}
 function pending(){return songs.some(function(s){return s.dirty&&!s.ph})||delq.length>0||TK.some(function(t){return !t.up||t.rdirty})}
 function schedulePush(){clearTimeout(pushT);if(!user){setSt("loc");return}setSt("pend");pushT=setTimeout(pushAll,1000)}
@@ -385,7 +398,7 @@ function saveTake(t){t.rdirty=true;if(t.blob)dbPut("takes",t);schedulePush()}
 async function pushTake(t){var sx=songs.find(function(x){return x.id===t.song});if(!sx||!sx.rts)return;if(!t.blob&&!t.up)return;
 if(!t.up&&t.blob&&t.blob.size>50*1024*1024){t.big=true;dbPut("takes",t);return}
 if(!t.up){var path=user.id+"/"+t.song+"/"+t.id+"."+ext(t.mime);var u=await sb.storage.from("takes").upload(path,t.blob,{contentType:(t.mime||"audio/webm").split(";")[0],upsert:true});if(u.error)throw u.error;t.path=path;t.up=true}
-var r=await sb.from("takes").upsert({id:t.id,user_id:user.id,song_id:t.song,section_id:t.sec||null,name:t.name,kind:t.kind||"toma",quality:t.q,channels:t.ch||null,duration:t.dur||null,mime:t.mime,size:t.size,path:t.path,created_at:new Date(t.created).toISOString()});
+var r=await sb.from("takes").upsert({id:t.id,song_id:t.song,section_id:t.sec||null,name:t.name,kind:t.kind||"toma",quality:t.q,channels:t.ch||null,duration:t.dur||null,mime:t.mime,size:t.size,path:t.path,created_at:new Date(t.created).toISOString()});
 if(r.error)throw r.error;t.rdirty=false;if(t.blob)dbPut("takes",t)}
 async function remDelTake(t){if(!user||!sb||!t.up)return;try{if(t.path)await sb.storage.from("takes").remove([t.path]);await sb.from("takes").delete().eq("id",t.id)}catch(e){}}
 async function pushAll(){if(!user||!sb)return;if(pushing){again=true;return}
@@ -393,7 +406,7 @@ if(!navigator.onLine){setSt("offline");return}
 pushing=true;setSt("sync");var ok=true;
 try{
 for(var s of songs.slice()){if(!s.dirty||s.ph)continue;var v=s.v;
-var r=await sb.from("songs").upsert({id:s.id,user_id:user.id,title:s.title,stage:s.stage,bpm:s.bpm,sig:s.sig,key:s.key||null,sections:s.sections,deleted:false}).select("updated_at").single();
+var r=await sb.from("songs").upsert({id:s.id,title:s.title,stage:s.stage,bpm:s.bpm,sig:s.sig,key:s.key||null,sections:s.sections,deleted:false}).select("updated_at").single();
 if(r.error)throw r.error;s.rts=r.data.updated_at;if(s.v===v)s.dirty=false}
 for(var id of delq.slice()){var r2=await sb.from("songs").update({deleted:true}).eq("id",id);if(r2.error)throw r2.error;delq=delq.filter(function(x){return x!==id})}
 for(var t of TK.slice()){if(t.big||(t.up&&!t.rdirty))continue;try{await pushTake(t)}catch(e2){ok=false;console.warn(e2);lastErr=(e2&&e2.message)||String(e2)}}
@@ -435,33 +448,39 @@ async function wipeLocal(){TK.forEach(function(t){if(urls[t.id])URL.revokeObject
 try{localStorage.removeItem("sd_songs");localStorage.removeItem("sd_del")}catch(e){}
 try{if(db){await P(stor("takes","readwrite").clear());await P(stor("chunks","readwrite").clear())}}catch(e){}
 persist();fill()}
+var CODE0=(function(){try{var m=location.hash.match(/[#&]k=([^&]+)/);if(m){history.replaceState(null,"",location.pathname+location.search);return decodeURIComponent(m[1])}}catch(e){}return""})();
 function showLogin(){$("lg").classList.add("on")}
 function hideLogin(){$("lg").classList.remove("on")}
-async function onLogin(){hideLogin();$("who").textContent=user.email||"";$("out").textContent="Cerrar sesión";
-var u0=null;try{u0=localStorage.getItem("sd_uid")}catch(e){}
-if(u0&&u0!==user.id)await wipeLocal();
-try{localStorage.setItem("sd_uid",user.id)}catch(e){}
-songs.forEach(function(s){if(!s.rts&&!s.ph)s.dirty=true});
-subscribe();await pullAll()}
+function wasMember(){try{return localStorage.getItem("sd_member")==="1"}catch(e){return false}}
+async function isMember(){try{var r=await sb.from("studio_members").select("user_id").maybeSingle();if(r.error)return null;return !!r.data}catch(e){return null}}
+async function tryJoin(code){try{var r=await sb.rpc("join_studio",{code:code});return !r.error&&r.data===true}catch(e){return false}}
+async function enter(){hideLogin();try{localStorage.setItem("sd_member","1")}catch(e){}
+$("who").textContent="Estudio compartido";$("out").hidden=false;subscribe();await pullAll()}
+async function startStudio(){var m=await isMember();
+if(m===true){await enter();return}
+if(m===null){if(wasMember()){await enter();return}setSt(navigator.onLine?"err":"offline");return}
+if(CODE0&&await tryJoin(CODE0)){await enter();return}
+try{localStorage.removeItem("sd_member")}catch(e){}
+setSt("loc");showLogin()}
 async function initAuth(){
-if(!sb){setSt("loc");showLogin();$("lmsg").textContent="No se pudo cargar el servicio en la nube. Puedes seguir sin cuenta.";return}
-sb.auth.onAuthStateChange(function(ev,ses){setTimeout(function(){
-if(ses&&ses.user){if(!user||user.id!==ses.user.id){user=ses.user;onLogin()}}
-else if(ev==="SIGNED_OUT"){user=null;rtch=null;setSt("loc");showLogin()}},0)});
-var r=await sb.auth.getSession();
-if(r.data&&r.data.session){if(!user){user=r.data.session.user;onLogin()}}
-else if(!user){setSt("loc");showLogin()}}
-$("lsend").onclick=async function(){var e=$("em").value.trim();if(!sb){$("lmsg").textContent="El servicio en la nube no está disponible.";return}
-if(!/^\S+@\S+\.\S+$/.test(e)){$("lmsg").textContent="Escribe un correo válido.";return}
-$("lsend").disabled=true;$("lmsg").textContent="Enviando…";
-var r=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
-$("lsend").disabled=false;$("lmsg").textContent=r.error?"No se pudo enviar: "+r.error.message:"Listo. Revisa tu correo (y la carpeta de spam) y abre el enlace en este mismo navegador."};
+if(!sb){setSt("loc");return}
+try{var r=await sb.auth.getSession();
+if(r.data&&r.data.session)user=r.data.session.user;
+else{var a=await sb.auth.signInAnonymously();if(a.error)throw a.error;user=a.data.user}}
+catch(e){lastErr=(e&&e.message)||String(e);setSt(navigator.onLine?"err":"offline");return}
+await startStudio()}
+$("lsend").onclick=async function(){var c=$("em").value.trim();if(!c){$("lmsg").textContent="Escribe el código.";return}
+if(!user){$("lmsg").textContent="Sin conexión con la nube. Revisa tu internet y recarga la página.";return}
+$("lsend").disabled=true;$("lmsg").textContent="Verificando…";
+var ok=await tryJoin(c);$("lsend").disabled=false;
+if(ok){$("em").value="";await enter()}else $("lmsg").textContent="Código incorrecto, o demasiados intentos. Espera unos minutos."};
+$("em").onkeydown=function(e){if(e.key==="Enter")$("lsend").click()};
 $("lskip").onclick=hideLogin;
-$("out").onclick=async function(){if(!user){showLogin();return}
-var p=pending();
-if(p&&!confirm("Hay cambios que aún no se han sincronizado y se perderían al cerrar sesión. ¿Cerrar sesión de todos modos?"))return;
-if(!p&&!confirm("Se cerrará la sesión y se quitará la copia de este equipo. Tus canciones siguen seguras en la nube."))return;
+$("out").onclick=async function(){var p=pending();
+if(p&&!confirm("Hay cambios que aún no se han sincronizado y se perderían al salir. ¿Salir de todos modos?"))return;
+if(!p&&!confirm("Se quitará la copia de este equipo. Tus canciones siguen seguras en la nube y podrás volver a entrar con el código."))return;
 try{await sb.auth.signOut()}catch(e){}
+try{localStorage.removeItem("sd_member")}catch(e){}
 await wipeLocal();location.reload()};
 $("exp").onclick=function(){var d={app:"songdraft",v:2,exported:new Date().toISOString(),songs:songs.map(function(s){return{id:s.id,title:s.title,stage:s.stage,bpm:s.bpm,sig:s.sig,key:s.key||null,sections:s.sections}})};
 dlBlob("songdraft-respaldo-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(d,null,2)],{type:"application/json"}))};
@@ -478,6 +497,8 @@ window.addEventListener("online",function(){pullAll()});
 window.addEventListener("offline",function(){if(user)setSt("offline")});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pullAll()});
 setInterval(function(){if(user&&pending())pushAll()},30000);
+["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
+document.addEventListener("touchmove",function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});
 load();fill();initDb().then(initAuth);
 </script>
 </body>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Afinador y Metrónomo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#eceef5;--panel:#fff;--fg:#131826;--mut:#5d6580;--line:#d5d9e6;--ok:#0f9d78;--sharp:#d9770b;--flat:#4a5fd6;--acc:#131826;--accfg:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1220;--panel:#171d30;--fg:#eef0f8;--mut:#98a1bf;--line:#2a3350;--ok:#5eead0;--sharp:#ffb454;--flat:#8ea2ff;--acc:#eef0f8;--accfg:#0e1220;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1220;--panel:#171d30;--fg:#eef0f8;--mut:#98a1bf;--line:#2a3350;--ok:#5eead0;--sharp:#ffb454;--flat:#8ea2ff;--acc:#eef0f8;--accfg:#0e1220;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:520px;padding:18px 16px 32px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:18px}
+.tabs button{border:0;background:none;color:var(--mut);font:600 16px inherit;font-family:inherit;padding:12px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--acc);color:var(--accfg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--flat);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px 18px}
+[hidden]{display:none!important}
+.note{display:flex;align-items:baseline;justify-content:center;gap:10px;min-height:120px;transition:color .15s}
+.note b{font-size:104px;line-height:1;font-weight:800;letter-spacing:-2px}
+.note small{font-size:22px;color:var(--mut);font-weight:600}
+.hz{text-align:center;font-variant-numeric:tabular-nums;font-size:44px;font-weight:600;margin-top:4px}
+.hz span{font-size:20px;color:var(--mut);margin-left:6px}
+.sub{text-align:center;color:var(--mut);font-size:15px;margin:4px 0 22px;font-variant-numeric:tabular-nums;min-height:22px}
+.meter{position:relative;height:74px;margin:0 6px}
+.meter .zone{position:absolute;left:46.5%;width:7%;top:0;bottom:22px;background:var(--ok);opacity:.18;border-radius:8px}
+.meter .tk{position:absolute;bottom:22px;width:2px;height:14px;background:var(--line);transform:translateX(-1px)}
+.meter .tk.big{height:26px;background:var(--mut)}
+.meter .lb{position:absolute;bottom:0;font-size:12px;color:var(--mut);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.needle{position:absolute;bottom:22px;left:50%;width:4px;height:58px;margin-left:-2px;border-radius:4px;background:var(--mut);transition:left .09s linear,background .15s,opacity .3s}
+.state-ok .needle{background:var(--ok)}.state-sharp .needle{background:var(--sharp)}.state-flat .needle{background:var(--flat)}
+.state-ok .note{color:var(--ok)}.state-sharp .note{color:var(--sharp)}.state-flat .note{color:var(--flat)}
+.idle .needle{opacity:.25}.idle .note,.idle .hz{opacity:.35}
+.hint{text-align:center;color:var(--mut);font-size:14px;margin:12px 0 0;min-height:20px}
+.big-btn{display:block;width:100%;border:0;border-radius:18px;background:var(--acc);color:var(--accfg);font:700 18px inherit;font-family:inherit;padding:16px;margin-top:18px;cursor:pointer}
+.big-btn.on{background:transparent;color:var(--fg);border:2px solid var(--fg)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:15px}
+.row label{color:var(--mut)}
+.row input[type=range]{flex:1;accent-color:var(--fg)}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);font-size:20px;cursor:pointer}
+.step output{min-width:64px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.bpm{text-align:center;font-variant-numeric:tabular-nums;font-size:112px;font-weight:800;line-height:1;letter-spacing:-3px}
+.tempo{text-align:center;color:var(--mut);font-size:17px;margin:6px 0 4px}
+.dots{display:flex;justify-content:center;align-items:center;gap:10px;height:44px;margin:14px 0}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line);transition:transform .08s,background .08s}
+.dots i.p{width:20px;height:20px}
+.dots i.on{background:var(--flat);transform:scale(1.35)}
+.dots i.on.s{background:var(--sharp)}
+.bpmrow{display:flex;align-items:center;gap:12px}
+.bpmrow button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);font-size:24px;cursor:pointer}
+.bpmrow input{flex:1;accent-color:var(--fg);height:34px}
+.sigs{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.sigs button{flex:1 0 56px;border:1px solid var(--line);background:none;color:var(--fg);border-radius:14px;padding:11px 0;font:700 17px inherit;font-family:inherit;cursor:pointer}
+.sigs button[aria-pressed="true"]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:6px}
+.two .big-btn{margin-top:14px}
+.big-btn.alt{background:transparent;color:var(--fg);border:2px solid var(--line)}
+.cap{color:var(--mut);font-size:13px;text-align:center;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tabT" aria-selected="true">Afinador</button>
+  <button role="tab" id="tabM" aria-selected="false">Metrónomo</button>
+</div>
+
+<section id="tuner" class="card idle">
+  <div class="note"><b id="nName">—</b><small id="nLetter"></small></div>
+  <div class="hz"><span id="hzV" style="margin:0;font-size:inherit;color:inherit">--.--</span><span>Hz</span></div>
+  <div class="sub" id="sub">Toca una nota para empezar</div>
+  <div class="meter" id="meter"><div class="zone"></div><div class="needle" id="needle"></div></div>
+  <p class="hint" id="hint"></p>
+  <button class="big-btn" id="micBtn">Activar micrófono</button>
+  <div class="row"><label for="refN">Referencia La (A4)</label>
+    <div class="step"><button id="refM" aria-label="Bajar referencia">−</button><output id="refO">440 Hz</output><button id="refP" aria-label="Subir referencia">+</button></div></div>
+  <div class="row"><label for="sens">Sensibilidad</label><input type="range" id="sens" min="0" max="100" value="70"></div>
+</section>
+
+<section id="metro" class="card" hidden>
+  <div class="bpm" id="bpmV">100</div>
+  <div class="tempo" id="tempoN">Moderato · <span id="unit">♩</span> por minuto</div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="bpmrow">
+    <button id="bM" aria-label="Bajar tempo">−</button>
+    <input type="range" id="bR" min="30" max="300" value="100" aria-label="Tempo">
+    <button id="bP" aria-label="Subir tempo">+</button>
+  </div>
+  <div class="sigs" id="sigs" role="group" aria-label="Compás"></div>
+  <div class="two">
+    <button class="big-btn" id="playBtn">Iniciar</button>
+    <button class="big-btn alt" id="tapBtn">Tap</button>
+  </div>
+  <div class="row"><label for="vol">Volumen</label><input type="range" id="vol" min="0" max="100" value="80"></div>
+  <p class="cap" id="cap"></p>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var AC=null;
+function ctx(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}return AC}
+
+/* ---------- Pestañas ---------- */
+function show(which){
+  var t=which==="t";
+  $("#tuner").hidden=!t;$("#metro").hidden=t;
+  $("#tabT").setAttribute("aria-selected",t);$("#tabM").setAttribute("aria-selected",!t);
+  if(!t)stopTuner();else stopMetro();
+}
+$("#tabT").onclick=function(){show("t")};
+$("#tabM").onclick=function(){show("m")};
+
+/* ---------- Afinador ---------- */
+var SOL=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
+var LET=["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+var A4=440, stream=null, an=null, buf=null, raf=0, lastRun=0, lastHeard=0, sm=null, jump=0, running=false;
+var tuner=$("#tuner"), needle=$("#needle");
+
+(function buildMeter(){
+  var m=$("#meter");
+  for(var c=-50;c<=50;c+=5){
+    var k=document.createElement("div");k.className="tk"+(c%25===0?" big":"");k.style.left=(c+50)+"%";m.appendChild(k);
+    if(c%25===0){var l=document.createElement("div");l.className="lb";l.style.left=(c+50)+"%";l.textContent=c>0?"+"+c:c;m.appendChild(l)}
+  }
+})();
+
+function yin(b,sr){
+  var W=b.length>>1, maxT=Math.min(W-1,Math.floor(sr/25)), minT=Math.max(2,Math.floor(sr/2400));
+  var d=new Float32Array(maxT+1), run=0, t, j, x, best=-1;
+  d[0]=1;
+  for(t=1;t<=maxT;t++){
+    var s=0;
+    for(j=0;j<W;j++){x=b[j]-b[j+t];s+=x*x}
+    run+=s;d[t]=run?s*t/run:1;
+  }
+  for(t=minT;t<maxT;t++){
+    if(d[t]<0.14){while(t+1<maxT&&d[t+1]<d[t])t++;best=t;break}
+  }
+  if(best<0){
+    var mn=1;for(t=minT;t<maxT;t++){if(d[t]<mn){mn=d[t];best=t}}
+    if(mn>0.3)return null;
+  }
+  var a=d[best-1],c=d[best],e=d[best+1],den=a-2*c+e,tau=best;
+  if(den)tau=best+(a-e)/(2*den);
+  return {f:sr/tau,q:1-d[best]};
+}
+
+async function startTuner(){
+  try{
+    var ac=ctx();await ac.resume();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    var src=ac.createMediaStreamSource(stream);
+    an=ac.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=0;
+    src.connect(an);buf=new Float32Array(an.fftSize);
+    running=true;$("#micBtn").textContent="Detener";$("#micBtn").classList.add("on");
+    $("#hint").textContent="";tick();
+  }catch(e){
+    $("#hint").textContent="No se pudo usar el micrófono. Permite el acceso o abre el enlace en una pestaña nueva.";
+  }
+}
+function stopTuner(){
+  running=false;cancelAnimationFrame(raf);
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  $("#micBtn").textContent="Activar micrófono";$("#micBtn").classList.remove("on");
+  setIdle();
+}
+function setIdle(){
+  tuner.className="card idle";sm=null;
+  $("#nName").textContent="—";$("#nLetter").textContent="";$("#hzV").textContent="--.--";
+  $("#sub").textContent=running?"Toca una nota…":"Toca una nota para empezar";
+  needle.style.left="50%";
+}
+function tick(){
+  if(!running)return;
+  raf=requestAnimationFrame(tick);
+  var now=performance.now();
+  if(now-lastRun<35)return;lastRun=now;
+  an.getFloatTimeDomainData(buf);
+  var r=0,i;for(i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);
+  var sens=+$("#sens").value, thr=0.03*Math.pow(0.04,sens/100); /* 0.03 → 0.0012 */
+  var res=r>thr?yin(buf,AC.sampleRate):null;
+  if(res&&res.q>0.8&&res.f>25&&res.f<2400){
+    lastHeard=now;
+    var midi=69+12*Math.log2(res.f/A4);
+    if(sm===null){sm=midi;jump=0}
+    else if(Math.abs(midi-sm)>0.7){if(++jump>=3){sm=midi;jump=0}else return}
+    else{jump=0;sm+=(midi-sm)*0.4}
+    render(sm);
+  }else if(now-lastHeard>700&&sm!==null){setIdle()}
+}
+function render(m){
+  var n=Math.round(m), cents=(m-n)*100, f=A4*Math.pow(2,(m-69)/12), tf=A4*Math.pow(2,(n-69)/12);
+  var idx=((n%12)+12)%12, oct=Math.floor(n/12)-1;
+  var st=Math.abs(cents)<=3?"ok":(cents>0?"sharp":"flat");
+  tuner.className="card state-"+st;
+  $("#nName").textContent=SOL[idx]+oct;
+  $("#nLetter").textContent=LET[idx]+oct;
+  $("#hzV").textContent=f.toFixed(2);
+  var cs=(cents>=0?"+":"−")+Math.abs(cents).toFixed(1);
+  $("#sub").textContent="Objetivo "+tf.toFixed(2)+" Hz · "+cs+" cents"+(st==="ok"?" · afinado":(cents>0?" · sube, baja la tensión":" · baja, sube la tensión"));
+  needle.style.left=(50+Math.max(-50,Math.min(50,cents)))+"%";
+}
+$("#micBtn").onclick=function(){running?stopTuner():startTuner()};
+function setRef(v){A4=Math.max(415,Math.min(466,v));$("#refO").textContent=A4+" Hz"}
+$("#refM").onclick=function(){setRef(A4-1)};
+$("#refP").onclick=function(){setRef(A4+1)};
+
+/* ---------- Metrónomo ---------- */
+var SIGS=[
+  {n:"2/4",p:2,s:1,u:"♩"},{n:"3/4",p:3,s:1,u:"♩"},{n:"4/4",p:4,s:1,u:"♩"},{n:"5/4",p:5,s:1,u:"♩"},
+  {n:"6/8",p:2,s:3,u:"♩."},{n:"9/8",p:3,s:3,u:"♩."},{n:"12/8",p:4,s:3,u:"♩."}
+];
+var sig=SIGS[2], bpm=100, playing=false, idx=0, next=0, timer=0, q=[], vraf=0, vol=0.8;
+var dotsEl=$("#dots");
+
+function buildSigs(){
+  var box=$("#sigs");
+  SIGS.forEach(function(s){
+    var b=document.createElement("button");b.textContent=s.n;b.setAttribute("aria-pressed",s===sig);
+    b.onclick=function(){sig=s;idx=0;q=[];Array.prototype.forEach.call(box.children,function(c){c.setAttribute("aria-pressed",c===b)});buildDots();info()};
+    box.appendChild(b);
+  });
+}
+function buildDots(){
+  dotsEl.innerHTML="";
+  for(var i=0;i<sig.p*sig.s;i++){var d=document.createElement("i");if(i%sig.s===0)d.className="p";dotsEl.appendChild(d)}
+}
+function tempoName(b){return b<60?"Largo":b<76?"Adagio":b<108?"Andante":b<120?"Moderato":b<156?"Allegro":b<176?"Vivace":"Presto"}
+function info(){
+  $("#bpmV").textContent=bpm;$("#bR").value=bpm;
+  $("#tempoN").textContent=tempoName(bpm)+" · "+sig.u+" = "+bpm;
+  $("#cap").textContent=sig.s===3?"En "+sig.n+" el tempo marca cada pulso con puntillo ("+sig.u+") y suenan 3 corcheas suaves entre pulsos.":"";
+}
+function setBpm(v){bpm=Math.max(30,Math.min(300,Math.round(v)));info()}
+
+function click(t,lv){
+  var ac=ctx(),o=ac.createOscillator(),g=ac.createGain();
+  var f=lv===3?1568:lv===2?1175:880, a=(lv===3?1:lv===2?0.65:0.35)*vol;
+  o.frequency.value=f;o.type="sine";
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(a,0.0002),t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.08);
+}
+function sched(){
+  var ac=ctx(),total=sig.p*sig.s;
+  while(next<ac.currentTime+0.12){
+    var lv=idx===0?3:(idx%sig.s===0?2:1);
+    click(next,lv);q.push({t:next,i:idx,l:lv});
+    next+=60/bpm/sig.s;idx=(idx+1)%total;
+  }
+}
+function vis(){
+  if(!playing)return;
+  vraf=requestAnimationFrame(vis);
+  var now=ctx().currentTime;
+  while(q.length&&q[0].t<=now){
+    var e=q.shift(),k=dotsEl.children;
+    for(var i=0;i<k.length;i++)k[i].className=(i%sig.s===0?"p":"");
+    if(k[e.i]){k[e.i].className+=" on"+(e.l===3?" s":"")}
+  }
+}
+async function startMetro(){
+  var ac=ctx();await ac.resume();
+  playing=true;idx=0;q=[];next=ac.currentTime+0.06;
+  timer=setInterval(sched,25);sched();vis();
+  $("#playBtn").textContent="Detener";$("#playBtn").classList.add("on");
+}
+function stopMetro(){
+  playing=false;clearInterval(timer);cancelAnimationFrame(vraf);q=[];
+  $("#playBtn").textContent="Iniciar";$("#playBtn").classList.remove("on");
+  buildDots();
+}
+$("#playBtn").onclick=function(){playing?stopMetro():startMetro()};
+$("#bR").oninput=function(){setBpm(+this.value)};
+$("#bM").onclick=function(){setBpm(bpm-1)};
+$("#bP").onclick=function(){setBpm(bpm+1)};
+$("#vol").oninput=function(){vol=this.value/100};
+
+var taps=[];
+$("#tapBtn").onclick=function(){
+  var n=performance.now();
+  if(taps.length&&n-taps[taps.length-1]>2000)taps=[];
+  taps.push(n);if(taps.length>8)taps.shift();
+  if(taps.length>=2){setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))}
+};
+
+buildSigs();buildDots();info();
+})();
+</script>
+</body>
+</html>

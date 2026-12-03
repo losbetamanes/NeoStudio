@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Afinador y Metrónomo</title>
+<title>NeoTune · Afinador y Metrónomo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
 <style>
 :root{--bg:#eceef5;--panel:#fff;--fg:#131826;--mut:#5d6580;--line:#d5d9e6;--ok:#0f9d78;--sharp:#d9770b;--flat:#4a5fd6;--acc:#131826;--accfg:#fff;
@@ -11,6 +11,34 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1220;--panel:#171d30;--fg:#eef0f8;--mut:#98a1bf;--line:#2a3350;--ok:#5eead0;--sharp:#ffb454;--flat:#8ea2ff;--acc:#eef0f8;--accfg:#0e1220;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0e1220;--panel:#171d30;--fg:#eef0f8;--mut:#98a1bf;--line:#2a3350;--ok:#5eead0;--sharp:#ffb454;--flat:#8ea2ff;--acc:#eef0f8;--accfg:#0e1220;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bad:#d62f3f;--ok:#12a150}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bad:#ff5a6b;--ok:#3ddc84}}
+:root[data-theme="dark"]{--bad:#ff5a6b;--ok:#3ddc84}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 16px}
+.brand svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.brand h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px}
+.ind{position:relative;height:64px;margin:-12px 0 10px}
+.ind svg{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;fill:none;opacity:0;transform:scale(.7);transition:opacity .15s,transform .15s}
+.aup,.adn{stroke:var(--bad);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.aok circle{fill:var(--ok);stroke:none}
+.ind.up .aup,.ind.down .adn,.ind.ok .aok{opacity:1;transform:none}
+.piano{position:relative;height:100px;margin:22px 0 0}
+.piano button{position:absolute;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);font-family:inherit;font-weight:600;letter-spacing:.03em;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .12s,color .12s,box-shadow .12s}
+.piano .w{bottom:0;width:calc(100%/7 - 8px);background:#f4f5fa;color:#131826;font-size:16px}
+.piano .b{top:0;width:9.6%;background:#1a2036;color:#eef0f8;border-color:#3a4466;font-size:14px}
+.piano i{font-style:normal;font-size:.72em;margin-left:1px;opacity:.85}
+.piano button.act{background:var(--flat);color:#fff;border-color:var(--flat);box-shadow:0 0 0 5px color-mix(in srgb,var(--flat) 28%,transparent)}
+.oct{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px}
+.oct button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--fg);font:600 22px inherit;font-family:inherit;cursor:pointer}
+.oct span{min-width:140px;text-align:center;color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.pre{display:flex;justify-content:center;gap:2px;margin-top:12px}
+.pre button{border:0;background:none;color:var(--mut);font:500 13px inherit;font-family:inherit;padding:6px 10px;border-radius:999px;cursor:pointer}
+.pre button[aria-pressed="true"]{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.strs{display:flex;justify-content:center;gap:8px;margin-top:4px}
+.strs:empty{display:none}
+.strs button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--fg);font:600 12px inherit;font-family:inherit;cursor:pointer;padding:0;transition:background .12s,border-color .12s}
+.strs button.near{border-color:var(--st);border-width:2px}
+.strs button.act{background:var(--flat);color:#fff;border-color:var(--flat)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center}
 main{width:100%;max-width:520px;padding:18px 16px 32px}
@@ -32,8 +60,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .meter .tk.big{height:26px;background:var(--mut)}
 .meter .lb{position:absolute;bottom:0;font-size:12px;color:var(--mut);transform:translateX(-50%);font-variant-numeric:tabular-nums}
 .needle{position:absolute;bottom:22px;left:50%;width:4px;height:58px;margin-left:-2px;border-radius:4px;background:var(--mut);transition:left .09s linear,background .15s,opacity .3s}
-.state-ok .needle{background:var(--ok)}.state-sharp .needle{background:var(--sharp)}.state-flat .needle{background:var(--flat)}
-.state-ok .note{color:var(--ok)}.state-sharp .note{color:var(--sharp)}.state-flat .note{color:var(--flat)}
+#tuner{--st:var(--line);border-width:2px;transition:background .2s,border-color .2s}
+#tuner.state-ok{--st:var(--ok)}#tuner.state-sharp,#tuner.state-flat{--st:var(--bad)}
+#tuner.state-ok,#tuner.state-sharp,#tuner.state-flat{border-color:var(--st);background:color-mix(in srgb,var(--st) 13%,var(--panel))}
+.state-ok .needle,.state-sharp .needle,.state-flat .needle{background:var(--st)}
+.state-ok .note,.state-sharp .note,.state-flat .note,.state-ok .hz,.state-sharp .hz,.state-flat .hz{color:var(--st)}
 .idle .needle{opacity:.25}.idle .note,.idle .hz{opacity:.35}
 .hint{text-align:center;color:var(--mut);font-size:14px;margin:12px 0 0;min-height:20px}
 .big-btn{display:block;width:100%;border:0;border-radius:18px;background:var(--acc);color:var(--accfg);font:700 18px inherit;font-family:inherit;padding:16px;margin-top:18px;cursor:pointer}
@@ -66,6 +97,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </head>
 <body>
 <main>
+<header class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3v10a5 5 0 0 0 10 0V3M16 18v11"/></svg><h1>NeoTune</h1></header>
 <div class="tabs" role="tablist">
   <button role="tab" id="tabT" aria-selected="true">Afinador</button>
   <button role="tab" id="tabM" aria-selected="false">Metrónomo</button>
@@ -75,8 +107,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div class="note"><b id="nName">—</b><small id="nLetter"></small></div>
   <div class="hz"><span id="hzV" style="margin:0;font-size:inherit;color:inherit">--.--</span><span>Hz</span></div>
   <div class="sub" id="sub">Toca una nota para empezar</div>
+  <div class="ind" id="ind" aria-hidden="true">
+    <svg class="aup" viewBox="0 0 48 48"><path d="M24 40V10M10 23l14-14 14 14"/></svg>
+    <svg class="adn" viewBox="0 0 48 48"><path d="M24 8v30M10 25l14 14 14-14"/></svg>
+    <svg class="aok" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/></svg>
+  </div>
   <div class="meter" id="meter"><div class="zone"></div><div class="needle" id="needle"></div></div>
   <p class="hint" id="hint"></p>
+  <div class="piano" id="piano" role="group" aria-label="Tono de referencia"></div>
+  <div class="oct"><button id="octD" aria-label="Bajar octava">−</button><span id="octL">Octava 3</span><button id="octU" aria-label="Subir octava">+</button></div>
+  <div class="pre" id="pre" role="group" aria-label="Instrumento"></div>
+  <div class="strs" id="strs"></div>
   <button class="big-btn" id="micBtn">Activar micrófono</button>
   <div class="row"><label for="refN">Referencia La (A4)</label>
     <div class="step"><button id="refM" aria-label="Bajar referencia">−</button><output id="refO">440 Hz</output><button id="refP" aria-label="Subir referencia">+</button></div></div>
@@ -109,12 +150,34 @@ var $=function(s){return document.querySelector(s)};
 var AC=null;
 function ctx(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)()}return AC}
 
+/* iOS: desbloquea el audio dentro del toque y lo saca del modo silencio */
+var silentEl=null;
+function silentWav(){
+  var n=4000,h=new Uint8Array(44+n),v=new DataView(h.buffer),i;
+  function s(o,t){for(var k=0;k<t.length;k++)h[o+k]=t.charCodeAt(k)}
+  s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);
+  for(i=44;i<44+n;i++)h[i]=128;
+  var b="";for(i=0;i<h.length;i++)b+=String.fromCharCode(h[i]);
+  return "data:audio/wav;base64,"+btoa(b);
+}
+function unlock(){
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  var ac=ctx();if(ac.state!=="running")ac.resume();
+  try{var s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start(0)}catch(e){}
+  try{
+    if(!silentEl){silentEl=new Audio(silentWav());silentEl.loop=true;silentEl.setAttribute("playsinline","")}
+    var p=silentEl.play();if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+function release(){if(silentEl&&!playing&&!tone)silentEl.pause()}
+
 /* ---------- Pestañas ---------- */
 function show(which){
   var t=which==="t";
   $("#tuner").hidden=!t;$("#metro").hidden=t;
   $("#tabT").setAttribute("aria-selected",t);$("#tabM").setAttribute("aria-selected",!t);
-  if(!t)stopTuner();else stopMetro();
+  if(!t){stopTuner();stopTone()}else stopMetro();
 }
 $("#tabT").onclick=function(){show("t")};
 $("#tabM").onclick=function(){show("m")};
@@ -177,7 +240,7 @@ function setIdle(){
   tuner.className="card idle";sm=null;
   $("#nName").textContent="—";$("#nLetter").textContent="";$("#hzV").textContent="--.--";
   $("#sub").textContent=running?"Toca una nota…":"Toca una nota para empezar";
-  needle.style.left="50%";
+  needle.style.left="50%";$("#ind").className="ind";mark(-1);
 }
 function tick(){
   if(!running)return;
@@ -206,13 +269,79 @@ function render(m){
   $("#nLetter").textContent=LET[idx]+oct;
   $("#hzV").textContent=f.toFixed(2);
   var cs=(cents>=0?"+":"−")+Math.abs(cents).toFixed(1);
-  $("#sub").textContent="Objetivo "+tf.toFixed(2)+" Hz · "+cs+" cents"+(st==="ok"?" · afinado":(cents>0?" · sube, baja la tensión":" · baja, sube la tensión"));
+  $("#sub").textContent="Objetivo "+tf.toFixed(2)+" Hz · "+cs+" cents";
+  $("#ind").className="ind "+(st==="ok"?"ok":(cents>0?"down":"up"));mark(n);
   needle.style.left=(50+Math.max(-50,Math.min(50,cents)))+"%";
 }
 $("#micBtn").onclick=function(){running?stopTuner():startTuner()};
-function setRef(v){A4=Math.max(415,Math.min(466,v));$("#refO").textContent=A4+" Hz"}
+function setRef(v){A4=Math.max(415,Math.min(466,v));$("#refO").textContent=A4+" Hz";setToneFreq()}
 $("#refM").onclick=function(){setRef(A4-1)};
 $("#refP").onclick=function(){setRef(A4+1)};
+
+/* ---------- Piano de referencia ---------- */
+var oct=3, toneIdx=null, tone=null;
+function buildPiano(){
+  var p=$("#piano");
+  function key(s,cls,left){
+    var b=document.createElement("button");b.className=cls;b.style.left=left;b.dataset.s=s;
+    b.innerHTML=LET[s].charAt(0)+(LET[s].length>1?"<i>♯</i>":"");
+    b.setAttribute("aria-label","Tono "+LET[s]);b.onclick=function(){toggleTone(s)};p.appendChild(b);
+  }
+  [0,2,4,5,7,9,11].forEach(function(s,i){key(s,"w","calc("+(i*100/7)+"% + 4px)")});
+  [[1,1],[3,2],[6,4],[8,5],[10,6]].forEach(function(k){key(k[0],"b","calc("+(k[1]*100/7)+"% - 4.8%)")});
+}
+function toneFreq(){return A4*Math.pow(2,(12*(oct+1)+toneIdx-69)/12)}
+function paintTone(){
+  Array.prototype.forEach.call($("#strs").children,function(b){b.classList.toggle("act",toneIdx!==null&&+b.dataset.m===12*(oct+1)+toneIdx)});
+  Array.prototype.forEach.call($("#piano").children,function(b){b.classList.toggle("act",+b.dataset.s===toneIdx)});
+  $("#octL").textContent=toneIdx===null?"Octava "+oct:LET[toneIdx]+oct+" · "+toneFreq().toFixed(2)+" Hz";
+}
+function startTone(){
+  var ac=ctx(),g=ac.createGain(),g2=ac.createGain(),o1=ac.createOscillator(),o2=ac.createOscillator();
+  o1.type="sine";o2.type="sine";g2.gain.value=0.18;
+  o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(ac.destination);
+  g.gain.setValueAtTime(0.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.3,ac.currentTime+0.05);
+  o1.start();o2.start();tone={o1:o1,o2:o2,g:g};
+}
+function setToneFreq(){
+  if(!tone||toneIdx===null)return;
+  var f=toneFreq(),t=ctx().currentTime;
+  tone.o1.frequency.setTargetAtTime(f,t,0.01);tone.o2.frequency.setTargetAtTime(f*2,t,0.01);paintTone();
+}
+function stopTone(){
+  if(tone){var t=ctx().currentTime,tt=tone;tt.g.gain.cancelScheduledValues(t);tt.g.gain.setTargetAtTime(0.0001,t,0.03);setTimeout(function(){tt.o1.stop();tt.o2.stop()},250);tone=null}
+  toneIdx=null;paintTone();release();
+}
+function toggleTone(s){
+  if(toneIdx===s){stopTone();return}
+  unlock();if(!tone)startTone();
+  toneIdx=s;setToneFreq();
+}
+$("#octD").onclick=function(){oct=Math.max(1,oct-1);toneIdx===null?paintTone():setToneFreq()};
+$("#octU").onclick=function(){oct=Math.min(7,oct+1);toneIdx===null?paintTone():setToneFreq()};
+
+/* ---------- Presets de cuerdas ---------- */
+var PRE={"Cromático":null,"Guitarra":[40,45,50,55,59,64],"Bajo":[28,33,38,43],"Ukulele":[67,60,64,69]}, preSel="Cromático";
+function buildPre(){
+  var box=$("#pre");
+  Object.keys(PRE).forEach(function(k){
+    var b=document.createElement("button");b.textContent=k;b.setAttribute("aria-pressed",k===preSel);
+    b.onclick=function(){preSel=k;Array.prototype.forEach.call(box.children,function(c){c.setAttribute("aria-pressed",c===b)});buildStrs()};
+    box.appendChild(b);
+  });
+  buildStrs();
+}
+function buildStrs(){
+  var box=$("#strs");box.innerHTML="";
+  (PRE[preSel]||[]).forEach(function(m){
+    var b=document.createElement("button"),o=Math.floor(m/12)-1,s=m%12;
+    b.dataset.m=m;b.textContent=LET[s]+o;b.setAttribute("aria-label","Cuerda "+b.textContent);
+    b.onclick=function(){if(toneIdx===s&&oct===o){stopTone();return}oct=o;toneIdx=null;toggleTone(s)};
+    box.appendChild(b);
+  });
+  paintTone();
+}
+function mark(n){var c=$("#strs").children;for(var k=0;k<c.length;k++)c[k].classList.toggle("near",+c[k].dataset.m===n)}
 
 /* ---------- Metrónomo ---------- */
 var SIGS=[
@@ -251,6 +380,7 @@ function click(t,lv){
 }
 function sched(){
   var ac=ctx(),total=sig.p*sig.s;
+  if(ac.state!=="running")ac.resume();
   while(next<ac.currentTime+0.12){
     var lv=idx===0?3:(idx%sig.s===0?2:1);
     click(next,lv);q.push({t:next,i:idx,l:lv});
@@ -268,13 +398,14 @@ function vis(){
   }
 }
 async function startMetro(){
+  unlock();
   var ac=ctx();await ac.resume();
   playing=true;idx=0;q=[];next=ac.currentTime+0.06;
   timer=setInterval(sched,25);sched();vis();
   $("#playBtn").textContent="Detener";$("#playBtn").classList.add("on");
 }
 function stopMetro(){
-  playing=false;clearInterval(timer);cancelAnimationFrame(vraf);q=[];
+  playing=false;clearInterval(timer);cancelAnimationFrame(vraf);q=[];release();
   $("#playBtn").textContent="Iniciar";$("#playBtn").classList.remove("on");
   buildDots();
 }
@@ -292,7 +423,7 @@ $("#tapBtn").onclick=function(){
   if(taps.length>=2){setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))}
 };
 
-buildSigs();buildDots();info();
+buildPiano();buildPre();buildSigs();buildDots();info();
 })();
 </script>
 </body>

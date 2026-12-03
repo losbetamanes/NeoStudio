@@ -316,7 +316,7 @@ function rtakes(){var el=$("takes");el.innerHTML="";var f=$("tf").value,all=take
 if(!L.length){el.innerHTML='<p class="hint">'+(all.length?"No hay tomas con ese filtro.":"Aún no hay tomas de esta canción.")+"</p>";counts();return}
 L.forEach(function(t){var d=document.createElement("div");d.className="take";
 var h=document.createElement("div"),i=document.createElement("input");i.value=t.name;i.setAttribute("aria-label","Nombre de la toma");i.onchange=function(){t.name=i.value;saveTake(t)};
-var m=document.createElement("small");m.textContent=(t.kind==="idea"?"Idea":"Toma")+" · "+(QL[t.q]||"")+" · "+(t.ch===1?"mono":t.ch===2?"estéreo":"")+(t.dur?" · "+fmtT(t.dur):"")+" · "+fmtS(t.size);
+var m=document.createElement("small");m.textContent=(t.kind==="idea"?"Idea":"Toma")+" · "+(QL[t.q]||"")+" · "+(t.ch===1?"mono":t.ch===2?"estéreo":"")+(t.dur?" · "+fmtT(t.dur):"")+" · "+fmtS(t.size)+(t.big?" · ⚠ solo en este equipo (supera 50 MB)":"");
 h.appendChild(i);h.appendChild(m);
 var lk=document.createElement("select");lk.className="lk";lk.innerHTML=selOpts("Sin vincular a una sección");lk.value=t.sec||"";lk.setAttribute("aria-label","Vincular con sección");lk.onchange=function(){t.sec=lk.value;saveTake(t);rtakes()};
 var cb=null,a=document.createElement("audio");a.controls=true;
@@ -375,14 +375,15 @@ msg(ok&&db?"Toma guardada ("+fmtT(dur)+", "+fmtS(blob.size)+").":"No se pudo gua
 $("recI").onclick=function(){recStart(false)};$("recT").onclick=function(){recStart(true)};$("tf").onchange=rtakes;$("rpause").onclick=recPause;$("rstop").onclick=recStop;
 /* Nube: Supabase */
 var SB_URL="https://mrxgujweqbfaluxiwlcc.supabase.co",SB_KEY="sb_publishable_LAGMYm2V3vFUe5LW6EJ98g_2BBcmFe7";
-var sb=null,user=null,rtch=null,pushT=null,pullT=null,pushing=false,again=false,firstPull=true;
+var lastErr="",sb=null,user=null,rtch=null,pushT=null,pullT=null,pushing=false,again=false,firstPull=true;
 try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}catch(e){sb=null}
 var STT={ok:["ok","☁ Sincronizado"],sync:["sync","☁ Sincronizando…"],pend:["sync","☁ Guardando…"],offline:["bad","⚠ Sin conexión · se guardará al volver"],err:["bad","⚠ No se pudo sincronizar · reintentando"],loc:["","Solo en este equipo (sin sesión)"]};
-function setSt(k){var x=STT[k]||STT.loc,e=$("st");e.className="stp "+x[0];e.textContent=x[1]}
+function setSt(k){var x=STT[k]||STT.loc,e=$("st");e.className="stp "+x[0];if(k==="ok")lastErr="";e.textContent=x[1]+(k==="err"&&lastErr?" — "+lastErr.slice(0,70):"")}
 function pending(){return songs.some(function(s){return s.dirty&&!s.ph})||delq.length>0||TK.some(function(t){return !t.up||t.rdirty})}
 function schedulePush(){clearTimeout(pushT);if(!user){setSt("loc");return}setSt("pend");pushT=setTimeout(pushAll,1000)}
 function saveTake(t){t.rdirty=true;if(t.blob)dbPut("takes",t);schedulePush()}
 async function pushTake(t){var sx=songs.find(function(x){return x.id===t.song});if(!sx||!sx.rts)return;if(!t.blob&&!t.up)return;
+if(!t.up&&t.blob&&t.blob.size>50*1024*1024){t.big=true;dbPut("takes",t);return}
 if(!t.up){var path=user.id+"/"+t.song+"/"+t.id+"."+ext(t.mime);var u=await sb.storage.from("takes").upload(path,t.blob,{contentType:(t.mime||"audio/webm").split(";")[0],upsert:true});if(u.error)throw u.error;t.path=path;t.up=true}
 var r=await sb.from("takes").upsert({id:t.id,user_id:user.id,song_id:t.song,section_id:t.sec||null,name:t.name,kind:t.kind||"toma",quality:t.q,channels:t.ch||null,duration:t.dur||null,mime:t.mime,size:t.size,path:t.path,created_at:new Date(t.created).toISOString()});
 if(r.error)throw r.error;t.rdirty=false;if(t.blob)dbPut("takes",t)}
@@ -395,8 +396,8 @@ for(var s of songs.slice()){if(!s.dirty||s.ph)continue;var v=s.v;
 var r=await sb.from("songs").upsert({id:s.id,user_id:user.id,title:s.title,stage:s.stage,bpm:s.bpm,sig:s.sig,key:s.key||null,sections:s.sections,deleted:false}).select("updated_at").single();
 if(r.error)throw r.error;s.rts=r.data.updated_at;if(s.v===v)s.dirty=false}
 for(var id of delq.slice()){var r2=await sb.from("songs").update({deleted:true}).eq("id",id);if(r2.error)throw r2.error;delq=delq.filter(function(x){return x!==id})}
-for(var t of TK.slice()){if(t.up&&!t.rdirty)continue;await pushTake(t)}
-}catch(e){ok=false;console.warn(e)}
+for(var t of TK.slice()){if(t.big||(t.up&&!t.rdirty))continue;try{await pushTake(t)}catch(e2){ok=false;console.warn(e2);lastErr=(e2&&e2.message)||String(e2)}}
+}catch(e){ok=false;console.warn(e);lastErr=(e&&e.message)||String(e)}
 pushing=false;persist();setSt(ok?"ok":"err");
 if(!ok)setTimeout(schedulePush,15000);
 if(again){again=false;schedulePush()}}
@@ -426,7 +427,7 @@ var c2=mergeTakes(b.data);
 await pushAll();persist();
 if(c1.cur||firstPull)fill();else{if(c1.any)list();if(c2){rtakes();sels()}}
 firstPull=false
-}catch(e){console.warn(e);setSt("err");return}
+}catch(e){console.warn(e);lastErr=(e&&e.message)||String(e);setSt("err");return}
 setSt("ok")}
 function debPull(){clearTimeout(pullT);pullT=setTimeout(pullAll,600)}
 function subscribe(){if(rtch||!sb)return;rtch=sb.channel("sd-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"songs"},debPull).on("postgres_changes",{event:"*",schema:"public",table:"takes"},debPull).subscribe()}

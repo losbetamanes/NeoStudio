@@ -165,7 +165,7 @@ dialog ul{padding-left:20px}dialog li{margin:6px 0}
       <summary>Ajustes del resumen con IA (opcional)</summary>
       <p class="hint">«Resumir con IA» envía el texto (transcripción, notas y marcadores, no el audio) a Claude y te devuelve resumen, ideas, decisiones y tareas. Necesita tu propia clave de la API.</p>
       <div class="g2">
-        <label class="fld">Clave de la API (se guarda solo en este navegador)<input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+        <div class="fld">Clave de la API (la misma del inicio, guardada solo en este navegador): <span id="aiKeyEst"></span><br><button type="button" id="aiKey">Poner o cambiar la clave</button></div>
         <label class="fld">Modelo<select id="aiModel"><option value="claude-haiku-5-5">Haiku 5.5 (rápido y barato)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (más preciso)</option></select></label>
       </div>
     </details>
@@ -254,6 +254,7 @@ dialog ul{padding-left:20px}dialog li{margin:6px 0}
   </div>
 </main>
 
+<script src="neo-ia.js"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
@@ -1044,12 +1045,13 @@ dialog ul{padding-left:20px}dialog li{margin:6px 0}
 
   /* ----- resumen con IA ----- */
   const SYS = 'Eres un asistente para un artista y gestor cultural. Recibes los datos de una grabación (una idea, una reunión creativa o una reunión organizacional): título, tipo, fecha, duración, momentos marcados por el usuario, notas y la transcripción. Responde en español claro, con estas secciones: Resumen (3 a 5 líneas), Ideas clave, Decisiones, Tareas pendientes (con responsable y fecha solo si se mencionan) y Preguntas abiertas. No inventes nada que no esté en el texto; si una sección no aplica escribe «No se mencionó». Usa los momentos marcados como pistas de lo importante. La transcripción puede tener errores de reconocimiento de voz: interprétalos con criterio.';
-  try{ $('aiKey').value = localStorage.getItem('cap_clave') || ''; const m = localStorage.getItem('cap_model'); if(m) $('aiModel').value = m; }catch(e){}
-  $('aiKey').addEventListener('change', () => { try{ localStorage.setItem('cap_clave', $('aiKey').value.trim()); }catch(e){} });
+  const pintaKey = () => { $('aiKeyEst').textContent = NeoIA.tiene() ? 'guardada ✓' : 'falta'; };
+  pintaKey(); $('aiKey').addEventListener('click', () => NeoIA.pedir(pintaKey));
+  try{ const m = localStorage.getItem('cap_model'); if(m) $('aiModel').value = m; }catch(e){}
   $('aiModel').addEventListener('change', () => { try{ localStorage.setItem('cap_model', $('aiModel').value); }catch(e){} });
   async function resumir(r, btn){
-    const key = (window.IA_CLAVE && !/^PEGA/.test(window.IA_CLAVE)) ? window.IA_CLAVE : $('aiKey').value.trim();
-    if(!key){ $('aiSet').open = true; rS('Falta tu clave de la API. Pégala en «Ajustes del resumen con IA» (abajo).', true); return; }
+    const key = NeoIA.clave();
+    if(!key){ $('aiSet').open = true; rS('Falta tu clave de la API. Pégala en la ventana que se abrió.', true); NeoIA.pedir(pintaKey); return; }
     if(!(r.transcript || '').trim() && !(r.notes || '').trim() && !(r.markers && r.markers.length)){ rS('Para resumir necesito algo de texto: pega la transcripción, escribe notas o marca momentos al grabar.', true); return; }
     let tr = (r.transcript || '').trim(), cut = '';
     if(tr.length > 60000){ tr = tr.slice(0, 60000); cut = '\n(La transcripción se cortó por ser muy larga.)'; }

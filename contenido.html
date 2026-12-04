@@ -156,13 +156,13 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);p
 <section id="v-g"><div class="ex" id="extra"></div><div id="grid"></div></section>
 </main><datalist id="prods"></datalist>
 <dialog id="dlgIA" aria-labelledby="iaT"><h2 id="iaT">Ajustes de IA</h2>
-  <p style="color:var(--muted);margin:6px 0 0;font-size:14px">La IA propone gancho, guion, cierre y hashtags para tus ideas. Usa tu propia clave de la API; se guarda solo en este navegador.</p>
-  <label for="iaKey">Clave de la API</label><input id="iaKey" type="password" autocomplete="off" placeholder="sk-ant-...">
+  <p style="color:var(--muted);margin:6px 0 0;font-size:14px">La IA propone gancho, guion, cierre y hashtags para tus ideas. Usa tu propia clave de la API, la misma del Asistente del inicio; se guarda solo en este navegador.</p>
+  <p style="margin:12px 0 0;font-size:14px">Clave de la API: <span id="iaKeyEst"></span> <button type="button" id="iaKey">Poner o cambiar la clave</button></p>
   <label for="iaMod">Modelo</label><select id="iaMod"><option value="claude-haiku-5-5">Haiku 5.5 (rápido y barato)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (más creativo)</option></select>
   <label for="iaPer">Cuéntale a la IA quién eres <button type="button" class="tip tl" data-tip="Una o dos frases sobre ti, tu música y tu público. La IA las usa para que los guiones suenen a ti." aria-label="Ayuda">?</button></label><textarea id="iaPer" rows="4"></textarea>
   <div class="dfoot"><button type="button" id="iaNo">Cancelar</button><button type="button" class="main" id="iaOk">Guardar</button></div>
 </dialog>
-<script src="config-ia.js"></script><div id="toast" role="status"></div>
+<script src="neo-ia.js"></script><div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const K="sistema-fabi-v1",OLD="estudio-reels-v1",ES=["Idea","Guion listo","Grabado","Editado","Publicado"];
@@ -270,15 +270,16 @@ $("fields").innerHTML=F.map(([k,n,t,o,w,h])=>{const a=`id="f_${k}"`;let x=t=="s"
 const wc=()=>{const n=($("f_guion").value.trim().match(/\S+/g)||[]).length;$("gc").textContent=n?n+" palabras":""};
 $("f_guion").addEventListener("input",wc);
 $("tpl").addEventListener("change",e=>{const v=e.target.value;if(!v)return;const g=$("f_guion");if(g.value.trim()&&!confirm("Esto reemplaza el guion que ya escribiste. ¿Continuar?")){e.target.value="";return}g.value=TPL[v];e.target.value="";wc()});
-const IAK="sistema-fabi-ia",IAD={key:"",model:"claude-haiku-5-5",perfil:"Soy artista y músico. Hago reels y videos tocando y enseñando mi instrumento, y vendo cursos y otros productos digitales."};
+const IAK="sistema-fabi-ia",IAD={model:"claude-haiku-5-5",perfil:"Soy artista y músico. Hago reels y videos tocando y enseñando mi instrumento, y vendo cursos y otros productos digitales."};
 const iaCfg=()=>{try{return Object.assign({},IAD,JSON.parse(localStorage.getItem(IAK)||"{}"))}catch(e){return{...IAD}}};
-function abrirIA(){const c=iaCfg();$("iaKey").value=c.key;$("iaMod").value=c.model;$("iaPer").value=c.perfil;$("dlgIA").showModal()}
+const pintaKey=()=>{$("iaKeyEst").textContent=NeoIA.tiene()?"guardada ✓":"falta"};$("iaKey").onclick=()=>NeoIA.pedir(pintaKey);
+function abrirIA(){const c=iaCfg();pintaKey();$("iaMod").value=c.model;$("iaPer").value=c.perfil;$("dlgIA").showModal()}
 $("aiBtn").onclick=abrirIA;$("iaNo").onclick=()=>$("dlgIA").close();
-$("iaOk").onclick=()=>{try{localStorage.setItem(IAK,JSON.stringify({key:$("iaKey").value.trim(),model:$("iaMod").value,perfil:$("iaPer").value.trim()||IAD.perfil}))}catch(e){}$("dlgIA").close();aviso("Ajustes de IA guardados")};
+$("iaOk").onclick=()=>{try{localStorage.setItem(IAK,JSON.stringify({model:$("iaMod").value,perfil:$("iaPer").value.trim()||IAD.perfil}))}catch(e){}$("dlgIA").close();aviso("Ajustes de IA guardados")};
 const SYS="Eres guionista de contenido corto (reels, TikTok, Shorts) y de videos largos para un artista y emprendedor. Escribe en español natural, cercano y directo, sin frases de relleno. Devuelve SOLO un objeto JSON, sin texto antes ni después, con estas claves: gancho (la frase o imagen de los primeros 3 segundos), guion (paso a paso con tiempos como 0–3 s, 3–10 s…, diciendo qué se dice y qué se muestra; ajustado a la duración típica del formato: un reel de 30 a 45 segundos), cta (cierre y llamado a la acción; si el tipo es Tocando, no vendas), hashtags (de 4 a 6, en una sola línea). Respeta las notas del artista si las hay.";
 async function genIA(){
- const c=iaCfg(),key=(window.IA_CLAVE&&!/^PEGA/.test(window.IA_CLAVE))?window.IA_CLAVE:c.key,g=id=>$("f_"+id).value.trim();
- if(!key){abrirIA();return aviso("Falta tu clave de la API")}
+ const c=iaCfg(),key=NeoIA.clave(),g=id=>$("f_"+id).value.trim();
+ if(!key){NeoIA.pedir(pintaKey);return aviso("Falta tu clave de la API")}
  if(!g("titulo")){$("f_titulo").focus();return aviso("Escribe primero el título de la idea")}
  if((g("guion")||g("gancho")||g("cta")||g("hashtags"))&&!confirm("Esto reemplaza el gancho, guion, cierre y hashtags que ya escribiste. ¿Continuar?"))return;
  const pl=[...$("f_plataformas").querySelectorAll("input:checked")].map(q=>q.value).join(", "),

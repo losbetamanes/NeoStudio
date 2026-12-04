@@ -63,6 +63,7 @@ textarea:focus{outline:none;border-color:var(--accent)}
 .notas button{border:0;background:transparent;color:var(--muted);font-size:13px;flex:none}
 .notas button:hover{color:var(--warm)}
 .vacio{color:var(--muted);font-size:14px;margin-top:16px}
+.resp-sec{margin-top:64px}
 .copia{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
 footer{margin-top:64px;color:var(--muted);font-size:13px}
 .card p{padding-right:26px}
@@ -188,6 +189,22 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
           <button class="btn sec" id="pegarRes">Pegar respaldo del calendario de conciertos</button>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="resp-sec" aria-labelledby="tResp">
+    <div class="sec-head">
+      <h2 id="tResp">Respaldo de todo</h2>
+      <p id="respUlt"></p>
+    </div>
+    <div class="panel">
+      <p class="vacio" style="margin:0 0 12px">Tus datos de todos los módulos (contenido, obras, canciones, grabaciones, contratos, calendario, enlaces…) viven solo en este navegador. Descarga un respaldo de vez en cuando y guárdalo en tu nube o en un USB. La clave de la IA nunca se incluye.</p>
+      <div class="copia" style="margin-top:0">
+        <button class="btn" id="respBajar">Descargar respaldo completo</button>
+        <button class="btn sec" id="respSubir">Restaurar desde un respaldo</button>
+        <input type="file" id="respArchivo" accept="application/json,.json" hidden>
+      </div>
+      <p class="vacio" id="respMsg" role="status" style="margin:12px 0 0"></p>
     </div>
   </section>
 
@@ -568,8 +585,8 @@ if(!load("hub_nombre",""))pedirNombre();
     <summary>Ajustes: modelo, clave y notas</summary>
     <label for="iaModelo">Modelo</label>
     <select id="iaModelo"><option value="claude-haiku-5-5">Haiku 5.5 (rápido y económico)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (equilibrado, recomendado)</option><option value="claude-opus-5-5">Opus 5.5 (el más potente, cuesta más)</option></select>
-    <label for="iaClave">Clave de la API (solo si no usas el archivo config-ia.js)</label>
-    <input id="iaClave" type="password" placeholder="sk-ant-..." autocomplete="off">
+    <p style="margin:10px 0 4px;font-size:14px">Clave de la API: <span id="iaClaveEst"></span></p>
+    <button type="button" id="iaClave">Poner o cambiar la clave</button>
     <label for="iaNotas">Notas permanentes (datos nuevos, ejemplos de tu estilo)</label>
     <textarea id="iaNotas" placeholder="Ej: este mes lanzo un álbum. Mi estilo: cercano, con humor."></textarea>
   </details>
@@ -579,7 +596,24 @@ if(!load("hub_nombre",""))pedirNombre();
     <button class="ia-go" id="iaGo">Enviar</button>
   </form>
 </section>
-<script src="config-ia.js"></script>
+<script src="neo-ia.js"></script>
+<script src="neo-respaldo.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id),msg=$("respMsg");
+  const avisar=(t,tipo)=>{msg.textContent=t||"";msg.style.color=tipo==="error"?"#ff8a80":tipo==="ok"?"#4cc9b0":""};
+  function ultimo(){
+    let f=null;try{f=localStorage.getItem("neo_ultimo_respaldo")}catch(e){}
+    if(!f){$("respUlt").textContent="Aún no has descargado ningún respaldo";return}
+    const d=Math.floor((Date.now()-new Date(f))/864e5);
+    $("respUlt").textContent="Último respaldo: "+(d<1?"hoy":d===1?"ayer":"hace "+d+" días")+(d>=30?" · ¡toca hacer uno!":"");
+  }
+  ultimo();
+  $("respBajar").onclick=async()=>{const b=$("respBajar");b.disabled=true;await NeoRespaldo.descargar(avisar);b.disabled=false;ultimo()};
+  $("respSubir").onclick=()=>$("respArchivo").click();
+  $("respArchivo").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)NeoRespaldo.restaurar(f,avisar)};
+})();
+</script>
 <script>
 (function(){
 const NOM=(()=>{try{return JSON.parse(localStorage.getItem("hub_nombre"))||"el artista"}catch(e){return "el artista"}})();
@@ -596,18 +630,19 @@ const L=(k,f)=>{try{const v=localStorage.getItem(k);return v===null?f:v}catch(e)
 const S=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const q=id=>document.getElementById(id);
 const panel=q("iaPanel"),log=q("iaLog"),txt=q("iaTxt"),go=q("iaGo"),modo=q("iaModo"),clave=q("iaClave"),notas=q("iaNotas"),modelo=q("iaModelo");
-const KEY=()=>{const c=(window.IA_CLAVE||"").trim();return c&&!c.startsWith("PEGA")?c:clave.value.trim()};
+const KEY=()=>NeoIA.clave();
+const pintaClave=()=>{q("iaClaveEst").textContent=KEY()?"guardada en este navegador ✓":"falta (sin clave la IA no funciona)"};
+pintaClave();clave.onclick=()=>NeoIA.pedir(pintaClave);
 let hist=[];
 Object.keys(MODOS).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=MODOS[k].n;modo.appendChild(o)});
 modo.value=MODOS[L("ia_modo","general")]?L("ia_modo","general"):"general";
-clave.value=L("ia_clave","");notas.value=L("ia_notas","");
+notas.value=L("ia_notas","");
 modelo.value=L("ia_modelo","claude-sonnet-5-5");if(!modelo.value)modelo.value="claude-sonnet-5-5";
 modelo.onchange=()=>S("ia_modelo",modelo.value);
 modo.onchange=()=>S("ia_modo",modo.value);
-clave.onchange=()=>S("ia_clave",clave.value.trim());
 notas.onchange=()=>S("ia_notas",notas.value);
 
-function abrir(v){panel.classList.toggle("abierto",v);q("iaBtn").style.display=v?"none":"flex";if(v){if(!KEY())q("iaAj").open=true;txt.focus()}}
+function abrir(v){panel.classList.toggle("abierto",v);q("iaBtn").style.display=v?"none":"flex";if(v){if(!KEY()){q("iaAj").open=true;NeoIA.pedir(pintaClave)}else txt.focus()}}
 q("iaBtn").onclick=()=>abrir(true);
 q("iaCerrar").onclick=()=>abrir(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("abierto"))abrir(false)});
@@ -626,7 +661,7 @@ function sistema(){
 
 async function enviar(){
   const t=txt.value.trim();if(!t||go.disabled)return;
-  if(!KEY()){q("iaAj").open=true;aviso("Falta la clave de la API. Ponla en el archivo config-ia.js o en Ajustes.");return}
+  if(!KEY()){q("iaAj").open=true;aviso("Falta la clave de la API. Toca «Poner o cambiar la clave» en Ajustes.");NeoIA.pedir(pintaClave);return}
   txt.value="";hist.push({role:"user",content:t});burbuja("ia-yo",t);
   const b=burbuja("ia-ia","…");go.disabled=true;
   try{

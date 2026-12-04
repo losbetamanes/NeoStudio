@@ -63,7 +63,7 @@ main{padding-top:20px}
 a{color:var(--warm)}
 /* Solo los pasos que abren detalle se ven tocables */
 li{cursor:default}li:hover b{color:inherit}
-li[data-r]{cursor:pointer}li[data-r]:hover b,li[data-r]:focus-visible b{color:var(--ac)}
+li[data-r],li[data-lec]{cursor:pointer}li[data-lec]:hover b{color:var(--ac)}.qz{border-top:1px solid var(--bd);margin-top:10px;padding-top:6px}li[data-r]:hover b,li[data-r]:focus-visible b{color:var(--ac)}
 li[data-r] b::after{content:" ›";color:var(--mut);font-weight:400}
 .cerrar{float:right;margin:-8px -8px 0 12px;padding:6px 14px}
 .nota{font-size:.9rem;color:var(--mut);margin:.6em 0 0}
@@ -105,7 +105,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v5M5 12v9M12 3v11M12 18v3M19 3v3M19 10v11M3 10h4M10 16h4M17 8h4"/></svg>
 <div><h1>MixMasters</h1><p class="s tag">Aprende cadena de efectos, mezcla, mastering y captura</p></div>
 </div>
-<p class="s">Elige una etapa (captura, mezcla o mastering). Toca cualquier paso marcado con › para ver sus valores (en Ableton, Waves o FabFilter), qué hace, un comentario de ingenieros y un tutorial en español. Los pasos con 🎧 se pueden escuchar con y sin efecto.</p>
+<p class="s">Elige una etapa: aprender, captura, mezcla, mastering o analizar tu mezcla. Toca cualquier paso marcado con › para ver sus valores (en Ableton, Waves o FabFilter), qué hace, un comentario de ingenieros y un tutorial en español. Los pasos con 🎧 se pueden escuchar con y sin efecto.</p>
 <h2>1. Etapa</h2><div class="row" id="stg"></div>
 <div id="app"></div>
 <h2>Presets</h2>
@@ -320,14 +320,15 @@ var q=Q[o.q];if(q)h+='<div class="q"><strong>'+q[0]+'</strong><br>'+q[1]+'<small
 if(o.y)h+='<p><a href="'+yt(o.y)+'" target="_blank" rel="noopener">▶ Buscar tutorial en español de '+o.n+' en YouTube</a></p>';
 var nk="pm_note_"+o.title;h+='<strong>Mis notas</strong><textarea id="nt" placeholder="Anota tus ajustes finales...">'+esc(ld(nk,"")||"")+'</textarea>';
 $("bx").innerHTML=h;$("md").classList.add("open");$("nt").oninput=function(){sv(nk,this.value)};if(o.au)oirInit(o);$("bx").querySelector(".cerrar").focus()}
-var vuelta=null;function cerrar(){oirStop();$("md").classList.remove("open");if(vuelta&&vuelta.focus)vuelta.focus()}
+var vuelta=null;function cerrar(){oirStop();$("md").classList.remove("open");if(st.s=="cur"){render();vuelta=vuelta&&vuelta.dataset&&vuelta.dataset.lec?document.querySelector('[data-lec="'+vuelta.dataset.lec+'"]'):vuelta}if(vuelta&&vuelta.focus)vuelta.focus()}
 function bt(a,v,l,on){return '<button data-'+a+'="'+v+'" class="'+(on?'on':'')+'">'+l+'</button>'}
 function tabs(){return '<div class="row">'+[["a","Ableton nativo"],["w","Waves"],["f","FabFilter"]].map(function(t){return bt("m",t[0],t[1],st.m==t[0])}).join("")+'</div>'}
 function render(){reg=[];var h="",s=st.s;
-$("stg").innerHTML=[["cap","Captura de audio"],["mix","Mezcla"],["mas","Mastering"],["ana","Analizar mi mezcla"]].map(function(t){return bt("st",t[0],t[1],s==t[0])}).join("");
+$("stg").innerHTML=[["cur","Aprender"],["cap","Captura de audio"],["mix","Mezcla"],["mas","Mastering"],["ana","Analizar mi mezcla"]].map(function(t){return bt("st",t[0],t[1],s==t[0])}).join("");
 var sgs=st.g?G[st.g][1]:{},cur=st.sg&&sgs[st.sg];
 function gsel(n){h+='<h2>'+n+'. Género</h2><div class="row">'+Object.keys(G).map(function(g){return bt("g",g,G[g][0],st.g==g)}).join("")+'</div><h2>'+(n+1)+'. Subgénero</h2><div class="row">'+(st.g?Object.keys(sgs).map(function(x){return bt("s",x,x,st.sg==x)}).join(""):'<span class="s">Primero elige un género.</span>')+'</div><p class="s">'+(cur?cur[2]:"")+'</p>'}
-if(!s)h='<p class="s">Elige una etapa para comenzar.</p>';
+if(!s)h='<p class="s">Elige una etapa para comenzar. ¿Primera vez? Empieza por <b>Aprender</b>.</p>';
+if(s=="cur")h+=curHTML();
 if(s=="cap"||s=="mix"){
 h+='<h2>2. ¿Cómo eliges los instrumentos?</h2><div class="row">'+bt("md","gen","Por género",st.md=="gen")+bt("md","lista","Lista personalizada (todos los instrumentos)",st.md=="lista")+'</div>';
 var ks=[];
@@ -359,9 +360,19 @@ sv("pm_state",st);if(s=="ana")anaPost()}
 document.addEventListener("click",function(e){
 if(e.target.id=="md"||e.target.closest("[data-close]")){cerrar();return}
 var el=e.target.closest("[data-r]");if(el&&!e.target.closest("button")){vuelta=el;open(+el.dataset.r);return}
+var le=e.target.closest("[data-lec]");if(le){vuelta=le;abrirLec(le.dataset.lec);return}
 var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+if(d.jg){jgStop();JG.j=d.jg;JG.ron=null;JG.res="";JG.racha=0;render();return}
+if(d.jn){jgStop();JG.n=+d.jn;JG.ron=null;JG.res="";JG.racha=0;render();return}
+if(d.jp){JG.play?jgStop():jgPlay();return}
+if(d.jab){jgLado(d.jab);return}
+if(d.jr){jgResp(+d.jr);return}
+if(d.jnext){nuevaRonda();return}
+if(d.qz){responder(d.qz);return}
+if(d.goto){cerrar();st.s=d.goto;st.g="";st.sg="";render();window.scrollTo(0,0);return}
 if(d.ana){$(d.ana=="mia"?"fMia":"fRef").click();return}
 if(d.ab){anaAB(d.ab);return}
+if(d.st&&st.s=="cur"&&d.st!="cur")jgStop();
 if(d.st){if(st.s=="ana"&&d.st!="ana"&&ANA.srcs)anaAB("stop");st.s=d.st;if(d.st=="mas"||d.st=="ana"){st.g="";st.sg=""}}
 if(d.md){st.md=d.md;st.sel={};st.cnt={};st.g="";st.sg=""}
 if(d.g){st.g=d.g;st.sg="";if(st.s!="mas"){st.sel={};st.cnt={}}}
@@ -377,7 +388,8 @@ if(b.id=="ld"){var q=ld("pm_presets",{})[$("ps").value];if(q&&q.s!==undefined)st
 if(b.id=="dl"){var r=ld("pm_presets",{});delete r[$("ps").value];sv("pm_presets",r)}
 render()});
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&$("md").classList.contains("open")){cerrar();return}
-var el=e.target.closest&&e.target.closest("li[data-r]");if(el&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=el;open(+el.dataset.r)}});
+var el=e.target.closest&&e.target.closest("li[data-r]");if(el&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=el;open(+el.dataset.r)}
+var le=e.target.closest&&e.target.closest("li[data-lec]");if(le&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=le;abrirLec(le.dataset.lec)}});
 /* ===== FASE 2: ESCUCHAR CADA EFECTO (Web Audio, todo dentro del navegador) =====
  Cada paso marcado con 🎧 trae un panel para oírlo "sin efecto" y "con efecto" con los mismos valores de la receta.
  Los sonidos de ejemplo se fabrican aquí mismo (no son grabaciones), así que no hay derechos de autor ni descargas. */
@@ -562,6 +574,91 @@ function anaAB(w){var c=actx();
  var ks=["mia","ref"].filter(function(k){return ANA[k]}),t0=c.currentTime+.05;ANA.ab="mia";ANA.gs=[];
  ANA.srcs=ks.map(function(k){var s=c.createBufferSource(),g=c.createGain();s.buffer=ANA[k].buf;s.loop=true;g.gain.value=k=="mia"?anaGan(k):0;s.connect(g);g.connect(c.destination);s.start(t0);ANA.gs.push({k:k,g:g});return s});anaEst()}
 document.addEventListener("change",function(e){if(e.target.id=="abIg"){ANA.ig=e.target.checked;anaAB("vol");return}if(e.target.id=="fMia"||e.target.id=="fRef"){var f=e.target.files[0];if(f)anaCargar(e.target.id=="fMia"?"mia":"ref",f)}});
+
+/* ===== FASE 4: APRENDER (curso por niveles + entrenamiento de oído) =====
+ CURSO = niveles con lecciones. Cada lección: texto corto, "Pruébalo" (para escucharlo) y preguntas.
+ Para agregar una lección, copia una línea de CURSO y cámbiala. El progreso se guarda en este navegador (pm_curso, pm_oido). */
+var CURSO=[
+["Nivel 1 · Fundamentos",[
+ {id:"f1",t:"Graves, medios y agudos",p:["El sonido se mide en <b>hercios (Hz)</b>: cuántas veces vibra por segundo. Lo grave vibra lento (un bajo, 40–250 Hz) y lo agudo vibra rápido (platillos, 6–16 kHz).","Para mezclar piensa en zonas: <b>graves</b> (20–250 Hz) dan peso, <b>medios</b> (250 Hz–2 kHz) dan cuerpo y son donde vive casi todo, <b>presencia</b> (2–6 kHz) da claridad, y <b>aire</b> (6–20 kHz) da brillo.","La quena vive sobre todo en medios y presencia (1–3 kHz); el bombo legüero, en graves (80–100 Hz) con ataque en 3 kHz."],
+  au:{t:"eq",hp:0,txt:"+9 dB en 100 Hz",src:"banda"},pr:"Con efecto se suben mucho los graves (100 Hz): fíjate cómo crece el peso del bombo y el bajo.",
+  q:[["¿Dónde está el peso del bajo y el bombo?",["Graves (20–250 Hz)","Presencia (2–6 kHz)","Aire (6–20 kHz)"],0],["¿Qué zona da claridad a la voz?",["Sub (20–60 Hz)","Presencia (2–6 kHz)","Medios graves (250–500 Hz)"],1]]},
+ {id:"f2",t:"El volumen digital: dBFS",p:["En digital el máximo es <b>0 dBFS</b>. Todo se mide hacia abajo: −6, −12, −18… Si una señal pasa de 0, se <b>recorta</b> y suena a crujido: no tiene arreglo.","<b>Pico</b> es el punto más alto; <b>RMS</b> es el volumen promedio, más parecido a lo que oyes.","Regla de oro de NeoStudio: picos entre −12 y −6 dBFS y promedio cerca de −18 dBFS RMS. Así los plugins trabajan cómodos y te sobra espacio."],
+  au:{t:"g",src:"voz"},pr:"«Sin efecto» llega demasiado fuerte y se rompe. «Con efecto» está en un nivel sano.",
+  q:[["¿Qué pasa si una señal digital pasa de 0 dBFS?",["Suena más fuerte y mejor","Se recorta y cruje","Nada, el programa lo corrige"],1],["¿Qué promedio buscamos en cada pista?",["≈ −18 dBFS RMS","0 dBFS","−40 dBFS"],0]]},
+ {id:"f3",t:"Grabar bien desde el inicio",p:["Una buena toma vale más que cualquier plugin. Ajusta la ganancia del preamp para que los picos queden entre <b>−12 y −8 dBFS</b>.","Graba a <b>24 bits y 48 kHz</b>, sin compresor ni limitador. Deja 5 segundos de silencio al inicio: sirve para conocer el ruido del cuarto.","Mueve el micrófono antes de tocar la EQ: unos centímetros cambian más que cualquier ajuste. En la etapa <b>Captura de audio</b> tienes distancias y micrófonos por instrumento."],
+  go:["cap","Ver Captura de audio"],
+  q:[["¿A qué nivel deben llegar los picos al grabar?",["−12 a −8 dBFS","0 dBFS justo","−30 dBFS"],0],["¿Qué haces primero si una toma suena opaca?",["Subir agudos en la EQ","Mover el micrófono y escuchar","Poner un limitador"],1]]}]],
+["Nivel 2 · Las herramientas",[
+ {id:"h1",t:"EQ: limpiar antes de adornar",p:["La EQ sube o baja zonas de frecuencia. Primero <b>limpia</b>: un pasa-altos quita graves que no aportan (en la voz, por debajo de 80 Hz).","Después <b>corta</b> lo que molesta (por ejemplo −2 dB en 300 Hz si suena turbio) y solo al final <b>sube</b> poco (+1 a +2 dB) lo que quieres resaltar.","Cortar suele sonar más natural que subir. Escucha siempre en el contexto de toda la mezcla, no la pista sola."],
+  au:{t:"eq",hp:80,txt:"−2 dB en 300 Hz, +2 dB en 3 kHz, +1.5 dB desde 10 kHz",src:"voz"},pr:"Esta es la EQ de voz de la receta. Activa «Exagerar» si no notas la diferencia.",
+  q:[["¿Qué haces primero con la EQ?",["Subir todo lo que me gusta","Limpiar con pasa-altos y cortar lo que molesta","Subir 10 dB los agudos"],1],["Si la voz suena turbia, ¿dónde cortas?",["250–400 Hz","10 kHz","40 Hz"],0]]},
+ {id:"h2",t:"Compresión: controlar la dinámica",p:["El compresor baja lo que pasa de un nivel (<b>threshold</b>). El <b>ratio</b> dice cuánto baja: 4:1 significa que por cada 4 dB que pasan, sale 1.","El <b>attack</b> es qué tan rápido actúa: rápido atrapa el golpe, lento lo deja pasar. El <b>release</b> es qué tan rápido suelta.","En voz, 3–5 dB de reducción la mantienen al frente sin sonar aplastada. Mira el medidor de reducción, no solo el oído."],
+  au:{t:"cp",r:3,a:10,l:120,gr:4,src:"voz"},pr:"Mira el medidor: con efecto, las partes fuertes bajan y la voz se escucha más pareja.",
+  q:[["Un ratio 4:1 significa…",["Por cada 4 dB sobre el threshold sale 1 dB","Sube 4 dB todo","Corta 4 kHz"],0],["Para conservar el golpe de la batería, el attack debe ser…",["Lento (deja pasar el golpe)","Rápido (lo atrapa)","No importa"],0]]},
+ {id:"h3",t:"De-esser y saturación",p:["El <b>de-esser</b> es un compresor que solo actúa en las «s» y los soplidos (5–8 kHz). Úsalo en voces y vientos como la quena.","La <b>saturación</b> agrega armónicos suaves: el sonido gana cuerpo y se escucha mejor en parlantes de celular. Un poco (10–30 %) basta."],
+  au:{t:"ds",src:"voz"},pr:"Escucha las «s»: con efecto son menos punzantes.",
+  q:[["¿En qué zona trabaja el de-esser?",["5–8 kHz","60–100 Hz","300 Hz"],0],["¿Para qué sirve un poco de saturación?",["Para que se escuche mejor en parlantes pequeños","Para bajar el volumen","Para quitar ruido"],0]]},
+ {id:"h4",t:"Reverb y delay: el espacio",p:["La <b>reverb</b> pone el sonido en un lugar (sala, iglesia, placa). El <b>delay</b> lo repite a tempo.","Úsalos por <b>envíos</b> (canales de retorno): varias pistas comparten la misma reverb y la mezcla suena a un solo lugar.","Filtra las reverbs (quita graves bajo 400 Hz y algo de agudos) para que no ensucien. Con <b>pre-delay</b> de 20–40 ms la voz queda clara al frente."],
+  au:{t:"rv",dec:2.5,pre:40,hp:500,lp:7000,ret:-8,src:"banda"},pr:"Reverb hall de la receta. Escucha la cola después de cada golpe.",
+  q:[["¿Por qué usar la reverb en un envío?",["Para que varias pistas compartan el mismo espacio","Porque suena más fuerte","No se puede de otra forma"],0],["¿Qué hace el pre-delay?",["Separa el ataque de la reverb","Sube los graves","Comprime la voz"],0]]}]],
+["Nivel 3 · Mezclar",[
+ {id:"m1",t:"Orden para mezclar",p:["1) Ordena y nombra las pistas. 2) Ajusta niveles (gain staging). 3) Haz un <b>balance</b> solo con faders y paneo: debe sonar casi bien antes de los plugins.","4) Empieza por lo principal: en música andina la voz y la quena; en urbano, el bombo, el 808 y la voz. 5) Luego EQ, compresión y efectos. 6) Al final, buses y automatizaciones.","Descansa los oídos cada 45 minutos y escucha a volumen moderado."],
+  q:[["¿Qué haces antes de poner plugins?",["Un balance con faders y paneo","El mastering","Subir todo a 0 dB"],0],["¿Cada cuánto conviene descansar los oídos?",["Cada 45 minutos más o menos","Nunca","Cada 5 horas"],0]]},
+ {id:"m2",t:"Buses y compresión paralela",p:["Un <b>bus</b> (grupo) junta varias pistas: todas las voces, toda la percusión. Un compresor suave (1–2 dB) en el bus las «pega».","La <b>compresión paralela</b> mezcla una copia muy comprimida bajo la original: gana cuerpo sin perder el golpe. Es un clásico en batería y voces."],
+  au:{t:"pa",ret:-12,src:"bateria"},pr:"Con efecto se suma la copia aplastada: más cuerpo y energía.",
+  q:[["¿Cuánto comprime normalmente un bus?",["1–2 dB, solo para pegar","15 dB","Nada, nunca se comprime"],0],["La compresión paralela…",["Mezcla una copia muy comprimida con la original","Borra la original","Es un tipo de reverb"],0]]},
+ {id:"m3",t:"El espacio de la voz",p:["La voz y muchos instrumentos compiten en <b>2–4 kHz</b>. Baja 1–2 dB en esa zona en el bus de instrumentos y la voz aparece sin subirla.","Panea los instrumentos a los lados y deja al centro: voz, bombo, bajo y caja.","Los graves siempre en <b>mono</b> por debajo de 120 Hz, para que suenen igual en cualquier equipo."],
+  au:{t:"eq",hp:0,txt:"−3 dB en 3 kHz",src:"banda"},pr:"Así se abre un hueco en los instrumentos para la voz.",
+  q:[["¿Qué va al centro?",["Voz, bombo, bajo y caja","Solo los coros","Las reverbs"],0],["¿Por debajo de qué frecuencia los graves van en mono?",["≈ 120 Hz","≈ 5 kHz","≈ 15 kHz"],0]]}]],
+["Nivel 4 · Mastering y publicar",[
+ {id:"x1",t:"LUFS, True Peak y plataformas",p:["<b>LUFS</b> mide el volumen como lo percibe el oído. Spotify y YouTube igualan todo a ≈ −14 LUFS; Apple Music, a −16.","<b>True Peak</b> mide los picos reales entre muestras. Déjalo en −1 dBTP para que no distorsione al convertirse a MP3/AAC.","Masterizar más fuerte no te hace sonar más fuerte en streaming: solo pierdes dinámica. Revisa tu canción en <b>Analizar mi mezcla</b>."],
+  go:["ana","Analizar mi mezcla"],
+  q:[["¿A cuánto iguala Spotify el volumen?",["≈ −14 LUFS","0 LUFS","−30 LUFS"],0],["¿Dónde dejas el True Peak?",["−1 dBTP","+2 dBTP","Da igual"],0]]},
+ {id:"x2",t:"La cadena de mastering",p:["En el master todo es <b>sutil</b>: EQ de ±1 dB, compresor de bus con 1–2 dB y un limitador con techo en −1 dB.","Compara siempre con una <b>canción de referencia</b> profesional al mismo volumen. Si tu mezcla necesita cambios grandes, vuelve a la mezcla: el mastering no la arregla.","Entrega un WAV de 24 bits, a la misma frecuencia de tu sesión."],
+  au:{t:"lim",gr:3.5,src:"banda"},pr:"Quita «Igualar volumen» para oír cuánto más fuerte suena; ponlo para oír lo que se pierde.",
+  q:[["¿Cuánto mueve la EQ del mastering?",["±1 dB","±12 dB","Nada, nunca se usa"],0],["Si el master necesita cambios grandes…",["Vuelve a la mezcla","Sube el limitador","Publica igual"],0]]}]]];
+var CUR=ld("pm_curso",{done:{},ok:{}}),OIDO=ld("pm_oido",{best:{},xp:0});
+function lecs(){var a=[];CURSO.forEach(function(n){a=a.concat(n[1])});return a}
+function curHTML(){var all=lecs(),n=all.filter(function(l){return CUR.done[l.id]}).length,h='<h2>Tu progreso</h2><div class="card"><div class="bar"><i style="width:'+Math.round(n/all.length*100)+'%"></i></div><p class="nota">'+n+' de '+all.length+' lecciones · '+(OIDO.xp||0)+' puntos de oído</p></div>';
+ h+='<h2>Curso</h2>'+CURSO.map(function(nv){return '<div class="card"><strong>'+nv[0]+'</strong><ol>'+nv[1].map(function(l){return '<li data-lec="'+l.id+'" tabindex="0" role="button"><b>'+(CUR.done[l.id]?"✅ ":"")+l.t+' ›</b><span>'+(l.au?"🎧 con ejemplo para escuchar · ":"")+l.q.length+' preguntas</span></li>'}).join("")+'</ol></div>'}).join("");
+ h+='<h2>Entrena tu oído</h2>'+oidoHTML();return h}
+function abrirLec(id){var l=lecs().filter(function(x){return x.id==id})[0];if(!l)return;oirStop();
+ var h='<button class="cerrar" data-close="1" aria-label="Cerrar">Cerrar ✕</button><h3 id="mdT">'+l.t+'</h3>'+l.p.map(function(x){return '<p>'+x+'</p>'}).join("");
+ var o=l.au?{title:l.t,au:l.au}:null;if(o)h+=oirHTML(o).replace(/<p class="nota">[^<]*<\/p>/,'<p class="nota">'+l.pr+'</p>');
+ if(l.go)h+='<p><button data-goto="'+l.go[0]+'">'+l.go[1]+' →</button></p>';
+ h+='<strong>Preguntas</strong>'+l.q.map(function(q,i){var ok=CUR.ok[id+"_"+i];return '<div class="qz" id="qz'+i+'"><p>'+(i+1)+'. '+q[0]+'</p><div class="row">'+q[1].map(function(op,j){return '<button data-qz="'+id+'|'+i+'|'+j+'"'+(ok&&j==q[2]?' class="on"':'')+'>'+op+'</button>'}).join("")+'</div><p class="nota" id="qr'+i+'">'+(ok?"✅ Correcto":"")+'</p></div>'}).join("")+'<p class="nota" id="lecFin">'+(CUR.done[id]?"✅ Lección completada.":"Responde bien todas las preguntas para completarla.")+'</p>';
+ $("bx").innerHTML=h;$("md").classList.add("open");if(o)oirInit(o);$("bx").querySelector(".cerrar").focus()}
+function responder(v){var p=v.split("|"),id=p[0],i=+p[1],j=+p[2],l=lecs().filter(function(x){return x.id==id})[0],q=l.q[i],ok=j==q[2];
+ $("qr"+i).textContent=ok?"✅ Correcto":"❌ No es esa. Vuelve a leer el texto de arriba e inténtalo otra vez.";
+ if(ok){CUR.ok[id+"_"+i]=1;$("qz"+i).querySelectorAll("button").forEach(function(b,k){b.className=k==j?"on":""})}
+ if(l.q.every(function(_,k){return CUR.ok[id+"_"+k]})&&!CUR.done[id]){CUR.done[id]=1;$("lecFin").textContent="🎉 ¡Lección completada!"}sv("pm_curso",CUR)}
+/* --- Entrenamiento de oído: 3 juegos con 3 niveles --- */
+var JUEGOS={frec:["Adivina la frecuencia","Escucha A (plano) y B (con una zona subida). ¿Qué zona se subió?"],comp:["¿Cuál está comprimido?","A y B suenan al mismo volumen, pero uno tiene compresión. ¿Cuál?"],vol:["¿Cuántos dB más fuerte?","B suena más fuerte que A. ¿Por cuántos dB?"]};
+var NIV=["Fácil","Medio","Difícil"];
+var JG={j:"frec",n:0,ron:null,srcs:null,gs:null,lado:"A",play:false,res:"",aci:0,tot:0,racha:0};
+function fmtF(f){return f>=1000?(f/1000)+" kHz":f+" Hz"}
+function oidoHTML(){var r=JG.ron,b=OIDO.best[JG.j+JG.n]||0,h='<div class="card"><div class="row">'+Object.keys(JUEGOS).map(function(k){return bt("jg",k,JUEGOS[k][0],JG.j==k)}).join("")+'</div><div class="row">'+NIV.map(function(x,i){return bt("jn",i,x,JG.n==i)}).join("")+'</div><p class="s">'+JUEGOS[JG.j][1]+'</p>';
+ h+='<div class="row"><button data-jp="1" id="jPlay">'+(JG.play?"■ Detener":"▶ Escuchar")+'</button><button data-jab="A" id="jA" class="'+(JG.lado=="A"?"on":"")+'">A</button><button data-jab="B" id="jB" class="'+(JG.lado=="B"?"on":"")+'">B</button></div>';
+ if(r)h+='<p><strong>Tu respuesta:</strong></p><div class="row">'+r.ops.map(function(o,i){return '<button data-jr="'+i+'" class="'+(JG.res&&i==r.ok?"on":"")+'">'+o+'</button>'}).join("")+'</div>';
+ h+='<p class="nota" id="jRes">'+(JG.res||(r?"Alterna A y B mientras suena, y luego elige.":"Toca «▶ Escuchar» para empezar una ronda."))+'</p>'+(JG.res?'<button data-jnext="1">Siguiente ronda →</button>':'')+'<p class="nota">Aciertos: '+JG.aci+' de '+JG.tot+' · Racha: '+JG.racha+' · Mejor racha en este nivel: '+b+'</p></div>';return h}
+function rosa(c){if(AU.buf.rosa)return AU.buf.rosa;var sr=c.sampleRate,N=sr*6,B=c.createBuffer(2,N,sr);for(var ch=0;ch<2;ch++){var d=B.getChannelData(ch),b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(var i=0;i<N;i++){var w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.04;b6=w*.115926}}return AU.buf.rosa=B}
+function offline(buf,arma){var O=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,buf.length,buf.sampleRate),s=O.createBufferSource();s.buffer=buf;arma(O,s).connect(O.destination);s.start(0);
+ return new Promise(function(ok){var p=O.startRendering();if(p&&p.then)p.then(ok);else O.oncomplete=function(e){ok(e.renderedBuffer)}})}
+function rmsBuf(b){var s=0,n=0;for(var c=0;c<b.numberOfChannels;c++){var d=b.getChannelData(c);for(var i=0;i<d.length;i+=4){s+=d[i]*d[i];n++}}return Math.sqrt(s/n)}
+async function nuevaRonda(){var c=actx(),n=JG.n,r={};jgStop();$("jRes").textContent="Preparando…";
+ if(JG.j=="frec"){var F=[[125,500,2000,8000],[100,250,630,1600,4000,10000],[63,125,250,500,1000,2000,4000,8000,16000]][n],f=F[Math.floor(Math.random()*F.length)],g=[12,9,6][n],A=n==0?rosa(c):synth("banda");
+  r.a=A;r.b=await offline(A,function(O,s){var q=bq(O,"peaking",f,g,1.4);s.connect(q);return q});r.ops=F.map(fmtF);r.ok=F.indexOf(f);r.exp="Era "+fmtF(f)+". "+(f<250?"Zona de graves: peso y cuerpo.":f<2000?"Zona de medios: donde vive casi todo.":f<6000?"Zona de presencia: claridad y ataque.":"Zona de aire: brillo.")}
+ if(JG.j=="comp"){var A2=synth(["bateria","voz","banda"][n]),gr=[10,6,3][n],cmpB=await offline(A2,function(O,s){var x=comp(O,thrPara(gr,4),4,.005,.1);s.connect(x);return x}),k=rmsBuf(A2)/rmsBuf(cmpB);
+  for(var ch=0;ch<cmpB.numberOfChannels;ch++){var d=cmpB.getChannelData(ch);for(var i=0;i<d.length;i++)d[i]*=k}var enB=Math.random()<.5;r.a=enB?A2:cmpB;r.b=enB?cmpB:A2;r.ops=["A","B"];r.ok=enB?1:0;r.exp="Era "+(enB?"B":"A")+". La versión comprimida tiene los golpes más parejos y menos diferencia entre lo suave y lo fuerte."}
+ if(JG.j=="vol"){var O2=[[3,6,10],[1,3,6],[.5,1,2,3]][n],v=O2[Math.floor(Math.random()*O2.length)],A3=synth("banda"),B3=await offline(A3,function(O,s){var gg=O.createGain();gg.gain.value=dbg(v);s.connect(gg);return gg});
+  r.a=A3;r.b=B3;r.ops=O2.map(function(x){return "+"+x+" dB"});r.ok=O2.indexOf(v);r.exp="Era +"+v+" dB. Referencia: 1 dB apenas se nota, 3 dB es claro, 6 dB es mucho y 10 dB suena como el doble de fuerte."}
+ JG.ron=r;JG.res="";JG.lado="A";render();jgPlay()}
+function jgStop(){if(JG.srcs)JG.srcs.forEach(function(s){try{s.stop()}catch(e){}});JG.srcs=null;JG.gs=null;JG.play=false;var b=$("jPlay");if(b)b.textContent="▶ Escuchar"}
+function jgPlay(){var c=actx(),r=JG.ron;if(!r){nuevaRonda();return}jgStop();var t=c.currentTime+.05;JG.gs={};JG.srcs=["a","b"].map(function(k){var s=c.createBufferSource(),g=c.createGain();s.buffer=r[k];s.loop=true;g.gain.value=(k=="a")==(JG.lado=="A")?1:0;s.connect(g);g.connect(c.destination);s.start(t);JG.gs[k]=g;return s});JG.play=true;var b=$("jPlay");if(b)b.textContent="■ Detener"}
+function jgLado(l){JG.lado=l;$("jA").className=l=="A"?"on":"";$("jB").className=l=="B"?"on":"";if(JG.gs){var t=AU.ctx.currentTime;JG.gs.a.gain.setTargetAtTime(l=="A"?1:0,t,.01);JG.gs.b.gain.setTargetAtTime(l=="B"?1:0,t,.01)}}
+function jgResp(i){var r=JG.ron;if(!r||JG.res)return;JG.tot++;var ok=i==r.ok;if(ok){JG.aci++;JG.racha++;OIDO.xp=(OIDO.xp||0)+[1,2,3][JG.n]}else JG.racha=0;var k=JG.j+JG.n;OIDO.best[k]=Math.max(OIDO.best[k]||0,JG.racha);sv("pm_oido",OIDO);
+ JG.res=(ok?"✅ ¡Bien! ":"❌ Casi. ")+r.exp;render()}
 
 var old=ld("pm_state",null);if(old&&old.s!==undefined&&(!old.g||G[old.g])&&(!old.sg||(old.g&&G[old.g][1][old.sg])))st=old;
 render();

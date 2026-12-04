@@ -77,6 +77,67 @@ ol.ver li{padding-left:0}ol.ver li::before{display:none}
 .chk{display:inline-flex;gap:8px;align-items:center;font-size:14px}.chk input{width:18px;height:18px;padding:0;accent-color:var(--ac)}
 .cv{width:100%;display:block;background:#0e0e11;border-radius:8px}
 .grab{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:8px;background:var(--ac);color:#14110a;font-weight:700;text-decoration:none}
+/* ===== Rediseño MixMasters: limpio, por pasos y con bloques que se abren ===== */
+main{max-width:980px;padding:12px 18px 90px}
+body{background:radial-gradient(1200px 500px at 80% -10%,rgba(217,164,65,.10),transparent 60%),var(--bg)}
+.hero{display:flex;gap:16px;align-items:center;margin:8px 0 18px;padding:22px 22px;border:1px solid var(--bd);border-radius:20px;background:linear-gradient(135deg,rgba(217,164,65,.16),rgba(217,164,65,.02) 55%),#111114}
+.hero svg{width:54px;height:54px;flex:none;stroke:var(--ac);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;padding:10px;border-radius:16px;background:rgba(217,164,65,.12)}
+.hero h1{font-size:clamp(32px,6vw,48px);margin:0}.hero p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px;position:sticky;top:0;z-index:15;padding:8px 0;background:var(--bg);box-shadow:0 8px 12px -8px rgba(0,0,0,.8)}
+.stc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 12px;border-radius:14px;border:1px solid var(--bd);background:#111114}
+.stc .e{font-size:20px}.stc b{font-size:15px}.stc small{color:var(--mut);font-size:12px;line-height:1.3;font-weight:400}
+.stc.on,.stc.on:hover{background:linear-gradient(135deg,#d9a441,#b98522);color:#14110a;border-color:#d9a441}.stc.on small{color:#3a2c0d}
+@media (max-width:640px){.stages{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px 0}.stc{align-items:center;text-align:center;padding:7px 2px;border-radius:12px}.stc small{display:none}.stc b{font-size:11px;letter-spacing:-.01em}.stc .e{font-size:18px}
+.seg{display:flex}.seg button{flex:1;padding:8px 2px;font-size:12.5px;white-space:nowrap}.info div{font-size:13.5px}.hero{padding:16px}.hero svg{width:44px;height:44px;padding:8px}}
+.sec{display:flex;gap:12px;align-items:center;margin:26px 0 10px}
+.sec .num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(217,164,65,.15);color:var(--ac);font-weight:800;font-size:14px;border:1px solid rgba(217,164,65,.4)}
+.sec h2{margin:0;font-size:19px;letter-spacing:-.01em}.sec small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+h2{font-size:21px;margin:1.6em 0 .6em}
+.chips button{padding:7px 13px;font-size:14px;border-radius:999px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--bd);border-radius:12px;background:#0e0e11}
+.seg button{border:0;padding:8px 14px;border-radius:9px}
+.tip{margin:10px 0;padding:12px 14px;border-radius:12px;background:rgba(217,164,65,.08);border:1px solid rgba(217,164,65,.25);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:var(--ok);color:var(--ac);font-size:12.5px;font-weight:600;margin:2px 4px 2px 0}
+.sd{padding:4px 10px;font-size:12.5px;margin:2px 4px 2px 0}
+details.ch{background:var(--card);border:1px solid var(--bd);border-radius:16px;margin:10px 0;overflow:hidden}
+details.ch[open]{border-color:rgba(217,164,65,.45)}
+details.ch>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px}
+details.ch>summary::-webkit-details-marker{display:none}
+.cht{flex:1;min-width:0}.cht b{display:block;font-size:16px}.cht .mini{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--mut);font-size:20px;transition:transform .2s}details.ch[open] .chev{transform:rotate(180deg)}
+.chb{padding:0 16px 16px}
+.chain{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding:8px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.nd{flex:0 0 172px;scroll-snap-align:start;position:relative;padding:12px 12px 10px;border-radius:14px;border:1px solid var(--bd);background:linear-gradient(180deg,#19191d,#121215);cursor:pointer;transition:border-color .15s,transform .15s}
+.nd:hover,.nd:focus-visible{border-color:var(--ac);transform:translateY(-2px)}
+.nd .ni{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--ac);color:#14110a;font-size:11px;font-weight:800;display:grid;place-items:center}
+.nd b{display:block;font-size:14.5px;padding-right:22px}.nd em{font-style:normal}
+.nd small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:12.5px;line-height:1.4;margin-top:4px}
+.ar{align-self:center;color:var(--ac);font-size:22px;font-weight:300;flex:none}
+.lbl{margin:14px 0 2px;font-weight:700;font-size:14px}
+.cnt{margin:8px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tiles.t4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.tiles.t3{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{padding:14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);cursor:pointer}
+.tile.st{cursor:default}.tile:not(.st):hover{border-color:var(--ac)}
+.tile b{display:block;font-size:14.5px}.tile em{font-style:normal}.tile small{display:block;color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:4px}.tile .e{font-size:20px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}
+.info div{padding:10px 12px;border-radius:12px;background:#0e0e11;border:1px solid var(--bd);font-size:14px}.info small{display:block;color:var(--ac);font-weight:700;font-size:12px;margin-bottom:2px}
+.mics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.mics div{padding:10px 12px;border-radius:12px;border:1px solid var(--bd)}.mics b{display:block;font-size:14px}.mics small{display:block;color:var(--mut);font-size:12.5px}
+details.mas{margin:10px 0;border:1px solid var(--bd);border-radius:12px;padding:0 14px;background:#111114}
+details.mas>summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14px;color:var(--fg)}details.mas[open]>summary{color:var(--ac)}
+details.foot{margin-top:26px}
+.bienv{background:linear-gradient(135deg,rgba(217,164,65,.10),transparent),var(--card)}
+.card{border-radius:16px}
+.cardh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.cardh .ico{font-size:26px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(217,164,65,.12);flex:none}.cardh strong{display:block;font-size:16px}.cardh small{display:block;color:var(--mut);font-size:13px}
+.cta{background:var(--ac)!important;color:#14110a;border-color:var(--ac);font-weight:700}
+.vu{position:relative;height:16px;border-radius:99px;background:#0e0e11;border:1px solid var(--bd);margin:12px 0 4px;overflow:hidden}
+.vu i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3d8a5a,#7fc46a);transition:width .05s}.vu i.amar{background:linear-gradient(90deg,#7fc46a,#f0c36a)}.vu i.rojo{background:linear-gradient(90deg,#f0c36a,#ff5a6b)}
+.vu .z{position:absolute;top:0;bottom:0;border-left:2px solid var(--ac);border-right:2px solid var(--ac);background:rgba(217,164,65,.18)}
+.vul{display:flex;justify-content:space-between;color:var(--mut);font-size:11px}
+/* Detalle como hoja que sube desde abajo en el celular */
+@media (max-width:640px){#md{padding:0;display:none;align-items:flex-end}#md.open{display:flex}.box{border-radius:22px 22px 0 0!important;max-height:92vh;overflow:auto;width:100%;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:sube .22s ease-out}}
+@keyframes sube{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.box{animation:none}.nd,.chev{transition:none}}
 </style>
 <!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
 <style id="neo-sin-zoom">
@@ -101,16 +162,14 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <body>
 <a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <main>
-<div class="brand">
+<header class="hero">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v5M5 12v9M12 3v11M12 18v3M19 3v3M19 10v11M3 10h4M10 16h4M17 8h4"/></svg>
-<div><h1>MixMasters</h1><p class="s tag">Aprende cadena de efectos, mezcla, mastering y captura</p></div>
-</div>
-<p class="s">Elige una etapa: aprender, captura, mezcla, mastering o analizar tu mezcla. Toca cualquier paso marcado con › para ver sus valores (en Ableton, Waves o FabFilter), qué hace, un comentario de ingenieros y un tutorial en español. Los pasos con 🎧 se pueden escuchar con y sin efecto.</p>
-<h2>1. Etapa</h2><div class="row" id="stg"></div>
+<div><h1>MixMasters</h1><p>Aprende a grabar, mezclar y masterizar, paso a paso y escuchando cada efecto.</p></div>
+</header>
+<nav class="stages" id="stg" aria-label="Etapas"></nav>
 <div id="app"></div>
-<h2>Presets</h2>
-<div class="row"><input id="pn" placeholder="Nombre del preset"><button id="sv">Guardar</button><select id="ps"></select><button id="ld">Cargar</button><button id="dl">Borrar</button></div>
-<p><small>Valores de partida (promedio ≈ −18 dBFS RMS por pista, picos −12 a −6 dBFS, master con picos ≈ −6 dBFS antes del limitador). Ajusta siempre de oído. Las citas de ingenieros son paráfrasis con su fuente; donde no pude verificar la fuente directa, se indica.</small></p>
+<details class="mas foot"><summary>💾 Mis presets</summary><p class="nota">Guarda tu selección actual (etapa, estilo, instrumentos y plugins) para volver a ella.</p><div class="row"><input id="pn" placeholder="Nombre del preset"><button id="sv">Guardar</button><select id="ps"></select><button id="ld">Cargar</button><button id="dl">Borrar</button></div></details>
+<details class="mas foot"><summary>ℹ️ Sobre estos valores</summary><p class="nota">Valores de partida (promedio ≈ −18 dBFS RMS por pista, picos −12 a −6 dBFS, master con picos ≈ −6 dBFS antes del limitador). Ajusta siempre de oído. Las citas de ingenieros son paráfrasis con su fuente; donde no pude verificar la fuente directa, se indica. Toca un bloque con › para ver valores en Ableton, Studio One, Waves o FabFilter, una explicación, un comentario de ingenieros y un tutorial en español.</p></details>
 </main>
 <div id="md"><div class="box" id="bx" role="dialog" aria-modal="true" aria-labelledby="mdT"></div></div>
 <script>
@@ -146,6 +205,23 @@ synth:["Sintetizador","−14 a −10",100,"−2 dB en 300 Hz, Utility Width 100�
 lead:["Lead / synth principal","−12 a −8",120,"−2 dB en 300 Hz, +2 dB en 3–5 kHz",3,15,100,"2–4","CLA-76","Clean","Drive 2 dB, 20 %",[-14,-14,-16,0],0,1],
 pad:["Pad / atmósferas","−16 a −12",150,"−3 dB en 300 Hz, pasa-bajos 10 kHz, Width 120–150 %",2,40,200,"1–2","CLA-2A","Clean","",[0,-10,0,0],0,1],
 sub:["Sub bajo / 808","−10 a −6",25,"+2 dB en 50–60 Hz, −2 dB en 200 Hz, mono bajo 120 Hz",2,30,100,"1–3","CLA-76","Punch","Drive 3 dB, 25 %",[0,0,0,-12],0,0],
+violin:["Violín / viola","−14 a −10",180,"−2 dB en 400 Hz, −2 dB en 2.5 kHz si suena áspero, +1 dB desde 10 kHz",2.5,20,120,"2–3","CLA-2A","Clean","",[0,-12,0,0],0,1],
+contrab:["Contrabajo / baby bass","−12 a −8",35,"+2 dB en 80 Hz, −2 dB en 250 Hz, +1.5 dB en 1 kHz (ataque del dedo)",3,25,100,"3–4","CLA-2A","Clean","Warm Tube 1 dB, 15 %",[0,0,0,0],0,0],
+acordeon:["Acordeón / bandoneón","−12 a −8",100,"−2 dB en 300 Hz, +1.5 dB en 3 kHz, −1 dB desde 9 kHz",3,15,100,"3–4","CLA-76","Clean","Drive 1 dB, 10 %",[-16,0,0,0],0,0],
+sax:["Saxofón","−12 a −8",100,"−2 dB en 500 Hz, +2 dB en 3 kHz, −1.5 dB desde 8 kHz",3,15,100,"3–4","CLA-76","Vocal","Drive 1 dB, 15 %",[-14,-14,0,0],1,1],
+flauta:["Flauta traversa","−14 a −10",200,"−2 dB en 500 Hz, +1.5 dB en 4 kHz, −2 dB desde 9 kHz (soplido)",2.5,20,120,"2–3","CLA-2A","Vocal","",[0,-12,0,0],1,1],
+gaita:["Gaita colombiana / pito","−12 a −8",250,"corte estrecho −3 dB (Q 4) en la resonancia de 1–2 kHz, −2 dB desde 8 kHz",3,15,120,"3–4","CLA-76","Vocal","Drive 1 dB, 10 %",[0,-12,0,0],1,1],
+requinto:["Requinto / guitarra líder","−12 a −8",120,"−2 dB en 250 Hz, +2 dB en 4 kHz",3,15,100,"2–4","CLA-76","Clean","Drive 1 dB, 15 %",[-16,0,-18,0],0,0],
+cuatro:["Cuatro / tiple","−14 a −10",150,"−2 dB en 350 Hz, +2 dB en 5 kHz",3,10,80,"3–4","CLA-76","Clean","",[-16,0,0,0],0,0],
+bandola:["Bandola / mandolina","−14 a −10",180,"−2 dB en 400 Hz, +1.5 dB en 5 kHz",3,8,80,"3–4","CLA-76","Clean","",[-16,0,0,0],0,0],
+arpa:["Arpa (llanera o paraguaya)","−14 a −10",60,"−2 dB en 300 Hz, +1.5 dB en 4 kHz, +1 dB desde 10 kHz",2.5,20,150,"2–3","CLA-2A","Clean","",[-14,0,0,0],0,0],
+marimba:["Marimba (de chonta o de concierto)","−14 a −10",80,"−2 dB en 400 Hz, +2 dB en 3 kHz",2.5,15,100,"2–3","CLA-2A","Clean","",[-14,-14,0,0],0,0],
+cajon:["Cajón","−10 a −6",40,"+3 dB en 80 Hz (bajo), −3 dB en 400 Hz, +2 dB en 5 kHz (bordón)",4,15,80,"3–5","CLA-76","Punch","Drive 2 dB, 20 %",[-16,0,0,-12],0,0],
+tambora:["Tambora / caja vallenata","−10 a −6",60,"+2 dB en 120 Hz, −3 dB en 400 Hz, +2 dB en 4 kHz",4,10,80,"3–5","CLA-76","Punch","Drive 1 dB, 10 %",[-14,0,0,-12],0,0],
+tamboral:["Tambor alegre / llamador","−12 a −8",60,"+2 dB en 150 Hz, −2 dB en 500 Hz, +2 dB en 4 kHz",3,15,100,"2–4","CLA-76","Punch","",[-14,0,0,0],0,0],
+guach:["Guacharaca / güira","−16 a −12",300,"−2 dB en 1 kHz, +2 dB en 8 kHz",2,10,80,"1–3","CLA-2A","Clean","",[-18,0,0,0],0,0],
+rhodes:["Rhodes / piano eléctrico","−12 a −8",60,"−2 dB en 300 Hz, +1.5 dB en 2 kHz",2.5,20,150,"2–3","CLA-2A","Clean","Warm Tube 2 dB, 20 %",[-16,0,-18,0],0,0],
+rap:["Voz rap / urbana","−10 a −6",90,"−3 dB en 300 Hz, +2 dB en 4 kHz, aire +2 dB desde 10 kHz",4,5,60,"5–7","CLA-76","Vocal","Drive 2 dB, 20 %",[-18,0,-16,0],1,0],
 fx:["FX / risers / impactos","−16 a −12",200,"pasa-bajos según el efecto, automatiza el filtro",2,10,100,"1–3","CLA-2A","Clean","",[0,-12,0,0],0,1]
 };
 var G={
@@ -154,6 +230,9 @@ andino:["Andino",{
 "Huayno":["voz coros quena charango guitA bajo bombo perc",-13,"Ritmo marcado: bombo y charango definen el pulso."],
 "Sikuris / música de zampoñas":["zamp quena bombo perc voz",-14,"Varias zampoñas en bloque: úsalas con el contador ×2–×4."],
 "Nueva canción andina":["voz coros guitA charango quena zamp bajo bombo",-14,"La voz manda; vientos y cuerdas acompañan."],
+"Saya / caporales":["voz coros charango zamp bombo snare metales bajo perc",-12,"Bronces y bombo empujan: la voz necesita espacio en 2–3 kHz."],
+"Chicha / cumbia andina":["voz coros guitE bajo synth timbal perc",-12,"Guitarra con efectos al frente; bajo y timbal marcan el baile."],
+"Música criolla / festejo":["voz coros guitA cajon perc bajo",-13,"Cajón y guitarra son el corazón: graves del cajón limpios."],
 "Fusión andina":["voz coros quena zamp charango guitE bajo kick snare synth perc",-12,"Mezcla orgánico + moderno: cuida que kick y bajo no tapen la quena."]}],
 latina:["Latina",{
 "Salsa":["voz coros piano bajo conga bongo timbal perc metales guitA",-13,"Percusión y metales llenan el centro: bajo y piano en un carril limpio."],
@@ -163,6 +242,12 @@ latina:["Latina",{
 "Ska":["voz coros guitE piano bajo kick snare oh metales",-11,"Metales brillantes y guitarra a contratiempo."],
 "Dancehall":["voz coros sub kick snare clap perc synth lead",-10,"Kick y sub bajo no deben pelear: mono bajo 120 Hz."],
 "Reggaetón":["voz coros sub kick snare clap perc synth lead fx",-9,"Voz al frente, 808 limpio y dembow nítido."],
+"Bolero":["voz coros requinto guitA bajo bongo perc piano cuerdas",-15,"Voz íntima al frente y reverb cálida; mucha dinámica."],
+"Tango":["voz acordeon violin piano contrab",-15,"Bandoneón y violín dialogan con la voz: poca compresión."],
+"Bossa nova":["voz guitA contrab piano perc sax",-16,"Suave y cercana: compresión mínima, reverb corta."],
+"Regional mexicano / corridos":["voz coros requinto guitA bajo acordeon perc",-11,"Voz y requinto al frente; bajo (o tuba) firme."],
+"Flamenco":["voz guitA cajon clap perc bajo",-14,"Guitarra y palmas con aire; la voz con poca compresión."],
+"Afrobeats":["voz coros kick snare perc sub synth guitE",-10,"Groove de percusión limpio; voz con brillo y espacio."],
 "Son cubano":["voz coros guitA bajo conga bongo perc piano metales",-14,"Instrumentos acústicos, dinámica natural."]}],
 rock:["Rock",{
 "Rock clásico":["voz coros guitE guitA bajo kick snare toms oh piano",-12,"Batería con aire y guitarras en capas."],
@@ -176,6 +261,28 @@ pop:["Pop",{
 "Urbano / R&B pop":["voz coros sub kick snare clap oh synth",-10,"Voz con efectos y graves controlados."],
 "Indie pop":["voz coros guitA guitE bajo kick snare synth",-11,"Sonido cálido y ligeramente saturado."],
 "Dance pop":["voz coros kick clap oh sub synth lead pad fx",-9,"Voz y kick al frente, sidechain suave en pads."]}],
+colombia:["Colombia y Caribe",{
+"Vallenato":["voz coros acordeon tambora guach bajo guitA",-11,"Acordeón y voz comparten el protagonismo: sepáralos en 2–3 kHz."],
+"Cumbia":["voz coros acordeon gaita tamboral guach bajo perc",-11,"Tambores y guacharaca marcan el pulso: aire en los agudos."],
+"Currulao / Pacífico":["marimba tamboral bombo guach voz coros",-13,"Marimba al centro y voces en coro: naturalidad y espacio."],
+"Joropo llanero":["voz arpa cuatro bandola guach bajo",-13,"Arpa, cuatro y maracas: brillo y velocidad con claridad."],
+"Champeta":["voz coros guitE bajo kick snare perc synth",-10,"Guitarra punteada brillante y bajo con cuerpo."],
+"Porro / papayera":["metales bombo snare oh voz coros",-12,"Banda de vientos: controla los picos de los metales."]}],
+urb:["Urbano",{
+"Hip hop / rap":["rap coros kick snare clap oh sub synth fx",-9,"Voz al frente y seca; kick y 808 sin pelear."],
+"Trap":["rap coros sub kick snare clap oh synth fx",-8,"808 largo con mono bajo 120 Hz; hi-hats nítidos."],
+"R&B":["voz coros sub kick snare clap rhodes synth pad",-10,"Voz suave con aire; graves redondos."],
+"Drill":["rap sub kick snare clap oh synth fx",-8,"808 deslizante y caja seca; voz agresiva y clara."]}],
+jazz:["Jazz, blues y soul",{
+"Jazz":["sax piano contrab kick snare oh metales voz",-16,"Sonido natural de sala: casi sin compresión."],
+"Blues":["voz guitE piano bajo kick snare oh sax",-13,"Guitarra con carácter y voz cálida."],
+"Soul / funk":["voz coros guitE bajo kick snare oh rhodes metales",-12,"Bajo y batería ajustados; metales cortos y brillantes."],
+"Jazz latino":["sax piano contrab conga timbal metales voz",-14,"Percusión clara y piano con espacio."]}],
+acus:["Acústico y orquestal",{
+"Cantautor / acústico":["voz guitA piano bajo perc cuerdas",-14,"La voz y la guitarra cuentan la historia: poca compresión."],
+"Orquestal / cine":["cuerdas violin metales flauta piano marimba perc pad",-18,"Mucha dinámica: no limites fuerte."],
+"Coro / a capella":["voz coros",-16,"Equilibrio entre voces y reverb de sala natural."],
+"Música cristiana / worship":["voz coros piano guitA guitE bajo kick snare oh pad",-11,"Voces al frente y pads amplios."]}],
 elec:["Electrónica",{
 "House":["kick clap oh sub synth lead pad voz fx perc",-8,"Kick y bajo: sidechain; grooves de percusión."],
 "Techno":["kick clap oh sub lead pad fx perc",-8,"Kick potente, textura industrial."],
@@ -202,19 +309,23 @@ var LAB=["A plate","B hall","C delay","D paralela"];
 var S=[["A · Reverb plate corto",
 "Reverb: Decay 1.2 s, Pre-delay 25 ms, Dry/Wet 100 %, filtros 400 Hz–8 kHz. Return −6 dB.",
 "Abbey Road Plates o TrueVerb: Time 1.2 s, Pre-delay 25 ms, pasa-altos 400 Hz. Return −6 dB.",
-"Pro-R: Decay 1.2 s, Space 40 %, Brightness 40 %, Pre-delay 25 ms, Mix 100 %. Return −6 dB."],
+"Pro-R: Decay 1.2 s, Space 40 %, Brightness 40 %, Pre-delay 25 ms, Mix 100 %. Return −6 dB.",
+"Room Reverb (o Mixverb): sala pequeña, Length 1.2 s, Pre-delay 25 ms, Low Cut 400 Hz, High Cut 8 kHz, Mix 100 %. Return −6 dB."],
 ["B · Reverb hall largo",
 "Hybrid Reverb (Hall): Decay 2.5 s, Pre-delay 40 ms, filtros 500 Hz–7 kHz, 100 % wet. Return −8 dB.",
 "Renaissance Reverb o TrueVerb: Time 2.5 s, Pre-delay 40 ms, pasa-altos 500 Hz. Return −8 dB.",
-"Pro-R: Decay 2.5 s, Space 70 %, Pre-delay 40 ms, pasa-altos 500 Hz. Return −8 dB."],
+"Pro-R: Decay 2.5 s, Space 70 %, Pre-delay 40 ms, pasa-altos 500 Hz. Return −8 dB.",
+"OpenAIR (impulso de hall) o Room Reverb grande: Length 2.5 s, Pre-delay 40 ms, Low Cut 500 Hz, High Cut 7 kHz, Mix 100 %. Return −8 dB."],
 ["C · Delay",
 "Echo: 1/8 con punto, Feedback 25 %, filtros 300 Hz–4 kHz, 100 % wet. Return −10 dB.",
 "H-Delay: 1/4, Feedback 20 %, Lo-Cut 300 Hz, Hi-Cut 4 kHz. Return −10 dB.",
-"Timeless 3: 1/8 con punto, Feedback 25 %, filtros 300 Hz–4 kHz, Mix 100 %. Return −10 dB."],
+"Timeless 3: 1/8 con punto, Feedback 25 %, filtros 300 Hz–4 kHz, Mix 100 %. Return −10 dB.",
+"Beat Delay (o Analog Delay): 1/8 con punto sincronizado, Feedback 25 %, Low Cut 300 Hz, High Cut 4 kHz, Mix 100 %. Return −10 dB."],
 ["D · Compresión paralela",
 "Compressor: Ratio 8:1, Attack 1 ms, Release 50 ms, 8–10 dB de reducción. Return −12 dB.",
 "CLA-76: Ratio 8, ataque rápido, 8–10 dB de reducción. Return −12 dB.",
-"Pro-C 2: Style Punch, Ratio 8:1, Attack 1 ms, 8–10 dB de reducción. Return −12 dB."]];
+"Pro-C 2: Style Punch, Ratio 8:1, Attack 1 ms, 8–10 dB de reducción. Return −12 dB.",
+"Compressor: Ratio 8:1, Attack 1 ms, Release 50 ms, 8–10 dB de reducción, Mix 100 %. Return −12 dB. (Atajo: la perilla Mix del Compressor al 30–40 % hace lo mismo en la propia pista.)"]];
 var EXS=["Da espacio corto y brillante sin alejar la fuente. El pre-delay separa el ataque de la reverb y el pasa-altos evita que los graves la ensucien.",
 "Crea profundidad larga para vientos y cuerdas. Por su cola larga, filtra graves y agudos para que no cubra la voz.",
 "Añade eco rítmico que acompaña el tempo sin embarrar: el filtro quita graves y brillo excesivo del eco.",
@@ -222,7 +333,7 @@ var EXS=["Da espacio corto y brillante sin alejar la fuente. El pre-delay separa
 var st={s:"",md:"",g:"",sg:"",sel:{},cnt:{},m:"a"},reg=[];
 /* ===== CAPTURA: micrófonos y datos por instrumento ===== */
 var MI={sm58:["Shure SM58","dinámico cardioide"],ksm44a:["Shure KSM44A","condensador de diafragma grande, multipatrón"],at2050:["Audio-Technica AT2050","condensador multipatrón"],sm57:["Shure SM57","dinámico cardioide"],sm7b:["Shure SM7B","dinámico cardioide, pide mucha ganancia"],re20:["Electro-Voice RE20","dinámico de diafragma grande"],md421:["Sennheiser MD 421","dinámico cardioide"],beta52a:["Shure Beta 52A","dinámico para bombo"],d112:["AKG D112","dinámico para bombo y bajo"],e604:["Sennheiser e604","dinámico compacto para toms y percusión"],e906:["Sennheiser e906","dinámico supercardioide"],beta57a:["Shure Beta 57A","dinámico supercardioide"],sm81:["Shure SM81","condensador de diafragma pequeño"],km184:["Neumann KM 184","condensador de diafragma pequeño"],c451:["AKG C451","condensador de diafragma pequeño"],nt5:["Røde NT5","condensador de diafragma pequeño"],c414:["AKG C414","condensador de diafragma grande, multipatrón"],u87:["Neumann U87","condensador de diafragma grande, multipatrón"],nt1:["Røde NT1","condensador cardioide, muy silencioso"],at4050:["Audio-Technica AT4050","condensador multipatrón de diafragma grande"],at2035:["Audio-Technica AT2035","condensador cardioide de diafragma grande"],r121:["Royer R-121","cinta, figura en 8"],e835:["Sennheiser e835","dinámico cardioide"]};
-var CAT={voz:"v",coros:"v",guitA:"cu",charango:"cu",cuerdas:"cu",guitE:"am",bajo:"ba",quena:"vi",zamp:"vi",metales:"vi",bombo:"pe",kick:"pe",snare:"pe",toms:"pe",conga:"pe",bongo:"pe",timbal:"pe",clap:"pe",perc:"pm",oh:"pm",piano:"pi",synth:"dl",lead:"dl",pad:"dl",sub:"dl",fx:"dl"};
+var CAT={rap:"v",violin:"cu",contrab:"ba",acordeon:"vi",sax:"vi",flauta:"vi",gaita:"vi",requinto:"cu",cuatro:"cu",bandola:"cu",arpa:"cu",marimba:"pi",cajon:"pe",tambora:"pe",tamboral:"pe",guach:"pm",rhodes:"dl",voz:"v",coros:"v",guitA:"cu",charango:"cu",cuerdas:"cu",guitE:"am",bajo:"ba",quena:"vi",zamp:"vi",metales:"vi",bombo:"pe",kick:"pe",snare:"pe",toms:"pe",conga:"pe",bongo:"pe",timbal:"pe",clap:"pe",perc:"pm",oh:"pm",piano:"pi",synth:"dl",lead:"dl",pad:"dl",sub:"dl",fx:"dl"};
 var CT={v:["Funciona si el cuarto no está tratado o hay mucho ruido; suena más cerrado y con menos detalle.","Condensador de estudio, muy detallado; cardioide a 15–20 cm con filtro anti-pop.","Versátil y económico; cardioide a 15–20 cm."],
 cu:["No recomendado: poco brillo y detalle en cuerdas.","Excelente en un cuarto tratado; cardioide a 25–30 cm.","Buena opción; cardioide a 20–30 cm."],
 am:["Aceptable en un amplificador, aunque el SM57 es la elección clásica.","Solo con el amplificador suave y como ambiente; cuida el nivel.","Útil como ambiente del cuarto a 1–2 m."],
@@ -233,6 +344,7 @@ pm:["No ideal: lento para platillos y shakers.","Excelente como overhead.","Buen
 pi:["No recomendado.","Par estéreo a 40–60 cm de las cuerdas.","Par estéreo X/Y o espaciado."],
 dl:["No aplica: se graba por línea (DI).","No aplica.","No aplica."]};
 var DL=["Línea (DI)","Conecta la salida estéreo a la entrada de línea de la interfaz (o graba por USB / MIDI); sin micrófono.","Pico −12 a −6 dBFS","Si usas amplificador, microfonéalo como guitarra eléctrica.",[]];
+var CP_GUIT=["15–25 cm","Apunta donde el mástil se une al cuerpo, algo hacia la boca, sin apuntar directo al agujero.","Pico −12 a −8 dBFS","Rasgueo fuerte: baja un poco la ganancia; punteo: acércate un poco.",["sm81","km184","c451","nt5","at4050"]];
 var CP={voz:["15–20 cm (filtro anti-pop a 5–8 cm del micrófono)","Frente a la boca, un poco por encima y fuera del eje para evitar plosivas; cuarto tratado.","","Cardioide; ajusta la ganancia hasta que los picos queden en −12 a −8 dBFS; sin compresión al grabar.",["sm7b","u87","c414","nt1","at4050"]],
 coros:["20–30 cm (grupo: 40–60 cm)","Graba cada voz por separado cambiando un poco distancia y ángulo entre tomas, o varias voces frente a un micrófono a 40–60 cm.","","Deja 3 dB más de headroom; las tomas múltiples se apilan.",["at2035","nt1","c414","sm7b","e835"]],
 guitA:["20–30 cm","Apunta a la unión del mástil con el cuerpo (12.º traste), algo hacia la boca, sin apuntar directo al agujero (exceso de graves).","","Un segundo micrófono a 1 m como ambiente; revisa la fase si usas dos.",["sm81","km184","c451","nt5","at4050"]],
@@ -254,13 +366,31 @@ oh:["Par a 1–1.5 m sobre la batería","Dos condensadores pequeños (espaciados
 piano:["40–60 cm sobre las cuerdas","Par estéreo X/Y o espaciado apuntando a la zona media de las cuerdas, con la tapa abierta.","Pico −12 a −8 dBFS","Si es teclado, graba por línea en estéreo.",["c414","km184","nt5","u87","sm81"]],
 metales:["40–60 cm (más en trompetas fuertes)","Ligeramente fuera del eje de la campana; en trompetas y trombones fuertes aumenta la distancia.","Pico −14 a −8 dBFS","Baja la ganancia al grabar secciones; el micrófono de cinta suaviza el brillo.",["r121","md421","sm7b","sm57","c414"]],
 cuerdas:["60–100 cm","Ligeramente por encima apuntando al instrumento; sección: par estéreo a 1.5–2 m.","","Necesitan un cuarto con buena acústica.",["c414","u87","km184","r121","nt1"]],
-synth:DL,lead:DL,pad:DL,sub:DL,fx:DL};
+synth:DL,lead:DL,pad:DL,sub:DL,fx:DL,rhodes:DL,
+rap:["10–15 cm (filtro anti-pop a 5 cm)","Frente a la boca, un poco fuera del eje; cuarto seco y sin eco.","Pico −10 a −6 dBFS","El rap tiene picos fuertes: deja 3 dB más de margen.",["sm7b","re20","u87","nt1","c414"]],
+violin:["40–60 cm por encima","Desde arriba, apuntando entre el puente y el diapasón: el sonido sale hacia arriba.","Pico −14 a −10 dBFS","Nunca muy cerca del cuerpo: suena áspero. En sección, un par estéreo a 1.5–2 m.",["km184","c414","r121","u87","sm81"]],
+contrab:["20–30 cm, o línea directa","Apunta a la zona del puente/efes, un poco por debajo; si tiene pastilla, grábala también por DI.","Pico −12 a −8 dBFS","Micrófono + DI en dos pistas; alinea la fase.",["re20","c414","u87","md421","at4050"]],
+acordeon:["20–30 cm por cada lado","Un micrófono del lado del teclado (agudos) y otro del lado de los bajos; ambos fuera del eje del fuelle.","Pico −12 a −8 dBFS","El fuelle se mueve: pide al músico que no se acerque ni se aleje mucho.",["c414","km184","md421","sm81","at4050"]],
+sax:["20–40 cm","Apunta entre la campana y las llaves (no directo a la campana) para un sonido completo.","Pico −12 a −8 dBFS","Con cinta o dinámico se suaviza el brillo agresivo.",["md421","re20","c414","r121","sm57"]],
+flauta:["20–40 cm","Por encima, entre la embocadura y las primeras llaves, fuera del eje del aire.","Pico −14 a −10 dBFS","Un filtro de tela frena el soplido; cuarto con poco eco.",["km184","c414","r121","nt1","sm81"]],
+gaita:["30–50 cm","Fuera del eje del soplo, apuntando al cuerpo de la gaita; en grupo, un par estéreo al frente.","Pico −14 a −10 dBFS","Los agudos son muy fuertes: más distancia antes que menos ganancia.",["r121","c414","km184","md421","sm81"]],
+requinto:CP_GUIT,cuatro:CP_GUIT,bandola:CP_GUIT,
+arpa:["40–60 cm","Par estéreo: uno hacia las cuerdas graves y otro hacia las agudas, desde el lado del músico.","Pico −14 a −10 dBFS","Los bordones graves son fuertes: revisa que no saturen.",["km184","c414","sm81","u87","nt5"]],
+marimba:["60–100 cm sobre las teclas","Par estéreo X/Y o espaciado sobre el instrumento, cubriendo graves y agudos.","Pico −14 a −10 dBFS","En grupo, aleja un poco más para que suene uniforme.",["km184","c414","sm81","nt5","at4050"]],
+cajon:["10–20 cm","Uno en el agujero trasero (bajo) y otro al frente, cerca de la esquina superior donde se golpea (bordón).","Pico −10 a −6 dBFS","Invierte la fase de uno si al juntarlos pierde graves.",["beta52a","sm57","e604","md421","sm81"]],
+tambora:["10–20 cm","Uno por parche, apuntando a la zona de golpe; el aro se capta solo.","Pico −10 a −6 dBFS","El golpe del palo en el aro es muy fuerte: baja un poco la ganancia.",["sm57","e604","md421","beta57a","sm81"]],
+tamboral:["15–25 cm","Sobre el borde, apuntando al cuero; uno por tambor.","Pico −12 a −8 dBFS","Si tocan sentados, cuida que la rodilla no golpee el soporte.",["sm57","e604","md421","sm81","c414"]],
+guach:["30–50 cm","Condensador pequeño fuera del eje; el raspado es muy agudo.","Pico −16 a −12 dBFS","Aleja antes de bajar ganancia: suena más natural.",["sm81","km184","c451","nt5","sm57"]]};
 var LVD="Pico −12 a −8 dBFS · promedio ≈ −18 dBFS RMS · 24 bits / 48 kHz";
 /* ===== MASTERING por género ===== */
 var MG={andino:["+0.5 dB en shelf desde 10 kHz si falta aire; conserva el cuerpo de quena y zampoña","1 dB","1–2 dB","Prioriza la dinámica natural: sin limitación agresiva."],
 latina:["+1 dB en 60–80 Hz si falta peso; cuida la claridad de la percusión y los metales","1–2 dB","2–3 dB","Graves firmes y metales brillantes sin aspereza."],
 rock:["−1 dB en 300 Hz si hay turbiedad; +0.5 dB en 3 kHz","2 dB","3–5 dB","Acepta algo más de limitación, cuidando caja y voz."],
 pop:["+1 dB en shelf desde 10 kHz; graves en mono bajo 120 Hz","1–2 dB","3–4 dB","Voz al frente y brillo controlado."],
+colombia:["+0.5 dB en 3–5 kHz si falta brillo del acordeón o la gaita; graves firmes y en mono","1–2 dB","2–3 dB","Mantén vivo el golpe de los tambores."],
+urb:["Sub y 808 en mono bajo 120 Hz; +1 dB desde 10 kHz para la voz","1–2 dB","4–6 dB","La voz y el 808 definen el nivel: cuida que el 808 no distorsione."],
+jazz:["Correcciones mínimas; respeta el sonido de la sala","0–1 dB","0–1 dB","Prioriza la dinámica: casi sin limitación."],
+acus:["Correcciones mínimas; −1 dB en 250 Hz si hay turbiedad","0–1 dB","1–2 dB","Dinámica natural: el limitador solo atrapa picos."],
 elec:["Sub controlado: pasa-altos 25 Hz y graves en mono bajo 120 Hz","1–2 dB","4–6 dB","Kick y sub definen el nivel: evita distorsión en el limitador."]};
 var PL=[["Spotify","−14 LUFS","−1 dBTP (algunas guías sugieren −2)"],["Apple Music","−16 LUFS","−1 dBTP"],["YouTube","−14 LUFS","−1 dBTP"],["Tidal","−14 LUFS","−1 dBTP"],["Amazon Music","−14 LUFS","−1 dBTP"],["SoundCloud","no normaliza (suena tal como lo subes)","−1 dBTP"]];
 function $(i){return document.getElementById(i)}
@@ -270,6 +400,7 @@ function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catc
 function pans(n){return n==2?"L30 / R30":n==3?"L40 / C / R40":"L50 / L20 / R20 / R50"}
 function P(l,v,n,mx){return [l,v,n,mx]}
 function yt(n){return "https://www.youtube.com/results?search_query="+encodeURIComponent(n+" tutorial en español")}
+function daw(m){return m=="a"?"Ableton Live ":m=="s"?"Studio One ":""}
 function rt(x){return x<=4?"4":x<=8?"8":"12"}
 function ex(t,s){var n=s[0];
 if(t=="g")return "Calibra la entrada: lleva "+n+" a un promedio de −18 dBFS RMS para que el EQ y el compresor reciban el nivel ideal y el fader sirva para balancear, no para corregir ganancia.";
@@ -283,35 +414,36 @@ if(pl=="CLA-2A"||pl=="CLA-3A")return [[P("Peak Reduction","ajusta hasta ver "+g+
 if(pl=="Renaissance Compressor")return [[P("Threshold","hasta "+g+" dB de reducción"),P("Ratio",r+":1",r,10),P("Attack",a+" ms",a,50),P("Release",l+" ms",l,300),P("Gain","compensa"),P("Modo","Electro")],""];
 return [[P("Threshold","hasta "+g+" dB de reducción"),P("Ratio",r+":1",r,10),P("Attack",a+" ms",a,50),P("Release",l+" ms",l,300),P("Knee","30–50 %"),P("Makeup","compensa")],""]}
 function steps(k,m){var s=I[k],o=[],sc=srcDe(k),a=s[7].split("–"),av=(parseFloat(a[0])+parseFloat(a[1]||a[0]))/2;
-var hl=m=="a"?["Banda 1 · Low Cut",s[2]+" Hz · 12 dB/oct"]:m=="w"?["Banda 1 · tipo HP",s[2]+" Hz · pendiente 12 dB/oct"]:["Banda 1 · Shape Low Cut","Frequency "+s[2]+" Hz · Slope 12 dB/oct"];
+var hl=m=="s"?["LC (Low Cut)",s[2]+" Hz · 12 dB/oct"]:m=="a"?["Banda 1 · Low Cut",s[2]+" Hz · 12 dB/oct"]:m=="w"?["Banda 1 · tipo HP",s[2]+" Hz · pendiente 12 dB/oct"]:["Banda 1 · Shape Low Cut","Frequency "+s[2]+" Hz · Slope 12 dB/oct"];
 var eqv=[P(hl[0],hl[1],s[2],400)].concat(s[3].split(", ").map(function(b,i){return P("Banda "+(i+2)+" · Bell",b)}));
-var pn=m=="a"?"Compressor":m=="w"?s[8]:"Pro-C 2",pc=m=="f"?cmp("Pro-C 2",s):cmp(m=="a"?"Compressor":s[8],s);
+var pn=m=="a"||m=="s"?"Compressor":m=="w"?s[8]:"Pro-C 2",pc=m=="f"?cmp("Pro-C 2",s):cmp(m=="a"||m=="s"?"Compressor":s[8],s);
 var cv=m=="f"?[P("Style",s[9])].concat(pc[0]):pc[0];
-var ds=m=="a"?["Multiband Dynamics",[P("Banda","alta"),P("Split","5–8 kHz"),P("Above","comprime −2 a −4 dB")]]:m=="w"?["De-Esser",[P("Freq","6–7 kHz"),P("Range","3–4 dB"),P("Threshold","hasta ver ≈3 dB de reducción")]]:["Pro-DS",[P("Mode","Single Vocal"),P("Threshold","hasta ver 3–5 dB"),P("Range","3–5 dB")]];
-var sa=m=="a"?["Saturator",[P("Ajuste",s[10])]]:m=="w"?["Kramer Tape",[P("Input","0 dB"),P("Flux","250 nWb/m"),P("Mix","20–30 % si tu versión lo trae")]]:["Saturn 2",[P("Style","Warm Tube"),P("Drive","1–2 dB"),P("Mix","15–25 %")]];
-o.push(["Utility","g",[P("Gain","hasta promedio −18 dBFS RMS"),P("Fader","0 dB")],"Gain hasta promedio −18 dBFS RMS.",""]);
-o.push([m=="a"?"EQ Eight":m=="w"?"Q10":"Pro-Q 3","eq",eqv,"Pasa-altos "+s[2]+" Hz; "+s[3]+".",""]);
+var ds=m=="s"?["Pro EQ³ dinámico (de-esser)",[P("Banda","HF a 6–7 kHz, Q 2"),P("Dynamic","activado, Range −3 a −5 dB"),P("Threshold","bájalo hasta que solo actúe en las «s»")]]:m=="a"?["Multiband Dynamics",[P("Banda","alta"),P("Split","5–8 kHz"),P("Above","comprime −2 a −4 dB")]]:m=="w"?["De-Esser",[P("Freq","6–7 kHz"),P("Range","3–4 dB"),P("Threshold","hasta ver ≈3 dB de reducción")]]:["Pro-DS",[P("Mode","Single Vocal"),P("Threshold","hasta ver 3–5 dB"),P("Range","3–5 dB")]];
+var sa=m=="s"?["RedlightDist",[P("Drive","bajo, apenas se note"),P("Mix","15–30 %"),P("Referencia",s[10])]]:m=="a"?["Saturator",[P("Ajuste",s[10])]]:m=="w"?["Kramer Tape",[P("Input","0 dB"),P("Flux","250 nWb/m"),P("Mix","20–30 % si tu versión lo trae")]]:["Saturn 2",[P("Style","Warm Tube"),P("Drive","1–2 dB"),P("Mix","15–25 %")]];
+o.push([m=="s"?"Mixtool":"Utility","g",[P("Gain","hasta promedio −18 dBFS RMS"),P("Fader","0 dB")],"Gain hasta promedio −18 dBFS RMS.",""]);
+o.push([m=="a"?"EQ Eight":m=="s"?"Pro EQ³":m=="w"?"Q10":"Pro-Q 3","eq",eqv,"Pasa-altos "+s[2]+" Hz; "+s[3]+".",""]);
 o.push([pn,"cp",cv,cv.slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),pc[1]]);
 if(s[12])o.push([ds[0],"ds",ds[1],ds[1].map(function(p){return p[0]+" "+p[1]}).join(" · "),""]);
 if(s[10])o.push([sa[0],"sa",sa[1],sa[1].map(function(p){return p[0]+" "+p[1]}).join(" · "),""]);
 var AUS={g:{t:"g"},eq:{t:"eq",hp:s[2],txt:s[3]},cp:{t:"cp",r:s[4],a:s[5],l:s[6],gr:av},ds:{t:"ds"},sa:{t:"sa",txt:s[10]}};
-return o.map(function(x){var au=AUS[x[1]];if(au)au.src=sc;return {title:x[0]+" · "+s[0],n:x[0],q:x[1],v:x[2],t:x[3],x:ex(x[1],s)+(x[4]?" "+x[4]:""),y:(m=="a"?"Ableton Live ":"")+x[0],au:au}})}
+return o.map(function(x){var au=AUS[x[1]];if(au)au.src=sc;return {title:x[0]+" · "+s[0],n:x[0],q:x[1],v:x[2],t:x[3],x:ex(x[1],s)+(x[4]?" "+x[4]:""),y:daw(m)+x[0],au:au}})}
 function bus(k,m,n){var s=I[k],w=s[0],nm=n>1?"Grupo "+w+" ("+n+" pistas)":"Grupo "+w;
 var ex1="Une las pistas de "+w+" para que suenen como una sola sección y se mantengan estables al subir o bajar el conjunto; el compresor solo debe 'pegar' (1–2 dB), no aplastar.";
-var cs=m=="a"?["Glue Compressor",[P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2:1",2,10),P("Attack","10 ms",10,50),P("Release","Auto"),P("Makeup","0–1 dB")]]:m=="w"?["SSL G-Master Buss Compressor",[P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2 (opciones 2 / 4 / 10)"),P("Attack","10 ms (0.1 / 0.3 / 1 / 3 / 10 / 30)"),P("Release","Auto (0.1 / 0.3 / 0.6 / 1.2 / Auto)"),P("Make-up","0 dB")]]:["Pro-C 2",[P("Style","Bus"),P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2:1",2,10),P("Attack","10–20 ms"),P("Release","Auto")]];
-var eq=m=="a"?"EQ Eight":m=="w"?"Q10":"Pro-Q 3";
-return [{title:nm+" · Group",n:"Group / Bus",q:"bus",v:[P("Crear","selecciona las pistas y agrúpalas (Ctrl/Cmd + G)"),P("Nivel del grupo","picos −12 a −6 dBFS, fader 0 dB")],t:"Selecciona las "+n+" pistas y agrúpalas; picos del grupo −12 a −6 dBFS.",x:"Crea un solo punto de control para "+w+". Si el grupo se acerca a −6 dBFS, baja cada pista 1–2 dB en lugar de solo el fader del grupo.",y:"Ableton Live agrupar pistas"},
-{title:cs[0]+" · "+nm,n:cs[0],q:"bus",v:cs[1],t:cs[1].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:ex1,au:{t:"cp",r:2,a:10,l:150,gr:1.5,src:srcDe(k)},y:(m=="a"?"Ableton Live ":"")+cs[0]},
-{title:eq+" · "+nm,n:eq,q:"eq",v:[P("Cuando se acumulan graves","−1 a −2 dB en 250–300 Hz"),P("Si falta aire","+1 dB en shelf desde 10 kHz")],t:"−1 a −2 dB en 250–300 Hz si se acumulan graves del grupo.",x:"Corrige lo que se acumula al sumar varias pistas de "+w+", sin tocar cada pista por separado.",au:{t:"eq",hp:0,txt:"−1.5 dB en 275 Hz",src:srcDe(k)},y:(m=="a"?"Ableton Live ":"")+eq}]}
+var cs=m=="s"?["Compressor (en el bus)",[P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2:1",2,10),P("Attack","10 ms",10,50),P("Release","Auto"),P("Knee","suave")]]:m=="a"?["Glue Compressor",[P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2:1",2,10),P("Attack","10 ms",10,50),P("Release","Auto"),P("Makeup","0–1 dB")]]:m=="w"?["SSL G-Master Buss Compressor",[P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2 (opciones 2 / 4 / 10)"),P("Attack","10 ms (0.1 / 0.3 / 1 / 3 / 10 / 30)"),P("Release","Auto (0.1 / 0.3 / 0.6 / 1.2 / Auto)"),P("Make-up","0 dB")]]:["Pro-C 2",[P("Style","Bus"),P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2:1",2,10),P("Attack","10–20 ms"),P("Release","Auto")]];
+var eq=m=="a"?"EQ Eight":m=="s"?"Pro EQ³":m=="w"?"Q10":"Pro-Q 3";
+return [{title:nm+" · Group",n:"Group / Bus",q:"bus",v:[P("Crear",m=="s"?"selecciona los canales → clic derecho → Add Bus for Selected Channels":"selecciona las pistas y agrúpalas (Ctrl/Cmd + G)"),P("Nivel del grupo","picos −12 a −6 dBFS, fader 0 dB")],t:"Selecciona las "+n+" pistas y agrúpalas; picos del grupo −12 a −6 dBFS.",x:"Crea un solo punto de control para "+w+". Si el grupo se acerca a −6 dBFS, baja cada pista 1–2 dB en lugar de solo el fader del grupo.",y:m=="s"?"Studio One crear bus":"Ableton Live agrupar pistas"},
+{title:cs[0]+" · "+nm,n:cs[0],q:"bus",v:cs[1],t:cs[1].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:ex1,au:{t:"cp",r:2,a:10,l:150,gr:1.5,src:srcDe(k)},y:daw(m)+cs[0]},
+{title:eq+" · "+nm,n:eq,q:"eq",v:[P("Cuando se acumulan graves","−1 a −2 dB en 250–300 Hz"),P("Si falta aire","+1 dB en shelf desde 10 kHz")],t:"−1 a −2 dB en 250–300 Hz si se acumulan graves del grupo.",x:"Corrige lo que se acumula al sumar varias pistas de "+w+", sin tocar cada pista por separado.",au:{t:"eq",hp:0,txt:"−1.5 dB en 275 Hz",src:srcDe(k)},y:daw(m)+eq}]}
 function mast(m,g){var t=MG[g],o=[];
-var eq=m=="a"?"EQ Eight":m=="w"?"Renaissance EQ / Q10":"Pro-Q 3";
+var eq=m=="a"?"EQ Eight":m=="s"?"Pro EQ³":m=="w"?"Renaissance EQ / Q10":"Pro-Q 3";
 o.push([eq,"eq",[P("Low Cut","25 Hz · 12 dB/oct",25,400),P("Ajuste fino","±1 dB máximo"),P("Según el género",t[0])],"Correcciones mínimas: "+t[0]+".",{t:"eq",hp:25,txt:t[0]}]);
-var cp=m=="a"?["Glue Compressor",[P("Ratio","1.5:1"),P("Attack","30 ms",30,50),P("Release","Auto"),P("Reducción",t[1])]]:m=="w"?["SSL G-Master Buss Compressor",[P("Ratio","2 (la opción más baja)"),P("Attack","30 ms"),P("Release","Auto"),P("Threshold","hasta "+t[1]+" de reducción")]]:["Pro-C 2",[P("Style","Bus"),P("Ratio","1.5:1"),P("Attack","30 ms"),P("Reducción",t[1])]];
+var cp=m=="s"?["Compressor",[P("Ratio","1.5:1"),P("Attack","30 ms",30,50),P("Release","Auto"),P("Reducción",t[1])]]:m=="a"?["Glue Compressor",[P("Ratio","1.5:1"),P("Attack","30 ms",30,50),P("Release","Auto"),P("Reducción",t[1])]]:m=="w"?["SSL G-Master Buss Compressor",[P("Ratio","2 (la opción más baja)"),P("Attack","30 ms"),P("Release","Auto"),P("Threshold","hasta "+t[1]+" de reducción")]]:["Pro-C 2",[P("Style","Bus"),P("Ratio","1.5:1"),P("Attack","30 ms"),P("Reducción",t[1])]];
 o.push([cp[0],"bus",cp[1],"Pegamento suave: "+t[1]+" de reducción.",{t:"cp",r:1.5,a:30,l:200,gr:rng(t[1])}]);
-var lm=m=="a"?["Limiter",[P("Gain","sube hasta el LUFS objetivo"),P("Ceiling","−1.0 dB"),P("Release","Auto")]]:m=="w"?["L2",[P("Threshold","baja hasta "+t[2]+" de reducción"),P("Out Ceiling","−1.0 dB"),P("Release","Auto")]]:["Pro-L 2",[P("Gain","sube hasta el LUFS objetivo"),P("Style","Transparent o Modern"),P("Output level","−1.0 dBTP"),P("True Peak Limiting","activado")]];
+var lm=m=="s"?["Limiter²",[P("Input / Gain","sube hasta el LUFS objetivo"),P("Ceiling","−1.0 dB"),P("Release","Auto o corto"),P("Medir","Level Meter en modo LUFS o la página Project")]]:m=="a"?["Limiter",[P("Gain","sube hasta el LUFS objetivo"),P("Ceiling","−1.0 dB"),P("Release","Auto")]]:m=="w"?["L2",[P("Threshold","baja hasta "+t[2]+" de reducción"),P("Out Ceiling","−1.0 dB"),P("Release","Auto")]]:["Pro-L 2",[P("Gain","sube hasta el LUFS objetivo"),P("Style","Transparent o Modern"),P("Output level","−1.0 dBTP"),P("True Peak Limiting","activado")]];
 if(m=="a")o.splice(2,0,["Utility","g",[P("Bass Mono","activado bajo 120 Hz")],"Graves en mono bajo 120 Hz para que se traduzcan bien."]);
+if(m=="s")o.splice(2,0,["Splitter + Binaural Pan","g",[P("Splitter","modo Frequency, corte en 120 Hz"),P("Binaural Pan","Width 0 % en la banda grave")],"Graves en mono bajo 120 Hz para que se traduzcan bien."]);
 o.push([lm[0],"ms",lm[1],"Limitación de "+t[2]+": "+t[3],{t:"lim",gr:rng(t[2])}]);
-return o.map(function(x){return {title:x[0]+" · Mastering "+G[g][0],n:x[0],q:x[1],v:x[2],t:x[2].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:x[3],y:(m=="a"?"Ableton Live ":"")+x[0],au:x[4]?(x[4].src="banda",x[4]):null}})}
+return o.map(function(x){return {title:x[0]+" · Mastering "+G[g][0],n:x[0],q:x[1],v:x[2],t:x[2].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:x[3],y:daw(m)+x[0],au:x[4]?(x[4].src="banda",x[4]):null}})}
 function reg1(o){reg.push(o);return reg.length-1}
 function li(p){return '<li data-r="'+reg1(p)+'" tabindex="0" role="button"><b>'+p.n+(p.au?' <small>🎧</small>':'')+'</b><span>'+p.t+'</span></li>'}
 function sends(k){var a=I[k][11],r=[];for(var i=0;i<4;i++)if(a[i])r.push('<span class="sd">'+LAB[i]+' '+String(a[i]).replace("-","−")+' dB</span>');return r.length?r.join(""):'<span class="sd">Sin envíos</span>'}
@@ -322,41 +454,66 @@ var nk="pm_note_"+o.title;h+='<strong>Mis notas</strong><textarea id="nt" placeh
 $("bx").innerHTML=h;$("md").classList.add("open");$("nt").oninput=function(){sv(nk,this.value)};if(o.au)oirInit(o);$("bx").querySelector(".cerrar").focus()}
 var vuelta=null;function cerrar(){oirStop();$("md").classList.remove("open");if(st.s=="cur"){render();vuelta=vuelta&&vuelta.dataset&&vuelta.dataset.lec?document.querySelector('[data-lec="'+vuelta.dataset.lec+'"]'):vuelta}if(vuelta&&vuelta.focus)vuelta.focus()}
 function bt(a,v,l,on){return '<button data-'+a+'="'+v+'" class="'+(on?'on':'')+'">'+l+'</button>'}
-function tabs(){return '<div class="row">'+[["a","Ableton nativo"],["w","Waves"],["f","FabFilter"]].map(function(t){return bt("m",t[0],t[1],st.m==t[0])}).join("")+'</div>'}
+var ETAPAS=[["cur","📚","Aprender","Curso y juegos de oído"],["cap","🎙","Captura","Micrófonos y niveles"],["mix","🎚","Mezcla","Cadena por instrumento"],["mas","💿","Mastering","Cadena final y plataformas"],["ana","📊","Analizar","Revisa tu canción"]];
+var OPEN={};
+function sec(n,t,sub){return '<div class="sec">'+(n?'<span class="num">'+n+'</span>':'')+'<div><h2>'+t+'</h2>'+(sub?'<small>'+sub+'</small>':'')+'</div></div>'}
+function seg(a,items,cur){return '<div class="seg">'+items.map(function(t){return bt(a,t[0],t[1],cur==t[0])}).join("")+'</div>'}
+function node(p,i){return '<div class="nd" data-r="'+reg1(p)+'" tabindex="0" role="button"><span class="ni">'+(i+1)+'</span><b>'+p.n+(p.au?' <em title="Se puede escuchar">🎧</em>':'')+'</b><small>'+p.t+'</small></div>'}
+function chain(ps){return '<div class="chain">'+ps.map(node).join('<span class="ar" aria-hidden="true">›</span>')+'</div>'}
+function chip(t,c){return '<span class="chip'+(c?" "+c:"")+'">'+t+'</span>'}
+function det(id,sum,body,def){var o=OPEN[id]!=null?OPEN[id]:def;return '<details class="ch" data-ch="'+id+'"'+(o?' open':'')+'><summary>'+sum+'<span class="chev" aria-hidden="true">⌄</span></summary><div class="chb">'+body+'</div></details>'}
+function tabs(){return seg("m",[["a","Ableton"],["s","Studio One"],["w","Waves"],["f","FabFilter"]],st.m)}
 function render(){reg=[];var h="",s=st.s;
-$("stg").innerHTML=[["cur","Aprender"],["cap","Captura de audio"],["mix","Mezcla"],["mas","Mastering"],["ana","Analizar mi mezcla"]].map(function(t){return bt("st",t[0],t[1],s==t[0])}).join("");
-var sgs=st.g?G[st.g][1]:{},cur=st.sg&&sgs[st.sg];
-function gsel(n){h+='<h2>'+n+'. Género</h2><div class="row">'+Object.keys(G).map(function(g){return bt("g",g,G[g][0],st.g==g)}).join("")+'</div><h2>'+(n+1)+'. Subgénero</h2><div class="row">'+(st.g?Object.keys(sgs).map(function(x){return bt("s",x,x,st.sg==x)}).join(""):'<span class="s">Primero elige un género.</span>')+'</div><p class="s">'+(cur?cur[2]:"")+'</p>'}
-if(!s)h='<p class="s">Elige una etapa para comenzar. ¿Primera vez? Empieza por <b>Aprender</b>.</p>';
+$("stg").innerHTML=ETAPAS.map(function(t){return '<button data-st="'+t[0]+'" class="stc'+(s==t[0]?' on':'')+'"><span class="e" aria-hidden="true">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[3]+'</small></button>'}).join("");
+var sgs=st.g?G[st.g][1]:{},cur=st.sg&&sgs[st.sg],n0=1;
+function gsel(n){h+=sec(n,"Género")+'<div class="row chips">'+Object.keys(G).map(function(g){return bt("g",g,G[g][0],st.g==g)}).join("")+'</div>';
+ h+=sec(n+1,"Estilo",st.g?"":"Primero elige un género.");if(st.g)h+='<div class="row chips">'+Object.keys(sgs).map(function(x){return bt("s",x,x,st.sg==x)}).join("")+'</div>';
+ if(cur)h+='<div class="tip"><b>'+esc(st.sg)+'</b> · '+cur[2]+' '+chip("Ref. "+String(cur[1]).replace("-","−")+" LUFS")+'</div>'}
+if(!s)h='<div class="card bienv"><strong>👋 ¿Primera vez?</strong><p>Empieza por <b>Aprender</b>: lecciones cortas con ejemplos para escuchar y juegos para entrenar el oído. Cuando grabes, usa <b>Captura</b>; para mezclar, <b>Mezcla</b>; para terminar, <b>Mastering</b>; y para revisar tu canción, <b>Analizar</b>.</p><div class="row">'+chip("🎧 Todo se puede escuchar")+chip("📱 Funciona en tu iPhone")+chip("🔒 Nada se sube a internet")+'</div></div>';
 if(s=="cur")h+=curHTML();
 if(s=="cap"||s=="mix"){
-h+='<h2>2. ¿Cómo eliges los instrumentos?</h2><div class="row">'+bt("md","gen","Por género",st.md=="gen")+bt("md","lista","Lista personalizada (todos los instrumentos)",st.md=="lista")+'</div>';
-var ks=[];
-if(st.md=="gen"){gsel(3);ks=cur?cur[0].split(" "):[];h+='<h2>5. Instrumentos</h2>'}
-else if(st.md=="lista"){ks=Object.keys(I);h+='<h2>3. Instrumentos</h2><div class="row">'+bt("all","1","Marcar todos",0)+bt("none","1","Ninguno",0)+'</div>'}
-if(st.md){h+='<div class="row">'+(ks.length?ks.map(function(k){return bt("k",k,I[k][0],st.sel[k])}).join(""):'<span class="s">Elige un subgénero para ver sus instrumentos.</span>')+'</div>';
-var act=ks.filter(function(k){return st.sel[k]});
-if(s=="mix"){h+='<h2>Plugins</h2>'+tabs()+'<h2>Cadena por canal</h2>';
-h+=act.length?act.map(function(k){var d=I[k],n=st.cnt[k]||1,c=d[13]?'<span class="n"><button data-d="'+k+'">−</button><b>×'+n+'</b><button data-u="'+k+'">+</button></span>':'';
-var ex2=n>1?'<p class="s">Con '+n+' pistas: cada copia baja 2 dB respecto a la anterior, pan '+pans(n)+' y EQ ligeramente distinto (±1 dB en la resonancia).</p>':'';
-var g2=(n>1||k=="coros")?'<p><strong>Grupo / bus de '+d[0]+'</strong></p><ol>'+bus(k,st.m,Math.max(n,2)).map(li).join("")+'</ol>':'';
-return '<div class="card"><strong>'+d[0]+'</strong>'+c+'<br><span class="lv">Pico '+d[1]+' dBFS · promedio ≈ −18 dBFS RMS</span>'+sends(k)+ex2+'<ol>'+steps(k,st.m).map(li).join("")+'</ol>'+g2+'</div>'}).join(""):'<div class="empty">Selecciona instrumentos.</div>';
-var i=st.m=="a"?1:st.m=="w"?2:3;
-h+='<h2>Envíos (returns)</h2>'+S.map(function(x,j){return '<div class="card clk" data-r="'+reg1({title:x[0],q:j==3?"pa":"rv",v:[P("Ajuste",x[i])],x:EXS[j],n:x[0],y:"",au:[{t:"rv",dec:1.2,pre:25,hp:400,lp:8000,ret:-6},{t:"rv",dec:2.5,pre:40,hp:500,lp:7000,ret:-8},{t:"dl",b:st.m=="w"?1:.75,fb:st.m=="w"?.2:.25,hp:300,lp:4000,ret:-10},{t:"pa",ret:-12}][j]})+'"><strong>'+x[0]+' <small>🎧</small></strong><br><span>'+x[i]+'</span></div>'}).join("")}
-else{h+='<h2>Captura por instrumento</h2>';
-h+=act.length?act.map(function(k){var c=CP[k],ct=CT[CAT[k]];
-var fx=["sm58","ksm44a","at2050"].map(function(id,j){return '<li><b>'+MI[id][0]+'</b><span>'+MI[id][1]+' · '+ct[j]+'</span></li>'}).join("");
-var ex3=c[4].map(function(id){return '<li><b>'+MI[id][0]+'</b><span>'+MI[id][1]+'</span></li>'}).join("");
-return '<div class="card"><strong>'+I[k][0]+'</strong><br><span class="lv">'+(c[2]||LVD)+'</span><p><b>Distancia:</b> '+c[0]+'<br><b>Ubicación:</b> '+c[1]+'<br><b>Consejo:</b> '+c[3]+'</p>'+(c[4].length?'<p><strong>Micrófonos pedidos</strong></p><ol>'+fx+'</ol><p><strong>5 micrófonos más aptos</strong></p><ol>'+ex3+'</ol>':'<p><b>Micrófonos:</b> no aplica (línea directa).</p>')+'</div>'}).join(""):'<div class="empty">Selecciona instrumentos.</div>';
-h+='<div class="card"><strong>Antes de grabar</strong><p class="s">Ajusta la ganancia del preamp para que los picos queden entre −12 y −8 dBFS (promedio ≈ −18 dBFS RMS). Graba a 24 bits y 48 kHz, sin compresión ni limitador, deja 5 s de silencio para captar el ruido del cuarto y usa filtro anti-pop en voces. Son puntos de partida: mueve el micrófono y escucha antes de grabar la toma final.</p><a class="grab" href="grabadora.html">🎙 Grabar ahora en tu Grabadora</a></div>'}}}
-if(s=="ana"){h+='<p class="s">Sube tu canción terminada y te digo en palabras simples qué está bien y qué corregir, comparado con tu género y con Spotify.</p>';gsel(2);h+=anaHTML()}
-if(s=="mas"){gsel(2);
-if(st.g)h+='<h2>4. Plugins</h2>'+tabs();
-if(st.g){var mm=mast(st.m,st.g);h+='<h2>5. Cadena de mastering · '+G[st.g][0]+'</h2><div class="card">'+(cur?'<span class="lv">Referencia '+st.sg+': '+String(cur[1]).replace("-","−")+' LUFS · True Peak −1 dBTP</span>':'')+'<p class="nota"><b>¿Por qué dos números?</b> La referencia del género dice qué tan fuerte suelen masterizarse esas canciones. Spotify, YouTube y las demás igual bajan todo a ≈ −14 LUFS al reproducir: si masterizas más fuerte, no suenas más fuerte allí, solo pierdes dinámica. Si dudas, apunta a −14 LUFS.</p><p class="s">Antes del limitador, la mezcla llega con picos ≈ −6 dBFS y el fader master en 0 dB. Se ajusta por género, no por instrumento.</p><ol>'+mm.map(li).join("")+'</ol></div>';
-h+='<h2>6. Publicar en plataformas</h2><div class="card"><ol>'+PL.map(function(p){return '<li><b>'+p[0]+'</b><span>'+p[1]+(/LUFS/.test(p[1])?' integrado':'')+' · '+p[2]+'</span></li>'}).join("")+'</ol><p class="s">Recomendación: un solo master a −14 LUFS y −1 dBTP cubre casi todas; Apple Music lo baja un poco. Si tu estilo es más fuerte, la plataforma lo baja: masteriza para sonar bien tras la normalización. Entrega en WAV sin comprimir (24 bits, la misma frecuencia de muestreo de tu sesión) y revisa LUFS y True Peak con un medidor. Valores de 2026; verifícalos en cada plataforma. <a href="https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026" target="_blank" rel="noopener">Fuente</a></p></div>'}}
+ h+=sec(1,"Instrumentos","Por estilo musical o eligiendo de la lista completa")+seg("md",[["gen","Por género"],["lista","Lista completa"]],st.md);
+ var ks=[];
+ if(st.md=="gen"){gsel(2);ks=cur?cur[0].split(" "):[]}
+ else if(st.md=="lista"){ks=Object.keys(I)}
+ if(st.md){var nsel=ks.filter(function(k){return st.sel[k]}).length;h+=sec(st.md=="gen"?4:2,"Tus instrumentos",ks.length?nsel+" de "+ks.length+" seleccionados · toca para quitar o poner":"");
+  if(st.md=="lista")h+='<div class="row">'+bt("all","1","Marcar todos",0)+bt("none","1","Ninguno",0)+'</div>';
+  if(ks.length)h+='<div class="row chips">'+ks.map(function(k){return bt("k",k,I[k][0],st.sel[k])}).join("")+'</div>';else h+='<p class="s">Elige un estilo para ver sus instrumentos.</p>'}
+ var act=ks.filter(function(k){return st.sel[k]}),N=st.md=="gen"?5:3;
+ if(s=="mix"&&st.md){h+=sec(N,"Tus plugins","Los valores cambian según lo que tengas instalado")+tabs();
+  h+=sec(N+1,"Cadena por instrumento","La señal va de izquierda a derecha. Toca un bloque para ver valores, explicación y escucharlo.");
+  h+=act.length?act.map(function(k,ix){var d=I[k],n=st.cnt[k]||1,ps=steps(k,st.m);
+   var sum='<span class="cht"><b>'+d[0]+(n>1?' ×'+n:'')+'</b><span class="mini">'+ps.map(function(p){return p.n.replace(/ \(.*\)/,"")}).join(" › ")+'</span></span>';
+   var body='<div class="row">'+chip("Pico "+d[1]+" dBFS")+chip("≈ −18 dBFS RMS")+sends(k)+'</div>';
+   if(d[13])body+='<div class="row cnt"><span class="s">Pistas de '+d[0].toLowerCase()+':</span><span class="n"><button data-d="'+k+'" aria-label="Menos">−</button><b>×'+n+'</b><button data-u="'+k+'" aria-label="Más">+</button></span></div>';
+   if(n>1)body+='<p class="nota">Con '+n+' pistas: cada copia baja 2 dB respecto a la anterior, pan '+pans(n)+' y EQ ligeramente distinto (±1 dB en la resonancia).</p>';
+   body+=chain(ps);
+   if(n>1||k=="coros")body+='<p class="lbl">Grupo / bus de '+d[0]+'</p>'+chain(bus(k,st.m,Math.max(n,2)));
+   return det("mix_"+k,sum,body,ix==0)}).join(""):'<div class="empty">Selecciona instrumentos arriba.</div>';
+  var i=st.m=="a"?1:st.m=="w"?2:st.m=="s"?4:3;
+  h+=sec(N+2,"Envíos compartidos","Reverbs, delay y compresión paralela que usan varias pistas a la vez")+'<div class="tiles">'+S.map(function(x,j){return '<div class="tile" data-r="'+reg1({title:x[0],q:j==3?"pa":"rv",v:[P("Ajuste",x[i])],x:EXS[j],n:x[0],y:"",au:[{t:"rv",dec:1.2,pre:25,hp:400,lp:8000,ret:-6},{t:"rv",dec:2.5,pre:40,hp:500,lp:7000,ret:-8},{t:"dl",b:st.m=="w"?1:.75,fb:st.m=="w"?.2:.25,hp:300,lp:4000,ret:-10},{t:"pa",ret:-12}][j]})+'" tabindex="0" role="button"><b>'+x[0]+' <em>🎧</em></b><small>'+x[i]+'</small></div>'}).join("")+'</div>'}
+ if(s=="cap"&&st.md){
+  h+=sec(N,"Antes de grabar")+'<div class="tiles t4">'+[["🎚","Nivel","Picos −12 a −8 dBFS · promedio ≈ −18 dBFS RMS"],["💾","Formato","WAV 24 bits / 48 kHz"],["🚫","Sin procesar","Sin compresor ni limitador al grabar"],["🤫","Silencio","5 s al inicio para medir el ruido del cuarto"]].map(function(t){return '<div class="tile st"><span class="e">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></div>'}).join("")+'</div>';
+  h+=micHTML(act);
+  h+=sec(N+1,"Cómo grabar cada instrumento","Toca cada uno para ver distancia, ubicación y micrófonos");
+  h+=act.length?act.map(function(k,ix){var c=CP[k],ct=CT[CAT[k]];
+   var sum='<span class="cht"><b>'+I[k][0]+'</b><span class="mini">'+(c[4].length?"📏 "+c[0]:"🔌 Línea directa (DI)")+'</span></span>';
+   var body='<div class="row">'+chip((c[2]||LVD).split(" · ")[0])+'</div><div class="info"><div><small>📏 Distancia</small>'+c[0]+'</div><div><small>🎯 Ubicación</small>'+c[1]+'</div><div><small>💡 Consejo</small>'+c[3]+'</div></div>';
+   if(c[4].length)body+='<p class="lbl">Tus micrófonos</p><div class="mics">'+["sm58","ksm44a","at2050"].map(function(id,j){var tx=ct[j],ok=/No recomendado|No aplica|No ideal|Le falta|Último recurso/.test(tx)?"❌":/Solo|Aceptable|Sirve|Útil|Funciona/.test(tx)?"⚠️":"✅";return '<div><b>'+ok+' '+MI[id][0]+'</b><small>'+tx+'</small></div>'}).join("")+'</div><p class="lbl">Los 5 más aptos</p><div class="row">'+c[4].map(function(id){return '<span class="chip" title="'+MI[id][1]+'">'+MI[id][0]+'</span>'}).join("")+'</div>';
+   return det("cap_"+k,sum,body,ix==0)}).join(""):'<div class="empty">Selecciona instrumentos arriba.</div>';
+  h+='<p><a class="grab" href="grabadora.html">🎙 Grabar ahora en tu Grabadora</a></p>'}}
+if(s=="ana"){h+='<div class="tip">Sube tu canción terminada y te digo en palabras simples qué está bien y qué corregir, comparado con tu estilo y con Spotify.</div>';gsel(1);h+=anaHTML()}
+if(s=="mas"){gsel(1);
+ if(st.g){var mm=mast(st.m,st.g);h+=sec(3,"Tus plugins")+tabs();
+  h+=sec(4,"Cadena de mastering · "+G[st.g][0],"Se ajusta por estilo, no por instrumento. La mezcla llega con picos ≈ −6 dBFS y el fader master en 0 dB.")+'<div class="row">'+(cur?chip("Ref. "+esc(st.sg)+": "+String(cur[1]).replace("-","−")+" LUFS"):chip("Elige un estilo para ver su referencia"))+chip("True Peak −1 dBTP")+'</div>'+chain(mm);
+  h+='<details class="mas"><summary>¿Por qué dos números de volumen?</summary><p class="nota">La referencia del estilo dice qué tan fuerte suelen masterizarse esas canciones. Spotify, YouTube y las demás igual bajan todo a ≈ −14 LUFS al reproducir: si masterizas más fuerte, no suenas más fuerte allí, solo pierdes dinámica. Si dudas, apunta a −14 LUFS.</p></details>';
+  h+=sec(5,"Publicar en plataformas")+'<div class="tiles t3">'+PL.map(function(p){return '<div class="tile st"><b>'+p[0]+'</b><small>'+p[1]+(/LUFS/.test(p[1])?' integrado':'')+'<br>'+p[2]+'</small></div>'}).join("")+'</div>';
+  h+='<details class="mas"><summary>Consejos para entregar el master</summary><p class="nota">Un solo master a −14 LUFS y −1 dBTP cubre casi todas; Apple Music lo baja un poco. Si tu estilo es más fuerte, la plataforma lo baja: masteriza para sonar bien tras la normalización. Entrega en WAV sin comprimir (24 bits, la misma frecuencia de muestreo de tu sesión) y revisa LUFS y True Peak con un medidor o en <b>Analizar</b>. Valores de 2026; verifícalos en cada plataforma. <a href="https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026" target="_blank" rel="noopener">Fuente</a></p></details>'}}
 $("app").innerHTML=h;
 var p=ld("pm_presets",{});$("ps").innerHTML=Object.keys(p).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join("")||'<option value="">Sin presets</option>';
 sv("pm_state",st);if(s=="ana")anaPost()}
+document.addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.ch)OPEN[d.dataset.ch]=d.open},true);
+
 document.addEventListener("click",function(e){
 if(e.target.id=="md"||e.target.closest("[data-close]")){cerrar();return}
 var el=e.target.closest("[data-r]");if(el&&!e.target.closest("button")){vuelta=el;open(+el.dataset.r);return}
@@ -370,9 +527,11 @@ if(d.jr){jgResp(+d.jr);return}
 if(d.jnext){nuevaRonda();return}
 if(d.qz){responder(d.qz);return}
 if(d.goto){cerrar();st.s=d.goto;st.g="";st.sg="";render();window.scrollTo(0,0);return}
+if(d.mic){micProbar();return}
 if(d.ana){$(d.ana=="mia"?"fMia":"fRef").click();return}
 if(d.ab){anaAB(d.ab);return}
 if(d.st&&st.s=="cur"&&d.st!="cur")jgStop();
+if(d.st&&MIC.on)micFin(true);
 if(d.st){if(st.s=="ana"&&d.st!="ana"&&ANA.srcs)anaAB("stop");st.s=d.st;if(d.st=="mas"||d.st=="ana"){st.g="";st.sg=""}}
 if(d.md){st.md=d.md;st.sel={};st.cnt={};st.g="";st.sg=""}
 if(d.g){st.g=d.g;st.sg="";if(st.s!="mas"){st.sel={};st.cnt={}}}
@@ -388,7 +547,7 @@ if(b.id=="ld"){var q=ld("pm_presets",{})[$("ps").value];if(q&&q.s!==undefined)st
 if(b.id=="dl"){var r=ld("pm_presets",{});delete r[$("ps").value];sv("pm_presets",r)}
 render()});
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&$("md").classList.contains("open")){cerrar();return}
-var el=e.target.closest&&e.target.closest("li[data-r]");if(el&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=el;open(+el.dataset.r)}
+var el=e.target.closest&&e.target.closest("[data-r]");if(el&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=el;open(+el.dataset.r)}
 var le=e.target.closest&&e.target.closest("li[data-lec]");if(le&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=le;abrirLec(le.dataset.lec)}});
 /* ===== FASE 2: ESCUCHAR CADA EFECTO (Web Audio, todo dentro del navegador) =====
  Cada paso marcado con 🎧 trae un panel para oírlo "sin efecto" y "con efecto" con los mismos valores de la receta.
@@ -525,7 +684,7 @@ async function analizar(buf,msg){var fs=buf.sampleRate,nc=Math.min(2,buf.numberO
   BANDS.forEach(function(B,k){var i0=Math.ceil(B[1]*N/fs),i1=Math.min(N/2,Math.floor(B[2]*N/fs)),s=0;for(var j=i0;j<=i1;j++)s+=re[j]*re[j]+im[j]*im[j];acc[k]+=s})}
  var oct=BANDS.map(function(B,k){return db(acc[k]/Math.max(1,fr))-10*Math.log10(Math.log2(Math.min(B[2],fs/2)/B[1]))});r.bands=oct.map(function(v){return v-oct[3]});
  return r}
-function tgtDe(){var g=st.g;return g=="elec"?TGT.elec:(st.sg&&/Urbano|Reggaetón|Dancehall/.test(st.sg))?TGT.urb:TGT.def}
+function tgtDe(){var g=st.g;return g=="elec"?TGT.elec:g=="urb"?TGT.urb:(st.sg&&/Urbano|Reggaetón|Dancehall/.test(st.sg))?TGT.urb:TGT.def}
 function lufsObj(){var sgs=st.g?G[st.g][1]:{},cur=st.sg&&sgs[st.sg];return cur?cur[1]:-14}
 function f1(x){return (x>0?"+":"")+x.toFixed(1).replace("-","−")}
 function veredictos(r){var o=[],tg=lufsObj(),d=r.lufs-tg,minP=st.g=="elec"?5:7;
@@ -573,7 +732,7 @@ function anaAB(w){var c=actx();
  if(w=="stop"||(w=="play"&&was)){anaEst();return}
  var ks=["mia","ref"].filter(function(k){return ANA[k]}),t0=c.currentTime+.05;ANA.ab="mia";ANA.gs=[];
  ANA.srcs=ks.map(function(k){var s=c.createBufferSource(),g=c.createGain();s.buffer=ANA[k].buf;s.loop=true;g.gain.value=k=="mia"?anaGan(k):0;s.connect(g);g.connect(c.destination);s.start(t0);ANA.gs.push({k:k,g:g});return s});anaEst()}
-document.addEventListener("change",function(e){if(e.target.id=="abIg"){ANA.ig=e.target.checked;anaAB("vol");return}if(e.target.id=="fMia"||e.target.id=="fRef"){var f=e.target.files[0];if(f)anaCargar(e.target.id=="fMia"?"mia":"ref",f)}});
+document.addEventListener("change",function(e){if(e.target.id=="micK"){MIC.k=e.target.value;MIC.res=null;MIC.fase="";render();return}if(e.target.id=="abIg"){ANA.ig=e.target.checked;anaAB("vol");return}if(e.target.id=="fMia"||e.target.id=="fRef"){var f=e.target.files[0];if(f)anaCargar(e.target.id=="fMia"?"mia":"ref",f)}});
 
 /* ===== FASE 4: APRENDER (curso por niveles + entrenamiento de oído) =====
  CURSO = niveles con lecciones. Cada lección: texto corto, "Pruébalo" (para escucharlo) y preguntas.
@@ -659,6 +818,39 @@ function jgPlay(){var c=actx(),r=JG.ron;if(!r){nuevaRonda();return}jgStop();var 
 function jgLado(l){JG.lado=l;$("jA").className=l=="A"?"on":"";$("jB").className=l=="B"?"on":"";if(JG.gs){var t=AU.ctx.currentTime;JG.gs.a.gain.setTargetAtTime(l=="A"?1:0,t,.01);JG.gs.b.gain.setTargetAtTime(l=="B"?1:0,t,.01)}}
 function jgResp(i){var r=JG.ron;if(!r||JG.res)return;JG.tot++;var ok=i==r.ok;if(ok){JG.aci++;JG.racha++;OIDO.xp=(OIDO.xp||0)+[1,2,3][JG.n]}else JG.racha=0;var k=JG.j+JG.n;OIDO.best[k]=Math.max(OIDO.best[k]||0,JG.racha);sv("pm_oido",OIDO);
  JG.res=(ok?"✅ ¡Bien! ":"❌ Casi. ")+r.exp;render()}
+
+/* ===== FASE 5: PRUEBA TU NIVEL DE GRABACIÓN (micrófono) =====
+ Graba 10 s: 2 s de silencio (ruido del cuarto) y 8 s tocando o cantando. No se escucha el micrófono en vivo
+ (en iPhone llega con retraso y puede acoplarse): primero grabas y luego revisas. Nada se sube a internet. */
+var MIC={on:false,res:null,url:"",k:"",fase:"",t0:0,raf:0,stream:null,rec:null};
+function micRango(k){var c=CP[k],t=(c&&c[2])||"Pico −12 a −8 dBFS",m=t.replace(/−/g,"-").match(/(-?\d+)\s*a\s*(-?\d+)/);return m?[parseFloat(m[1]),parseFloat(m[2])]:[-12,-8]}
+function micHTML(ks){var k=MIC.k&&ks.indexOf(MIC.k)>=0?MIC.k:ks[0]||"voz";MIC.k=k;var r=MIC.res,rg=micRango(k),h='<div class="card mic"><div class="cardh"><span class="ico">🎙</span><div><strong>Prueba tu nivel de grabación</strong><small>10 segundos: 2 en silencio y 8 tocando o cantando. Te digo si tu ganancia está bien.</small></div></div>';
+ h+='<div class="row"><select id="micK" aria-label="Instrumento">'+(ks.length?ks:Object.keys(I)).map(function(x){return '<option value="'+x+'"'+(x==k?' selected':'')+'>'+I[x][0]+'</option>'}).join("")+'</select><button data-mic="1" class="cta">'+(MIC.on?"■ Detener":"● Probar 10 s")+'</button></div>';
+ h+='<div class="vu"><i id="micBar"></i><span class="z" style="left:'+((rg[0]+60)/60*100)+'%;width:'+((rg[1]-rg[0])/60*100)+'%"></span></div><div class="vul"><span>−60</span><span>−36</span><span>−18</span><span>−6</span><span>0 dBFS</span></div>';
+ h+='<p class="nota" id="micMsg">'+(MIC.fase||("Meta para "+I[k][0]+": picos entre "+rg[0]+" y "+rg[1]+" dBFS (zona dorada).").replace(/-/g,"−"))+'</p>';
+ if(r){var ic={ok:"✅",mal:"⚠️",muy:"❌"};h+='<div class="met">'+[["Pico",r.pk.toFixed(1)+" dBFS"],["Promedio",r.rms.toFixed(1)+" dBFS"],["Ruido del cuarto",r.ruido.toFixed(1)+" dBFS"],["Señal / ruido",r.snr.toFixed(0)+" dB"]].map(function(m){return '<div><small>'+m[0]+'</small><b>'+m[1].replace(/-/g,"−")+'</b></div>'}).join("")+'</div><ol class="ver">'+r.v.map(function(x){return '<li><b>'+ic[x[0]]+' '+x[1]+'</b><span>'+x[2]+'</span></li>'}).join("")+'</ol>'+(MIC.url?'<audio controls src="'+MIC.url+'" style="width:100%"></audio>':'')}
+ h+='<details class="mas"><summary>¿Con qué micrófono mide?</summary><p class="nota">Mide el micrófono que el navegador esté usando. Si conectas tu interfaz al teléfono o a la computadora, mide la interfaz real; el micrófono interno del teléfono solo sirve como guía. Desactivamos el control automático de volumen para que la medida sea honesta.</p></details></div>';return h}
+async function micProbar(){if(MIC.on){micFin(true);return}var c=actx(),k=$("micK").value;MIC.k=k;MIC.res=null;if(MIC.url){URL.revokeObjectURL(MIC.url);MIC.url=""}
+ try{MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){MIC.fase="No pude usar el micrófono. Revisa el permiso: en iPhone, Ajustes → Safari → Micrófono → Permitir (o el permiso del sitio en la barra de dirección).";render();return}
+ var src=c.createMediaStreamSource(MIC.stream),an=c.createAnalyser();an.fftSize=2048;src.connect(an);MIC.an=an;MIC.src=src;MIC.on=true;MIC.d={sil:[],son:[],pk:0,clip:0};MIC.t0=performance.now();
+ try{var ch=[];MIC.rec=new MediaRecorder(MIC.stream);MIC.rec.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};MIC.rec.onstop=function(){if(ch.length){MIC.url=URL.createObjectURL(new Blob(ch,{type:ch[0].type}));render()}};MIC.rec.start()}catch(e){MIC.rec=null}
+ MIC.fase="🤫 Silencio 2 segundos…";render();micLoop()}
+function micLoop(){if(!MIC.on)return;var d=new Float32Array(MIC.an.fftSize);MIC.an.getFloatTimeDomainData(d);var p=0,s=0;for(var i=0;i<d.length;i++){var a=Math.abs(d[i]);if(a>p)p=a;s+=d[i]*d[i];if(a>=.99)MIC.d.clip++}var r=Math.sqrt(s/d.length),t=(performance.now()-MIC.t0)/1000;
+ if(t>.3&&t<2)MIC.d.sil.push(r);if(t>=2.3){MIC.d.son.push(r);if(p>MIC.d.pk)MIC.d.pk=p}
+ var b=$("micBar"),pdb=20*Math.log10(Math.max(p,1e-6));if(b){b.style.width=Math.max(0,Math.min(100,(pdb+60)/60*100))+"%";b.className=pdb>-3?"rojo":pdb>-8?"amar":""}
+ var m=$("micMsg"),f=t<2?"🤫 Silencio… "+(2-t).toFixed(0)+" s":"🎵 ¡Toca o canta como en la toma real! "+Math.max(0,10-t).toFixed(0)+" s";if(m&&m.textContent!=f)m.textContent=f;
+ if(t>=10){micFin(false);return}MIC.raf=requestAnimationFrame(micLoop)}
+function micFin(cancel){MIC.on=false;cancelAnimationFrame(MIC.raf);try{MIC.src.disconnect()}catch(e){}if(MIC.rec&&MIC.rec.state!="inactive")try{MIC.rec.stop()}catch(e){}if(MIC.stream)MIC.stream.getTracks().forEach(function(t){t.stop()});
+ if(cancel){MIC.fase="Prueba detenida.";render();return}
+ var D=MIC.d,avg=function(a){var s=0;a.forEach(function(x){s+=x*x});return Math.sqrt(s/Math.max(1,a.length))},ru=20*Math.log10(Math.max(avg(D.sil),1e-6)),rm=20*Math.log10(Math.max(avg(D.son),1e-6)),pk=20*Math.log10(Math.max(D.pk,1e-6)),rg=micRango(MIC.k),v=[],mid=(rg[0]+rg[1])/2;
+ if(D.clip>2)v.push(["muy","Saturación","La señal tocó el techo "+D.clip+" veces: esa toma no se puede arreglar. Baja la ganancia del preamp unos "+Math.max(6,Math.round(pk-mid+6))+" dB y repite."]);
+ else if(pk>rg[1])v.push(["mal","Nivel alto","Tus picos llegaron a "+pk.toFixed(1)+" dBFS. Baja la ganancia unos "+Math.round(pk-mid)+" dB para dejar margen."]);
+ else if(pk<rg[0]-12)v.push(["mal","Nivel muy bajo","Tus picos quedaron en "+pk.toFixed(1)+" dBFS. Sube la ganancia unos "+Math.round(mid-pk)+" dB (o acércate un poco al micrófono)."]);
+ else if(pk<rg[0])v.push(["mal","Nivel algo bajo","Picos en "+pk.toFixed(1)+" dBFS. Sube la ganancia unos "+Math.round(mid-pk)+" dB."]);
+ else v.push(["ok","Nivel","Picos en "+pk.toFixed(1)+" dBFS: justo en la zona ideal. ¡Graba así!"]);
+ v.push(ru>-50?["mal","Ruido del cuarto","El silencio está en "+ru.toFixed(0)+" dBFS: hay bastante ruido. Apaga ventiladores o aire, cierra ventanas y aleja la computadora del micrófono."]:ru>-60?["ok","Ruido del cuarto","Ruido aceptable ("+ru.toFixed(0)+" dBFS). Si puedes, baja un poco más el ruido de fondo."]:["ok","Ruido del cuarto","Muy silencioso ("+ru.toFixed(0)+" dBFS). Excelente."]);
+ var snr=rm-ru;if(snr<25)v.push(["mal","Señal contra ruido","Tu sonido está solo "+snr.toFixed(0)+" dB por encima del ruido. Acércate al micrófono o reduce el ruido del cuarto."]);
+ v.forEach(function(x){x[2]=x[2].replace(/-(\d)/g,"−$1")});MIC.res={pk:pk,rms:rm,ruido:ru,snr:snr,v:v};MIC.fase="Listo. Escucha tu toma abajo y revisa el resultado.";render()}
 
 var old=ld("pm_state",null);if(old&&old.s!==undefined&&(!old.g||G[old.g])&&(!old.sg||(old.g&&G[old.g][1][old.sg])))st=old;
 render();

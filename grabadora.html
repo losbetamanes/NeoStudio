@@ -101,6 +101,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 dialog ul{padding-left:20px}dialog li{margin:6px 0}
 .dfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 </style>
+<script>/* Aviso claro si no cargó una herramienta de internet (PDF, Excel o ZIP) */(function(){var N={JSZip:"la herramienta de archivos ZIP",XLSX:"la herramienta de Excel",jspdf:"la herramienta de PDF"},y=0;function f(m){m=String(m||"");for(var k in N){if(m.indexOf(k+" is not defined")>-1||m.indexOf("Can't find variable: "+k)>-1){if(Date.now()-y>3000){y=Date.now();alert("No pude cargar "+N[k]+". Revisa tu conexión a internet y recarga la página.")}return}}}addEventListener("error",function(e){f(e.message)});addEventListener("unhandledrejection",function(e){var r=e.reason;f(r&&(r.message||r))})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>

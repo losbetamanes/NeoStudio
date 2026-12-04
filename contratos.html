@@ -63,6 +63,7 @@ button.on,button.p{background:var(--acc);color:#14110a;border-color:var(--acc);f
 <p class="note">Texto base de referencia. Antes de firmar, conviene que un abogado de derecho de autor lo revise para tu caso. En cuentas de cobro y recibos, las retenciones son de referencia (UVT 2026: $52.374): confírmalas con tu contador. Los datos del último documento se guardan solo en este navegador, para que no tengas que escribirlos otra vez.</p></section>
 </main>
 
+<script>/* Aviso claro si no cargó una herramienta de internet (PDF, Excel o ZIP) */(function(){var N={JSZip:"la herramienta de archivos ZIP",XLSX:"la herramienta de Excel",jspdf:"la herramienta de PDF"},y=0;function f(m){m=String(m||"");for(var k in N){if(m.indexOf(k+" is not defined")>-1||m.indexOf("Can't find variable: "+k)>-1){if(Date.now()-y>3000){y=Date.now();alert("No pude cargar "+N[k]+". Revisa tu conexión a internet y recarga la página.")}return}}}addEventListener("error",function(e){f(e.message)});addEventListener("unhandledrejection",function(e){var r=e.reason;f(r&&(r.message||r))})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 const $=i=>document.getElementById(i);

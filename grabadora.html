@@ -74,6 +74,11 @@ fieldset.src legend{padding:0 6px;color:var(--muted);font-size:.9rem}
 .rtime.on{color:var(--danger)}
 #rMeter{width:160px;height:16px;border:1px solid var(--line);border-radius:8px;background:#0e0e11}
 #rStatus{min-height:1.5em;font-weight:600;margin-top:6px}
+.micbox{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+#rMicBtn{background:var(--wave);color:#111;border-color:var(--wave)}
+#rMicSt{font-weight:600}
+#rMicSt.ok{color:#6bd38a}#rMicSt.bad{color:var(--danger)}
+.michelp{margin-top:8px}.michelp summary{cursor:pointer;color:var(--ink);font-weight:600}.michelp ol{margin:8px 0 0 20px;padding:0}.michelp li{margin:4px 0}
 .live{margin-top:10px;background:#0e0e11;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;max-height:130px;overflow:auto;white-space:pre-wrap}
 .live i{color:var(--muted)}
 .marks{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
@@ -160,6 +165,21 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
         <select id="rLang" aria-label="Idioma" style="font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px"><option value="es-CO">Español (Colombia)</option><option value="es-MX">Español (México)</option><option value="es-ES">Español (España)</option><option value="en-US">English</option></select>
       </div>
       <p class="hint" id="rSRhint" style="margin-top:6px">La transcripción en vivo solo escucha el micrófono y usa el servicio de voz de tu navegador (Chrome o Edge), que necesita internet. El audio grabado se queda en tu computador.</p>
+      <div class="micbox" id="rMicBox">
+        <button id="rMicBtn" type="button">🎤 Activar micrófono</button>
+        <span id="rMicSt" role="status">Toca el botón para dar permiso al micrófono.</span>
+      </div>
+      <details class="hint michelp" id="rMicHelp">
+        <summary>¿Dice que no puede usar el micrófono? (iPhone)</summary>
+        <ol>
+          <li>Toca <b>🎤 Activar micrófono</b>. Si el iPhone pregunta, elige <b>Permitir</b>.</li>
+          <li>Si no pregunta nada: cierra la app por completo (desliza hacia arriba desde abajo y quítala) y ábrela otra vez. Luego toca el botón de nuevo.</li>
+          <li>Si sigue bloqueado: abre <b>Ajustes → Apps → Safari → Micrófono</b> (en iOS 17 o antes: <b>Ajustes → Safari → Micrófono</b>) y elige <b>Preguntar</b> o <b>Permitir</b>. Las apps de la pantalla de inicio usan este ajuste de Safari.</li>
+          <li>Revisa que no estés en una llamada y que otra app (WhatsApp, Notas de voz, la cámara) no esté usando el micrófono.</li>
+          <li>Último recurso: guarda o descarga tus grabaciones, borra el ícono de la pantalla de inicio y vuelve a añadirlo desde Safari. Ojo: al borrar el ícono se borra lo guardado dentro de esa app.</li>
+        </ol>
+        <p style="margin:8px 0 0">Ninguna página puede forzar el permiso: el iPhone solo deja pedirlo, y si quedó bloqueado solo tú puedes cambiarlo en Ajustes.</p>
+      </details>
       <div class="recbar">
         <button id="rGo" class="rec">● Grabar</button>
         <button id="rPause" disabled>Pausar</button>
@@ -804,9 +824,52 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
   }
   async function getMic(){
     const id = $('rDev').value, ns = $('rNS').checked;
-    const s = await navigator.mediaDevices.getUserMedia({audio:{deviceId: id ? {exact:id} : undefined, echoCancellation:ns, noiseSuppression:ns, autoGainControl:ns}});
+    let s;
+    try{ s = await navigator.mediaDevices.getUserMedia({audio:{deviceId: id ? {exact:id} : undefined, echoCancellation:ns, noiseSuppression:ns, autoGainControl:ns}}); }
+    catch(e){
+      /* Si el permiso está negado no sirve reintentar. Si falló por las opciones (micrófono elegido, filtros), probamos el sencillo. */
+      if(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e;
+      s = await navigator.mediaDevices.getUserMedia({audio:true});
+      if(id) $('rDev').value = '';
+    }
+    micSt('Micrófono activado ✓', 'ok');
     fillDevices(); return s;
   }
+
+  /* ----- permiso del micrófono: botón y explicaciones ----- */
+  let micPerm = '';
+  function micSt(t, cls){ const e = $('rMicSt'); e.textContent = t; e.className = cls || ''; }
+  function micError(e){
+    const n = e && e.name;
+    if(!window.isSecureContext) return 'El micrófono solo funciona en una página segura (https). Abre NeoStudio desde su dirección https.';
+    if(micPerm === 'denied' || n === 'NotAllowedError' || n === 'SecurityError') return 'El micrófono está bloqueado para esta app. Mira los pasos de abajo para permitirlo.';
+    if(n === 'NotFoundError' || n === 'OverconstrainedError') return 'No encontré ningún micrófono. Revisa que esté conectado.';
+    if(n === 'NotReadableError' || n === 'AbortError') return 'Otra app está usando el micrófono (una llamada, WhatsApp, Notas de voz). Ciérrala y vuelve a intentar.';
+    return 'No pude usar el micrófono (' + (n || 'error') + '). Mira los pasos de abajo.';
+  }
+  function micFail(e){ const t = micError(e); micSt(t, 'bad'); $('rMicHelp').open = true; return t; }
+  $('rMicBtn').onclick = async () => {
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ micFail({name: window.isSecureContext ? 'NoSoportado' : ''}); return; }
+    micSt('Pidiendo permiso…');
+    try{
+      const s = await navigator.mediaDevices.getUserMedia({audio:true});
+      s.getTracks().forEach(t => t.stop());
+      micSt('Micrófono activado ✓ Ya puedes grabar.', 'ok'); $('rMicHelp').open = false; fillDevices();
+    }catch(e){ micFail(e); }
+  };
+  (async () => {
+    try{
+      if(!navigator.permissions || !navigator.permissions.query) return;
+      const p = await navigator.permissions.query({name:'microphone'});
+      const show = () => {
+        micPerm = p.state;
+        if(p.state === 'granted') micSt('Micrófono permitido ✓', 'ok');
+        else if(p.state === 'denied'){ micSt('El micrófono está bloqueado. Mira los pasos de abajo.', 'bad'); $('rMicHelp').open = true; }
+        else micSt('Toca el botón para dar permiso al micrófono.');
+      };
+      show(); p.onchange = show;
+    }catch(e){}
+  })();
 
   /* ----- transcripción en vivo (solo micrófono) ----- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -871,7 +934,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
     }
     if(needMic){
       try{ streams.push(await getMic()); }
-      catch(e){ free(); rS('No pude usar el micrófono. Revisa el permiso del navegador y que esté conectado.', true); return; }
+      catch(e){ free(); rS(micFail(e), true); return; }
     }
     const c = ac(); try{ await c.resume(); }catch(e){}
     const dest = c.createMediaStreamDestination(), mix = c.createGain(), an = c.createAnalyser(); an.fftSize = 1024;

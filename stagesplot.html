@@ -66,6 +66,20 @@ body{background:#fff;padding:0}
 .roi{display:none;margin:0 0 10px;padding:8px 12px;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-size:.9rem}
 body.ro .roi{display:block}
 body.ro .rw{display:none!important}
+
+/* ===== Presets arriba y paleta compacta ===== */
+.prow{display:flex;gap:8px;align-items:center;margin-top:8px}
+.prow select,.prow input{margin-top:0;flex:1;min-width:0}
+.ico{width:42px;height:42px;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--mut)}
+.ico:hover{color:var(--acc)}
+h2 .ico{margin-left:auto;width:36px;height:36px}
+#pnew summary{cursor:pointer;color:var(--acc);font-size:.9rem;margin-top:12px;list-style:none}
+#pnew summary::-webkit-details-marker{display:none}
+.gch{display:flex;flex-wrap:wrap;gap:6px}
+.gch button{padding:7px 12px;font-size:.88rem}
+.gch button[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
+.gitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--in)}
+.gitems button{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:.85rem;text-align:left;line-height:1.2}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -74,6 +88,17 @@ body.ro .rw{display:none!important}
 <main>
 <h1 class="np"><span>Stage plot y rider</span>Diseña tu escenario</h1>
 <p class="s np">Ubica a la banda, define las mezclas y descarga el plano y el rider listos para enviar al ingeniero de sonido.</p>
+
+<section class="card np" id="presets">
+<h2>Presets de la banda<button class="q" data-h="sav" aria-label="Ayuda">?</button><button class="ico" id="oj" title="Abrir proyecto (.json)" aria-label="Abrir un proyecto desde un archivo .json"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></button></h2>
+<input type="file" id="fj" accept=".json,application/json" hidden>
+<p class="roi">Solo lectura: puedes ver, cargar y descargar los stage plots del estudio. Tus cambios no se guardan en la nube.</p>
+<p class="d" id="cst" style="margin:0 0 4px"></p>
+<div class="prow"><select id="psel" aria-label="Elegir un preset"></select><button class="ico rw" id="pdel" title="Borrar este preset" aria-label="Borrar el preset elegido"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>
+<details class="rw" id="pnew"><summary>+ Guardar el escenario actual como preset</summary>
+<div class="prow"><input id="pn2" placeholder="Nombre, ej.: Trío andino en vivo"><button class="p" id="ps">Guardar</button></div>
+</details>
+</section>
 
 <section class="card np">
 <h2><i>1</i>Datos de la banda</h2>
@@ -92,7 +117,7 @@ body.ro .rw{display:none!important}
 <section class="card np">
 <h2><i>2</i>Elementos del escenario<button class="q" data-h="pal" aria-label="Ayuda">?</button></h2>
 <div class="row" id="vw" style="display:none;margin:0 0 8px"><button id="v1">Escenario</button><button id="v2">Iluminación</button></div>
-<div class="pal" id="pal"></div>
+<div id="pal"></div>
 <div id="pp"></div>
 </section>
 
@@ -121,15 +146,9 @@ body.ro .rw{display:none!important}
 </section>
 
 <section class="card np">
-<h2><i>4</i>Guardar y reabrir<button class="q" data-h="sav" aria-label="Ayuda">?</button></h2>
-<p class="roi">Solo lectura: puedes ver, cargar y descargar los stage plots del estudio. Tus cambios no se guardan en la nube.</p>
-<p class="d" id="cst" style="margin:0 0 4px"></p>
-<div class="g2 rw">
-<label>Nombre del preset<input id="pn2" placeholder="Ej.: Trío andino en vivo"></label>
-<div class="row" style="align-items:flex-end;margin-top:0"><button class="p" id="ps">Guardar</button></div>
-</div>
-<div id="pl" style="margin-top:8px"></div>
-<div class="row"><button id="dj">Exportar proyecto (.json)</button><button id="oj">Abrir proyecto (.json)</button><input type="file" id="fj" accept=".json,application/json" hidden></div>
+<h2>Respaldo<button class="q" data-h="bak" aria-label="Ayuda">?</button></h2>
+<p class="d" style="margin:0">Descarga todo este proyecto en un archivo .json para guardarlo aparte.</p>
+<div class="row"><button id="dj">Exportar proyecto (.json)</button></div>
 </section>
 </main>
 <div id="tip"><b id="tt"></b><div id="tb2"></div></div>
@@ -209,9 +228,10 @@ var BR = {
   "PreSonus": ["StudioLive 32SX", "StudioLive 24", "StudioLive 16"]
 };
 var HELP = {
-  pal: ["Elementos", "Toca un elemento para añadirlo y arrástralo a su lugar en el escenario. Los amplis y la tarima no generan canal."],
+  pal: ["Elementos", "Toca un grupo (por ejemplo Ritmo) para ver sus elementos. Toca un elemento para añadirlo y arrástralo a su lugar en el escenario. Los amplis y la tarima no generan canal."],
+  bak: ["Respaldo", "Descarga el escenario actual en un archivo .json. Para abrirlo después, usa el botón con la flecha hacia arriba en Presets de la banda."],
   pdf: ["Descargas", "El ZIP trae el plano (PNG), el rider (PDF) y el proyecto (.json) para reeditar. Con la iluminación activada suma el plano de luces (PNG) y su lista en el PDF."],
-  sav: ["Guardar y reabrir", "Los presets se guardan en tu base de datos y aparecen en cualquier equipo donde entres con el código del estudio. Con el código de lector solo se pueden ver y cargar. También puedes exportar el .json como respaldo."]
+  sav: ["Presets de la banda", "Los presets se guardan en tu base de datos y aparecen en cualquier equipo donde entres con el código del estudio. Con el código de lector solo se pueden ver y cargar. También puedes exportar el .json como respaldo."]
 };
 
 // ---------- Iconos (cuadrícula de 64, trazo uniforme) ----------
@@ -340,15 +360,24 @@ $("st").onpointermove = function (e) {
 $("st").onpointerup = function () { if (dr) { dr = null; save(); } };
 
 // ---------- Paleta y panel ----------
+var openG = "";
 function buildPal() {
-  var h = "";
-  (view === "l" ? ["Iluminación"] : GR.filter(function (g) { return g !== "Iluminación"; })).forEach(function (g) {
-    h += '<div class="gt">' + g + '</div>';
+  var gs = view === "l" ? ["Iluminación"] : GR.filter(function (g) { return g !== "Iluminación"; });
+  if (view === "l") openG = "Iluminación"; else if (openG === "Iluminación") openG = "";
+  var h = '<div class="gch">';
+  gs.forEach(function (g) { var on = g === openG; h += '<button data-g="' + g + '" aria-expanded="' + on + '">' + g + (on ? " ▴" : " ▾") + '</button>'; });
+  h += '</div>';
+  if (openG) {
+    h += '<div class="gitems">';
     Object.keys(CAT).forEach(function (k) {
-      if (CAT[k][2] === g) h += '<button data-add="' + k + '">' + ic(k, 22, "currentColor") + CAT[k][1] + '</button>';
+      if (CAT[k][2] === openG) h += '<button data-add="' + k + '">' + ic(k, 20, "currentColor") + CAT[k][1] + '</button>';
     });
-  });
+    h += '</div>';
+  }
   $("pal").innerHTML = h;
+  document.querySelectorAll("[data-g]").forEach(function (b) {
+    b.onclick = function () { var g = b.getAttribute("data-g"); openG = openG === g ? "" : g; buildPal(); };
+  });
   document.querySelectorAll("[data-add]").forEach(function (b) {
     b.onclick = function () {
       var k = b.getAttribute("data-add"), j = S.length * 7 % 60;
@@ -609,24 +638,37 @@ var PK2 = "stageplot-presets-v2", CL = function (o) { return JSON.parse(JSON.str
 try { P = JSON.parse(localStorage.getItem(PK2)); } catch (e) { P = null; }
 if (!P) { P = {}; try { var old = JSON.parse(localStorage.getItem("stageplot-presets-v1")) || {}; Object.keys(old).forEach(function (n) { P[n] = { d: old[n], t: Date.now(), dirty: true }; }); } catch (e) { } }
 function sp() { try { localStorage.setItem(PK2, JSON.stringify(P)); } catch (e) { alert("El navegador no dejó guardar el preset. Exporta el proyecto (.json) como respaldo."); } }
+var curP = "";
 function lp() {
- var k = Object.keys(P).filter(function (n) { return !P[n].del; }).sort(), h = k.length ? "" : '<p class="d">Aún no hay presets guardados.</p>';
- k.forEach(function (n) { h += '<div class="row" style="align-items:center"><span style="flex:1">' + esc(n) + '</span><button data-pl="' + esc(n) + '">Cargar</button><button class="rw" data-px="' + esc(n) + '">Borrar</button></div>'; });
- $("pl").innerHTML = h;
+ var k = Object.keys(P).filter(function (n) { return !P[n].del; }).sort();
+ if (curP && k.indexOf(curP) < 0) curP = "";
+ var h = '<option value="">' + (k.length ? "Elige un preset (" + k.length + ")…" : "Aún no hay presets guardados") + '</option>';
+ k.forEach(function (n) { h += '<option value="' + esc(n) + '">' + esc(n) + '</option>'; });
+ $("psel").innerHTML = h; $("psel").value = curP; $("pdel").disabled = !curP;
 }
+$("psel").onchange = function () {
+ var n = this.value;
+ if (!n) { curP = ""; lp(); return; }
+ if (P[n] && !P[n].del && confirm("Cargar «" + n + "». Esto reemplaza el escenario actual. ¿Continuar?")) { curP = n; loadSnap(CL(P[n].d)); $("pn2").value = n; }
+ lp();
+};
+$("pdel").onclick = function () {
+ var n = curP;
+ if (RO || !n || !P[n]) return;
+ if (!confirm("¿Borrar el preset «" + n + "»?")) return;
+ P[n].del = true; P[n].dirty = true; curP = ""; sp(); lp(); schedulePush();
+};
+$("pnew").ontoggle = function () { if (this.open) { if (!$("pn2").value) $("pn2").value = curP; $("pn2").focus(); } };
 $("ps").onclick = function () {
  if (RO) return;
  var n = $("pn2").value.trim();
  if (!n) { alert("Escribe un nombre para el preset."); return; }
  if (n.indexOf("__") === 0) { alert("Ese nombre no está permitido."); return; }
  if (P[n] && !P[n].del && !confirm("Ya existe «" + n + "». ¿Reemplazarlo?")) return;
- P[n] = { d: CL(snap()), t: Date.now(), dirty: true }; sp(); lp(); schedulePush();
+ P[n] = { d: CL(snap()), t: Date.now(), dirty: true }; curP = n; sp(); lp(); schedulePush();
+ $("pnew").open = false; alert("Preset «" + n + "» guardado.");
 };
-$("pl").onclick = function (e) {
- var b = e.target, n;
- if ((n = b.getAttribute("data-pl"))) { if (P[n] && !P[n].del && confirm("Esto reemplaza el escenario actual. ¿Continuar?")) loadSnap(CL(P[n].d)); }
- else if (!RO && (n = b.getAttribute("data-px"))) { if (P[n] && confirm("¿Borrar «" + n + "»?")) { P[n].del = true; P[n].dirty = true; sp(); lp(); schedulePush(); } }
-};
+$("pn2").onkeydown = function (e) { if (e.key === "Enter") $("ps").click(); };
 
 // ---------- Nube: Supabase (mismo proyecto y mismo estudio que SongDraft) ----------
 var SB_URL = "https://mrxgujweqbfaluxiwlcc.supabase.co", SB_KEY = "sb_publishable_LAGMYm2V3vFUe5LW6EJ98g_2BBcmFe7";

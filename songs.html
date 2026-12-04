@@ -125,6 +125,32 @@ html,body{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
 body{touch-action:pan-x pan-y}
 button,.pill,.q,summary,.stp{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,select,textarea{font-size:16px!important}
+[hidden]{display:none!important}
+html,body{max-width:100%;overflow-x:hidden}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.g2>*{min-width:0}
+select{max-width:100%;min-width:0;text-overflow:ellipsis}
+.q::after,.q:hover::after,.q:focus::after{content:none!important;display:none!important}
+#tip{position:fixed;z-index:60;max-width:min(260px,calc(100vw - 16px));background:#0e0e11;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.82rem;line-height:1.35;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.pen{width:42px;height:42px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pen.on{background:var(--danger);border-color:var(--danger);color:#2b0a06;animation:penp 1.6s ease-in-out infinite}
+@keyframes penp{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.55)}50%{box-shadow:0 0 0 8px rgba(255,107,107,0)}}
+.tit[readonly]{cursor:default}
+.tit[readonly]:hover{border-color:transparent}
+#blocks{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}
+#blocks::-webkit-scrollbar{display:none}
+#blocks .pill{flex:1 0 auto;font-size:.76rem;padding:5px 7px;white-space:nowrap}
+.sec textarea{overflow:hidden}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:820px){
+aside{display:contents}
+.wrap>*{flex:1 1 100%;max-width:100%;min-width:0}
+aside>section{margin-bottom:0}
+aside>section:nth-child(1){order:0}
+.col{order:1}
+aside>section:nth-child(2){order:2}
+aside>section:nth-child(3){order:3}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -167,20 +193,20 @@ input,select,textarea{font-size:16px!important}
 </aside>
 <div class="col">
 <section class="panel">
-<div class="row"><input id="title" class="tit" placeholder="El título de tu canción" style="flex:1 1 200px;width:auto"><button class="danger sm" id="del">Eliminar canción</button></div>
+<div class="row"><input id="title" class="tit" placeholder="El título de tu canción" readonly style="flex:1 1 160px;width:auto"><button class="pen" id="editBtn" aria-pressed="false" aria-label="Editar canción" title="Editar canción"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="danger sm" id="del" hidden>Eliminar canción</button></div>
 <div class="pills" id="stages" style="margin:0"></div>
 </section>
 <section class="panel">
-<h2>Letra y acordes<span class="q" tabindex="0" role="note" aria-label="Ayuda" data-tip="Toca una sección y elige un acorde: se inserta donde esté el cursor. También puedes escribirlo entre corchetes, por ejemplo [Am]hola.">?</span></h2>
-<div class="harm">
-<div class="row"><h3>Armonía<span class="q" tabindex="0" role="note" aria-label="Ayuda" data-tip="Elige una tonalidad, por ejemplo Re mayor, y verás sus acordes con el grado en números romanos. Los «frecuentes» son préstamos y dominantes habituales.">?</span></h3><select id="hr" class="ss" aria-label="Tonalidad"></select><select id="hm" class="ss" aria-label="Modo"><option value="M">Mayor</option><option value="m">Menor</option></select><select id="hn" class="ss" aria-label="Notación"><option value="es">Do Re Mi</option><option value="us">C D E</option></select></div>
+<h2>Letra y acordes<span class="q" tabindex="0" role="note" aria-label="Ayuda" data-tip="Toca el lápiz para editar. En edición, toca una sección y elige un acorde: se inserta donde esté el cursor. También puedes escribirlo entre corchetes, por ejemplo [Am]hola.">?</span></h2>
+<div class="harm" id="harm" hidden>
+<div class="row"><button class="sm" id="hbtn" aria-expanded="false">Armonía: <b id="hlab">Elegir tonalidad</b> ▾</button><span class="q" tabindex="0" role="note" aria-label="Ayuda" data-tip="Elige una tonalidad, por ejemplo Re mayor, y verás sus acordes con el grado en números romanos. Los «frecuentes» son préstamos y dominantes habituales.">?</span></div>
+<div class="row" id="hsel" hidden><select id="hr" class="ss" aria-label="Tonalidad"></select><select id="hm" class="ss" aria-label="Modo"><option value="M">Mayor</option><option value="m">Menor</option></select><select id="hn" class="ss" aria-label="Notación"><option value="es">Do Re Mi</option><option value="us">C D E</option></select></div>
 <div id="hch"></div>
 </div>
-<h3 style="margin:0 0 8px">Bloque para nuevas secciones<span class="q" tabindex="0" role="note" aria-label="Ayuda" data-tip="Elige el tipo de sección que agregará el botón de abajo.">?</span></h3>
-<div class="pills" id="blocks"></div>
+<div id="blkBox" hidden><h3 style="margin:0 0 8px">Bloque para nuevas secciones<span class="q" tabindex="0" role="note" aria-label="Ayuda" data-tip="Elige el tipo de sección que agregará el botón de abajo.">?</span></h3><div class="pills" id="blocks"></div></div>
 <div id="secs"></div>
-<button class="full" id="addSec">+ Agregar sección (Verso)</button>
-<div class="row" style="margin-top:12px"><button class="primary" id="rehBtn">Modo ensayo</button><button id="copy">Copiar letra y acordes</button></div>
+<button class="full" id="addSec" hidden>+ Agregar sección (Verso)</button>
+<div class="row" id="viewTools" style="margin-top:12px"><button class="primary" id="rehBtn">Modo ensayo</button><button id="copy">Copiar letra y acordes</button></div>
 </section>
 </div>
 </div>
@@ -216,32 +242,56 @@ function pills(id,arr,on,fn){var c=$(id);c.innerHTML="";arr.forEach(function(v){
 function stages(){pills("stages",STG,sg().stage,function(v){sg().stage=v;save();stages();list()})}
 function blocks(){pills("blocks",BLK,blk,function(v){blk=v;blocks();$("addSec").textContent="+ Agregar sección ("+v+")"})}
 function list(){var c=$("songSel");c.innerHTML="";songs.forEach(function(x){var o=document.createElement("option");o.value=x.id;o.textContent=(x.title||"Sin título")+" · "+x.stage;c.appendChild(o)});c.value=cur}
-$("songSel").onchange=function(){var x=songs.find(function(y){return String(y.id)===$("songSel").value});if(x){cur=x.id;fill()}};
+$("songSel").onchange=function(){var x=songs.find(function(y){return String(y.id)===$("songSel").value});if(x){cur=x.id;editing=false;fill()}};
 function selOpts(first,extra){var s=sg();return'<option value="">'+first+'</option>'+(extra||"")+s.sections.map(function(x){return'<option value="'+x.id+'">'+esc(lab(s,x))+'</option>'}).join("")}
 function sels(){var f=$("tf").value;$("tf").innerHTML=selOpts("Ver todas las tomas",'<option value="none">Ver solo las sin vincular</option>');$("tf").value=f}
 function cnt(sid){return takesOf(cur).filter(function(t){return t.sec===sid}).length}
 function counts(){document.querySelectorAll("button[data-sid]").forEach(function(b){var n=cnt(b.dataset.sid);b.textContent="🎙 "+n+(n===1?" toma":" tomas")})}
 function mkBtn(txt,cls,fn,tt){var b=document.createElement("button");b.className=cls;b.textContent=txt;if(tt)b.title=tt;b.onclick=fn;return b}
+var editing=false;
+function closeSel(){$("hsel").hidden=true;$("hbtn").setAttribute("aria-expanded","false")}
+function applyEdit(){var b=$("editBtn"),t=editing?"Terminar de editar":"Editar canción";
+b.classList.toggle("on",editing);b.setAttribute("aria-pressed",editing?"true":"false");b.title=t;b.setAttribute("aria-label",t);
+$("title").readOnly=!editing;$("del").hidden=!editing;$("harm").hidden=!editing;$("blkBox").hidden=!editing;$("addSec").hidden=!editing;$("viewTools").hidden=editing;
+if(!editing)closeSel()}
+function setEdit(on){editing=on;applyEdit();secs()}
+$("editBtn").onclick=function(){setEdit(!editing)};
+$("hbtn").onclick=function(){var h=$("hsel");h.hidden=!h.hidden;this.setAttribute("aria-expanded",h.hidden?"false":"true")};
+function grow(t){t.style.height="auto";t.style.height=Math.max(90,t.scrollHeight)+"px"}
 function secs(){var c=$("secs"),s=sg();c.innerHTML="";
-if(!s.sections.length)c.innerHTML='<p class="hint">Aún no hay secciones. Elige un bloque y pulsa «Agregar sección».</p>';
+if(!s.sections.length)c.innerHTML='<p class="hint">'+(editing?"Aún no hay secciones. Elige un bloque y pulsa «Agregar sección».":"Esta canción está vacía. Toca el lápiz para escribir.")+"</p>";
 s.sections.forEach(function(sec,i){var d=document.createElement("div");d.className="sec";
 var h=document.createElement("div");h.className="sech";
 var t=document.createElement("span");t.className="stl";t.textContent=lab(s,sec).toUpperCase();
 var bt=mkBtn("","sm",function(){$("tf").value=sec.id;rtakes();$("takes").scrollIntoView({behavior:"smooth",block:"nearest"})},"Ver las tomas de esta sección");bt.dataset.sid=sec.id;
+h.appendChild(t);h.appendChild(bt);
+if(editing){
 function mv(dx,txt,tt){var b=mkBtn(txt,"sm",function(){var a=s.sections;a.splice(i+dx,0,a.splice(i,1)[0]);save();secs();sels()},tt);b.disabled=i+dx<0||i+dx>=s.sections.length;return b}
 var del=mkBtn("🗑","sm danger",function(){if(sec.text.trim()&&!confirm("¿Eliminar esta sección?"))return;s.sections.splice(i,1);takesOf(s.id).forEach(function(k){if(k.sec===sec.id){k.sec="";saveTake(k)}});save();secs();sels();rtakes()},"Eliminar sección");
-[t,bt,mv(-1,"↑","Subir"),mv(1,"↓","Bajar"),del].forEach(function(x){h.appendChild(x)});
+h.appendChild(mv(-1,"↑","Subir"));h.appendChild(mv(1,"↓","Bajar"));h.appendChild(del);
 var ta=document.createElement("textarea");ta.value=sec.text;ta.placeholder="Escribe la sección… acordes entre [corchetes]";ta.spellcheck=false;
-var wv=document.createElement("div");wv.className="wv";var pr=document.createElement("pre");wv.appendChild(pr);
-function pv(){pr.innerHTML=rend(sec.text);wv.style.display=/\[[^\]]+\]/.test(sec.text)?"":"none"}
-ta.oninput=function(){sec.text=ta.value;save();pv()};ta.onfocus=function(){lastTa=ta};pv();
-d.appendChild(h);d.appendChild(ta);d.appendChild(wv);c.appendChild(d)});
+ta.oninput=function(){sec.text=ta.value;save();grow(ta)};ta.onfocus=function(){lastTa=ta};
+d.appendChild(h);d.appendChild(ta);c.appendChild(d);grow(ta)}
+else{var wv=document.createElement("div");wv.className="wv";var pr=document.createElement("pre");
+pr.innerHTML=sec.text.trim()?rend(sec.text):'<span class="hint">(sección vacía)</span>';wv.appendChild(pr);
+d.appendChild(h);d.appendChild(wv);c.appendChild(d)}});
 counts()}
-function fill(){var s=sg();$("title").value=s.title;$("bpm").value=s.bpm||100;$("bpmv").textContent=$("bpm").value+" BPM";$("sig").value=s.sig||"4/4";mkBeats();stages();blocks();list();secs();sels();harmony();rtakes();if(mt)mtStop()}
+/* Ayudas «?»: un solo globo, siempre dentro de la pantalla */
+(function(){var tip=document.createElement("div");tip.id="tip";tip.setAttribute("role","tooltip");tip.hidden=true;document.body.appendChild(tip);var tm=null;
+function show(q){tip.textContent=q.dataset.tip||"";if(!tip.textContent)return;tip.hidden=false;var r=q.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,x=Math.max(8,Math.min(r.left-8,window.innerWidth-w-8)),y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+"px";tip.style.top=y+"px"}
+function hide(){tip.hidden=true}
+function qo(e){return e.target.closest?e.target.closest(".q"):null}
+document.addEventListener("mouseover",function(e){var q=qo(e);if(q)show(q)});
+document.addEventListener("mouseout",function(e){if(qo(e))hide()});
+document.addEventListener("focusin",function(e){var q=qo(e);if(q)show(q)});
+document.addEventListener("focusout",function(e){if(qo(e))hide()});
+document.addEventListener("click",function(e){var q=qo(e);clearTimeout(tm);if(q){show(q);tm=setTimeout(hide,4000)}else hide()});
+})();
+function fill(){var s=sg();$("title").value=s.title;$("bpm").value=s.bpm||100;$("bpmv").textContent=$("bpm").value+" BPM";$("sig").value=s.sig||"4/4";mkBeats();stages();blocks();list();secs();sels();harmony();rtakes();applyEdit();if(mt)mtStop()}
 $("title").oninput=function(){sg().title=this.value;save();list()};
 $("bpm").oninput=function(){$("bpmv").textContent=this.value+" BPM"};
 $("bpm").onchange=function(){$("bpmv").textContent=this.value+" BPM";sg().bpm=+this.value;save();if(mt){mtStop();mtStart()}};
-$("new").onclick=function(){var s={id:uuid(),title:"Nueva canción",bpm:100,sig:"4/4",stage:"Idea",notes:"",sections:[]};songs.push(s);cur=s.id;save();fill()};
+$("new").onclick=function(){var s={id:uuid(),title:"Nueva canción",bpm:100,sig:"4/4",stage:"Idea",notes:"",sections:[]};songs.push(s);cur=s.id;save();editing=true;fill()};
 $("del").onclick=function(){if(songs.length<2){if(!confirm("¿Vaciar esta canción? Sus tomas se conservan."))return;var s=sg();s.sections=[];s.title="Nueva canción";s.notes="";save();fill();return}
 if(!confirm("¿Eliminar esta canción y sus tomas?"))return;delTakes(cur);delq.push(cur);songs=songs.filter(function(s){return s.id!==cur});cur=songs[0].id;persist();schedulePush();fill()};
 $("addSec").onclick=function(){var s=sg();s.sections.push({id:uid(),type:blk,text:""});save();secs();sels();var a=$("secs").querySelectorAll("textarea");if(a.length)a[a.length-1].focus()};
@@ -256,13 +306,13 @@ function harmony(){var k=sg().key,box=$("hch");box.innerHTML="";
 $("hm").value=k?k.m:$("hm").value;$("hn").value=notn;var md=$("hm").value;
 $("hr").innerHTML='<option value="">Elige tonalidad…</option>'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(r){return'<option value="'+r+'">'+nm(r,flatKey(r,md))+"</option>"}).join("");
 $("hr").value=k?String(k.r):"";
-if(!k){box.innerHTML='<span class="hint">Elige una tonalidad para ver sus acordes.</span>';return}
-var m=k.m==="m",fl=flatKey(k.r,k.m);
+if(!k){$("hlab").textContent="Elegir tonalidad";return}
+var m=k.m==="m",fl=flatKey(k.r,k.m);$("hlab").textContent=nm(k.r,fl)+(m?" menor":" mayor");
 function row(L){var d=document.createElement("div");d.className="hrow";L.forEach(function(g){var n=nm(k.r+g[0],fl)+g[1],b=document.createElement("button");b.className="chd"+(g[2]==="I"||g[2]==="i"?" t":"");b.innerHTML="<b>"+esc(n)+"</b><small>"+g[2]+"</small>";b.onclick=function(){insCh(n)};d.appendChild(b)});box.appendChild(d)}
 row(m?MIN:MAJ);row(m?XMIN:XMAJ)}
-$("hr").onchange=function(){sg().key=this.value===""?null:{r:+this.value,m:$("hm").value};save();harmony()};
-$("hm").onchange=function(){var x=sg();if(x.key)x.key.m=this.value;save();harmony()};
-$("hn").onchange=function(){notn=this.value;try{localStorage.setItem("sd_not",notn)}catch(e){}harmony()};
+$("hr").onchange=function(){sg().key=this.value===""?null:{r:+this.value,m:$("hm").value};save();harmony();if(sg().key)closeSel()};
+$("hm").onchange=function(){var x=sg();if(x.key)x.key.m=this.value;save();harmony();if(x.key)closeSel()};
+$("hn").onchange=function(){notn=this.value;try{localStorage.setItem("sd_not",notn)}catch(e){}harmony();if(sg().key)closeSel()};
 function fullHtml(){var s=sg();return s.sections.map(function(x){return"<i>["+esc(lab(s,x))+"]</i>\n"+rend(x.text)}).join("\n\n")}
 $("copy").onclick=function(){var d=document.createElement("div");d.innerHTML=fullHtml();var t=d.textContent;try{navigator.clipboard.writeText(t).then(function(){$("copy").textContent="Copiado"},function(){$("copy").textContent="No se pudo"})}catch(e){$("copy").textContent="No se pudo"}setTimeout(function(){$("copy").textContent="Copiar letra y acordes"},1500)};
 function rfs(){$("rp").style.fontSize=fs+"px";$("rt").textContent=fs+" px"}

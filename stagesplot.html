@@ -52,6 +52,7 @@ body{background:#fff;padding:0}
 @page{size:A4;margin:12mm}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
 <main>
@@ -105,9 +106,10 @@ body{background:#fff;padding:0}
 
 <section class="card np">
 <h2><i>4</i>Guardar y reabrir<button class="q" data-h="sav" aria-label="Ayuda">?</button></h2>
+<p class="d" id="cst" style="margin:0 0 4px"></p>
 <div class="g2">
 <label>Nombre del preset<input id="pn2" placeholder="Ej.: Trío andino en vivo"></label>
-<div class="row" style="align-items:flex-end;margin-top:0"><button class="p" id="ps">Guardar en el navegador</button></div>
+<div class="row" style="align-items:flex-end;margin-top:0"><button class="p" id="ps">Guardar</button></div>
 </div>
 <div id="pl" style="margin-top:8px"></div>
 <div class="row"><button id="dj">Exportar proyecto (.json)</button><button id="oj">Abrir proyecto (.json)</button><input type="file" id="fj" accept=".json,application/json" hidden></div>
@@ -183,7 +185,7 @@ var BR = {
 var HELP = {
   pal: ["Elementos", "Toca un elemento para añadirlo y arrástralo a su lugar en el escenario. Los amplis y la tarima no generan canal."],
   pdf: ["Descargas", "El ZIP trae el plano (PNG), el rider (PDF) y el proyecto (.json) para reeditar. Con la iluminación activada suma el plano de luces (PNG) y su lista en el PDF."],
-  sav: ["Guardar y reabrir", "Los presets quedan en este navegador. Para llevarlos a otro equipo, exporta el .json, o descomprime el ZIP y abre su .json con «Abrir proyecto»."]
+  sav: ["Guardar y reabrir", "Los presets se guardan en tu base de datos y aparecen en cualquier equipo donde entres con el código del estudio. También puedes exportar el .json como respaldo."]
 };
 
 // ---------- Iconos (cuadrícula de 64, trazo uniforme) ----------
@@ -238,7 +240,8 @@ function ic(k, z, col, a) {
   return '<svg ' + (a || "") + ' width="' + z + '" height="' + z + '" viewBox="0 0 64 64" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:' + col + '">' + IC[k] + '</svg>';
 }
 
-var K = "stageplot-v1", D = null;
+var K = "stageplot-v1", D = null, KT = "stageplot-ts-v1", cv = 0, curDirty = false, curTs = 0, ready = false, member = false, pushT = null, STT = null, P = {}, user = null, sb = null, lastErr = "", pushing = false, again = false;
+try { curTs = +localStorage.getItem(KT) || 0; } catch (e) { }
 try { D = JSON.parse(localStorage.getItem(K)); } catch (e) { }
 var S = (D && D.S) || [
   { id: 1, k: "tar", x: 450, y: 120, w: 300, h: 150 }, { id: 2, k: "bateria", x: 450, y: 120 },
@@ -247,7 +250,7 @@ var S = (D && D.S) || [
 ];
 var B = (D && D.B) || {}, C = (D && D.C) || {}, sel = null, dr = null;
 var nid = S.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1;
-function save() { try { localStorage.setItem(K, JSON.stringify({ S: S, B: B, C: C })); } catch (e) { } }
+function save() { try { localStorage.setItem(K, JSON.stringify({ S: S, B: B, C: C })); } catch (e) { } if (ready) { cv++; curDirty = true; curTs = Date.now(); try { localStorage.setItem(KT, curTs); } catch (e) { } if (STT) schedulePush(); } }
 function find(id) { return S.filter(function (x) { return x.id === id; })[0]; }
 function isMix(it) { return it.k === "piso" || it.k === "iem"; }
 function lab(it) {
@@ -576,25 +579,108 @@ $("fj").onchange = function () {
   r.onload = function () { try { loadSnap(JSON.parse(r.result)); } catch (e) { alert("No se pudo abrir: el archivo no es un proyecto válido."); } };
   r.readAsText(f); this.value = "";
 };
-var PK = "stageplot-presets-v1";
-function gp() { try { return JSON.parse(localStorage.getItem(PK)) || {}; } catch (e) { return {}; } }
-function sp(p) { try { localStorage.setItem(PK, JSON.stringify(p)); } catch (e) { alert("El navegador no dejó guardar el preset. Exporta el proyecto (.json) como respaldo."); } }
+var PK2 = "stageplot-presets-v2", CL = function (o) { return JSON.parse(JSON.stringify(o)); };
+try { P = JSON.parse(localStorage.getItem(PK2)); } catch (e) { P = null; }
+if (!P) { P = {}; try { var old = JSON.parse(localStorage.getItem("stageplot-presets-v1")) || {}; Object.keys(old).forEach(function (n) { P[n] = { d: old[n], t: Date.now(), dirty: true }; }); } catch (e) { } }
+function sp() { try { localStorage.setItem(PK2, JSON.stringify(P)); } catch (e) { alert("El navegador no dejó guardar el preset. Exporta el proyecto (.json) como respaldo."); } }
 function lp() {
-  var p = gp(), k = Object.keys(p).sort(), h = k.length ? "" : '<p class="d">Aún no hay presets guardados.</p>';
-  k.forEach(function (n) { h += '<div class="row" style="align-items:center"><span style="flex:1">' + esc(n) + '</span><button data-pl="' + esc(n) + '">Cargar</button><button data-px="' + esc(n) + '">Borrar</button></div>'; });
-  $("pl").innerHTML = h;
+ var k = Object.keys(P).filter(function (n) { return !P[n].del; }).sort(), h = k.length ? "" : '<p class="d">Aún no hay presets guardados.</p>';
+ k.forEach(function (n) { h += '<div class="row" style="align-items:center"><span style="flex:1">' + esc(n) + '</span><button data-pl="' + esc(n) + '">Cargar</button><button data-px="' + esc(n) + '">Borrar</button></div>'; });
+ $("pl").innerHTML = h;
 }
 $("ps").onclick = function () {
-  var n = $("pn2").value.trim(), p = gp();
-  if (!n) { alert("Escribe un nombre para el preset."); return; }
-  if (p[n] && !confirm("Ya existe «" + n + "». ¿Reemplazarlo?")) return;
-  p[n] = snap(); sp(p); lp();
+ var n = $("pn2").value.trim();
+ if (!n) { alert("Escribe un nombre para el preset."); return; }
+ if (n.indexOf("__") === 0) { alert("Ese nombre no está permitido."); return; }
+ if (P[n] && !P[n].del && !confirm("Ya existe «" + n + "». ¿Reemplazarlo?")) return;
+ P[n] = { d: CL(snap()), t: Date.now(), dirty: true }; sp(); lp(); schedulePush();
 };
 $("pl").onclick = function (e) {
-  var b = e.target, p = gp(), n;
-  if ((n = b.getAttribute("data-pl"))) { if (p[n] && confirm("Esto reemplaza el escenario actual. ¿Continuar?")) loadSnap(p[n]); }
-  else if ((n = b.getAttribute("data-px"))) { if (confirm("¿Borrar «" + n + "»?")) { delete p[n]; sp(p); lp(); } }
+ var b = e.target, n;
+ if ((n = b.getAttribute("data-pl"))) { if (P[n] && !P[n].del && confirm("Esto reemplaza el escenario actual. ¿Continuar?")) loadSnap(CL(P[n].d)); }
+ else if ((n = b.getAttribute("data-px"))) { if (P[n] && confirm("¿Borrar «" + n + "»?")) { P[n].del = true; P[n].dirty = true; sp(); lp(); schedulePush(); } }
 };
+
+// ---------- Nube: Supabase (mismo proyecto y mismo estudio que SongDraft) ----------
+var SB_URL = "https://mrxgujweqbfaluxiwlcc.supabase.co", SB_KEY = "sb_publishable_LAGMYm2V3vFUe5LW6EJ98g_2BBcmFe7";
+try { sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { sb = null; }
+STT = { ok: ["☁ Sincronizado", "var(--acc)"], sync: ["☁ Sincronizando…", "var(--acc)"], pend: ["☁ Guardando…", "var(--acc)"], offline: ["⚠ Sin conexión · se guardará al volver", "#ff6b6b"], err: ["⚠ No se pudo sincronizar · reintentando", "#ff6b6b"], loc: ["Solo en este equipo · toca aquí para entrar con el código del estudio", ""] };
+function setSt(k) { var x = STT[k] || STT.loc, e = $("cst"); e.textContent = x[0] + (k === "err" && lastErr ? " — " + lastErr.slice(0, 70) : ""); e.style.color = x[1]; e.style.cursor = k === "loc" ? "pointer" : ""; }
+function schedulePush() { clearTimeout(pushT); if (!member) { setSt("loc"); return; } setSt("pend"); pushT = setTimeout(pushAll, 1000); }
+async function pushAll() {
+ if (!member || !sb) return;
+ if (pushing) { again = true; return; }
+ if (!navigator.onLine) { setSt("offline"); return; }
+ pushing = true; setSt("sync"); var ok = true;
+ try {
+  for (var n of Object.keys(P)) {
+   var p = P[n]; if (!p.dirty) continue; var t0 = p.t;
+   var r = await sb.from("stage_plots").upsert({ name: n, data: p.d, deleted: !!p.del }, { onConflict: "name" }).select("updated_at").single();
+   if (r.error) throw r.error;
+   if (p.del) { if (P[n] === p) delete P[n]; } else if (p.t === t0) { p.dirty = false; p.t = Date.parse(r.data.updated_at); }
+  }
+  if (curDirty) {
+   var v = cv, r2 = await sb.from("stage_plots").upsert({ name: "__actual__", data: CL(snap()), deleted: false }, { onConflict: "name" }).select("updated_at").single();
+   if (r2.error) throw r2.error;
+   if (cv === v) { curDirty = false; curTs = Date.parse(r2.data.updated_at); try { localStorage.setItem(KT, curTs); } catch (e) { } }
+  }
+ } catch (e) { ok = false; lastErr = (e && e.message) || String(e); }
+ pushing = false; sp(); lp(); setSt(ok ? "ok" : "err");
+ if (!ok) setTimeout(schedulePush, 15000);
+ if (again) { again = false; schedulePush(); }
+}
+async function pullAll() {
+ if (!member || !sb) return;
+ try {
+  var r = await sb.from("stage_plots").select("name,data,deleted,updated_at");
+  if (r.error) throw r.error;
+  var cur = null, seen = {};
+  r.data.forEach(function (x) {
+   var ts = Date.parse(x.updated_at);
+   if (x.name === "__actual__") { cur = { d: x.data, t: ts }; return; }
+   seen[x.name] = 1; var p = P[x.name];
+   if (p && p.dirty) return;
+   if (x.deleted) { delete P[x.name]; return; }
+   if (!p || ts > p.t + 1000) P[x.name] = { d: x.data, t: ts, dirty: false };
+  });
+  Object.keys(P).forEach(function (n) { if (!seen[n] && !P[n].dirty && !P[n].del) P[n].dirty = true; });
+  if (cur && cur.t > curTs + 1000 && !curDirty) {
+   if (!curTs && D && !P["Copia de este equipo"]) P["Copia de este equipo"] = { d: CL(snap()), t: Date.now(), dirty: true };
+   loadSnap(CL(cur.d)); clearTimeout(pushT); curDirty = false; curTs = cur.t; try { localStorage.setItem(KT, curTs); } catch (e) { }
+  } else if ((!cur && (D || curTs)) || (cur && curTs > cur.t + 1000)) curDirty = true;
+  sp(); lp(); await pushAll(); if (!pushing) setSt("ok");
+ } catch (e) { lastErr = (e && e.message) || String(e); setSt(navigator.onLine ? "err" : "offline"); }
+}
+var CODE0 = (function () { try { var m = location.hash.match(/[#&]k=([^&]+)/); if (m) { history.replaceState(null, "", location.pathname + location.search); return decodeURIComponent(m[1]); } } catch (e) { } return ""; })();
+function wasMember() { try { return localStorage.getItem("sp_member") === "1"; } catch (e) { return false; } }
+async function isMember() { try { var r = await sb.from("studio_members").select("user_id").maybeSingle(); if (r.error) return null; return !!r.data; } catch (e) { return null; } }
+async function tryJoin(code) { try { var r = await sb.rpc("join_studio", { code: code }); return !r.error && r.data === true; } catch (e) { return false; } }
+async function enter() { member = true; try { localStorage.setItem("sp_member", "1"); } catch (e) { } await pullAll(); }
+async function startStudio() {
+ var m = await isMember();
+ if (m === true) { await enter(); return; }
+ if (m === null) { if (wasMember()) { await enter(); return; } setSt(navigator.onLine ? "err" : "offline"); return; }
+ if (CODE0 && await tryJoin(CODE0)) { await enter(); return; }
+ try { localStorage.removeItem("sp_member"); } catch (e) { }
+ setSt("loc");
+}
+async function initAuth() {
+ if (!sb) { setSt("loc"); return; }
+ try { var r = await sb.auth.getSession(); if (r.data && r.data.session) user = r.data.session.user; else { var a = await sb.auth.signInAnonymously(); if (a.error) throw a.error; user = a.data.user; } }
+ catch (e) { lastErr = (e && e.message) || String(e); setSt(navigator.onLine ? "err" : "offline"); return; }
+ await startStudio();
+}
+$("cst").onclick = async function () {
+ if (member || !sb) return;
+ if (!user) { alert("Sin conexión con la nube. Revisa tu internet y recarga la página."); return; }
+ var c = prompt("Código del estudio"); if (!c || !c.trim()) return;
+ setSt("sync");
+ if (await tryJoin(c.trim())) await enter(); else { setSt("loc"); alert("Código incorrecto, o demasiados intentos. Espera unos minutos."); }
+};
+window.addEventListener("online", function () { schedulePush(); });
+window.addEventListener("offline", function () { if (member) setSt("offline"); });
+document.addEventListener("visibilitychange", function () { if (!document.hidden && member && !pending()) pullAll(); });
+function pending() { return curDirty || Object.keys(P).some(function (n) { return P[n].dirty; }); }
 
 // ---------- Ayudas ----------
 document.querySelectorAll("[data-h]").forEach(function (b) {
@@ -611,6 +697,7 @@ document.querySelectorAll("[data-h]").forEach(function (b) {
 document.addEventListener("click", function () { $("tip").style.display = "none"; });
 
 sync(); render(); panel(); draw(); lp();
+ready = true; setSt("loc"); initAuth();
 </script>
 </body>
 </html>

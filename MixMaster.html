@@ -145,7 +145,13 @@ svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}svg.i.ok{color:#
 .ins{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px 8px 8px;border-radius:12px;font-size:13.5px;line-height:1.25;min-height:52px}
 .ins svg.ii{width:34px;height:34px;flex:none;padding:5px;border-radius:10px;background:rgba(217,164,65,.10);color:var(--ac);--pp:#141417}
 .ins.on svg.ii{background:rgba(20,17,10,.16);color:#14110a;--pp:#d9a441}
-.grp{margin:14px 0 4px}.grph{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);padding-bottom:6px}.grph b{font-size:15px}.grph small{color:var(--mut);font-size:12.5px}
+.grp{margin:8px 0;border:1px solid var(--bd);border-radius:16px;background:var(--card,#141416);overflow:hidden}.grp.tiene{border-color:rgba(217,164,65,.45)}
+.grp>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}.grp>summary::-webkit-details-marker{display:none}
+.grp .gico{color:#d9a441;--pp:#d9a441;width:42px;height:42px;border-radius:12px;background:rgba(217,164,65,.12);display:grid;place-items:center;flex:none}.grp .gico .ii{width:28px;height:28px}
+.grp .gtx{display:flex;flex-direction:column;min-width:0;flex:1}.grp .gtx b{font-size:15.5px}.grp .gtx small{color:var(--mut);font-size:12.5px}
+.gsel{display:flex;align-items:center}.gsel i{width:28px;height:28px;border-radius:50%;background:#d9a441;display:grid;place-items:center;margin-left:-8px;border:2px solid #141416;--pp:#d9a441}.gsel i .ii{width:18px;height:18px;color:#1a1408}.gsel em{font-style:normal;font-size:12px;color:var(--mut);margin-left:4px}
+.grp .chev{transition:transform .2s;color:var(--mut);font-size:18px}.grp[open] .chev{transform:rotate(180deg)}
+.grpb{padding:0 12px 12px}.grpb .mini-b{margin:10px 0 0 auto;display:block}
 .mini-b{margin-left:auto;padding:5px 12px;font-size:12.5px;border-radius:999px}
 #buscaI{flex:1;min-width:180px;border-radius:999px}@media(max-width:600px){#buscaI{flex-basis:100%}.row:has(#buscaI)>button{flex:1}}
 .sico{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(217,164,65,.10);color:var(--ac);display:grid;place-items:center;--pp:#141417}.sico svg.ii{width:32px;height:32px}
@@ -500,7 +506,7 @@ tambora:'<ellipse cx="13" cy="32" rx="6" ry="18"/><ellipse cx="51" cy="32" rx="6
 for(var _k in SPX)SPI[_k]=SPX[_k];
 var IMAP={voz:"voz",rap:"voz",coros:"coros",guitA:"guita",guitE:"guite",requinto:"guita",cuatro:"charango",bandola:"charango",charango:"charango",arpa:"arpa",violin:"violin",cuerdas:"violin",contrab:"violin",bajo:"bajo",sub:"sub",quena:"quena",flauta:"quena",gaita:"quena",zamp:"zamp",sax:"saxo",metales:"trom",acordeon:"acordeon",kick:"kick",snare:"snare",toms:"toms",oh:"oh",clap:"clap",bombo:"bleg",cajon:"cajon",tambora:"tambora",tamboral:"congas",conga:"congas",bongo:"bongo",timbal:"timbal",perc:"perc",guach:"guach",marimba:"marimba",piano:"tecl",rhodes:"tecl",synth:"synth",lead:"lead",pad:"pad",fx:"fx"};
 function ii(k,c){var n=IMAP[k]||k;if(!SPI[n])return "";return '<svg class="ii'+(c?" "+c:"")+'" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+SPI[n]+'</svg>'}
-var GRUPOS=[["Voces","voz rap coros"],["Guitarras y cuerdas","guitA guitE requinto charango cuatro bandola arpa violin cuerdas"],["Bajos","bajo contrab sub"],["Vientos","quena zamp gaita flauta sax metales acordeon"],["Batería","kick snare toms oh clap"],["Percusión","bombo cajon tambora tamboral conga bongo timbal perc guach marimba"],["Teclas y sintes","piano rhodes synth lead pad fx"]];
+var GRUPOS=[["Voces","voz rap coros","voz"],["Guitarras y cuerdas","guitA guitE requinto charango cuatro bandola arpa violin cuerdas","guitE"],["Bajos","bajo contrab sub","bajo"],["Vientos","quena zamp gaita flauta sax metales acordeon","sax"],["Batería","kick snare toms oh clap","kick"],["Percusión","bombo cajon tambora tamboral conga bongo timbal perc guach marimba","conga"],["Teclas y sintes","piano rhodes synth lead pad fx","piano"]],GOPEN={};
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -587,7 +593,9 @@ if(s=="cap"||s=="mix"){
  else if(st.md=="lista"){ks=Object.keys(I)}
  if(st.md){var nsel=ks.filter(function(k){return st.sel[k]}).length;h+=sec(st.md=="gen"?4:2,"Tus instrumentos",ks.length?nsel+" de "+ks.length+" seleccionados · toca para quitar o poner":"");
   if(st.md=="lista"){h+='<div class="row"><input id="buscaI" type="search" placeholder="Buscar instrumento…" aria-label="Buscar instrumento" autocomplete="off">'+bt("all","1","Marcar todos",0)+bt("none","1","Ninguno",0)+'</div>';
-   h+=GRUPOS.map(function(g){var gk=g[1].split(" ").filter(function(k){return I[k]}),ns=gk.filter(function(k){return st.sel[k]}).length;return '<div class="grp"><div class="grph"><b>'+g[0]+'</b><small>'+ns+' de '+gk.length+'</small><button data-grp="'+g[0]+'" class="mini-b">'+(ns==gk.length?"Quitar grupo":"Marcar grupo")+'</button></div><div class="insg">'+gk.map(bti).join("")+'</div></div>'}).join("")}
+   h+=GRUPOS.map(function(g){var gk=g[1].split(" ").filter(function(k){return I[k]}),sk=gk.filter(function(k){return st.sel[k]}),ns=sk.length,o=!!GOPEN[g[0]];
+    var prev=ns?'<span class="gsel">'+sk.slice(0,4).map(function(k){return '<i title="'+I[k][0]+'">'+ii(k)+'</i>'}).join("")+(ns>4?'<em>+'+(ns-4)+'</em>':'')+'</span>':'';
+    return '<details class="grp'+(ns?' tiene':'')+'" data-gp="'+g[0]+'"'+(o?' open':'')+'><summary><span class="gico">'+ii(g[2])+'</span><span class="gtx"><b>'+g[0]+'</b><small>'+(ns?ns+' de '+gk.length+' elegidos':gk.length+' instrumentos')+'</small></span>'+prev+'<span class="chev" aria-hidden="true">⌄</span></summary><div class="grpb"><div class="insg">'+gk.map(bti).join("")+'</div><button data-grp="'+g[0]+'" class="mini-b">'+(ns==gk.length?"Quitar todo el grupo":"Marcar todo el grupo")+'</button></div></details>'}).join("")}
   else if(ks.length)h+='<div class="insg">'+ks.map(bti).join("")+'</div>';else h+='<p class="s">Elige un estilo para ver sus instrumentos.</p>'}
  var act=ks.filter(function(k){return st.sel[k]}),N=st.md=="gen"?5:3;
  if(s=="mix"&&st.md){h+=sec(N,"Tus plugins","Los valores cambian según lo que tengas instalado")+tabs();
@@ -622,8 +630,8 @@ if(s=="mas"){gsel(1);
 $("app").innerHTML=h;
 var p=ld("pm_presets",{});$("ps").innerHTML=Object.keys(p).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join("")||'<option value="">Sin presets</option>';
 sv("pm_state",st);if(s=="ana")anaPost()}
-document.addEventListener("input",function(e){if(e.target.id!="buscaI")return;var q=e.target.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");document.querySelectorAll(".grp").forEach(function(g){var vis=0;g.querySelectorAll(".ins").forEach(function(b){var n=b.dataset.nom.normalize("NFD").replace(/[\u0300-\u036f]/g,""),ok=!q||n.indexOf(q)>=0;b.style.display=ok?"":"none";if(ok)vis++});g.style.display=vis?"":"none"})});
-document.addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.ch)OPEN[d.dataset.ch]=d.open},true);
+document.addEventListener("input",function(e){if(e.target.id!="buscaI")return;var q=e.target.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");document.querySelectorAll(".grp").forEach(function(g){var vis=0;g.querySelectorAll(".ins").forEach(function(b){var n=b.dataset.nom.normalize("NFD").replace(/[\u0300-\u036f]/g,""),ok=!q||n.indexOf(q)>=0;b.style.display=ok?"":"none";if(ok)vis++});g.style.display=vis?"":"none";if(q){if(vis)g.open=true}else g.open=!!GOPEN[g.dataset.gp]})});
+document.addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.ch)OPEN[d.dataset.ch]=d.open;if(d.dataset&&d.dataset.gp){var b=document.getElementById("buscaI");if(!b||!b.value.trim())GOPEN[d.dataset.gp]=d.open}},true);
 
 document.addEventListener("click",function(e){
 if(e.target.id=="md"||e.target.closest("[data-close]")){cerrar();return}

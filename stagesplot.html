@@ -655,7 +655,7 @@ var CODE0 = (function () { try { var m = location.hash.match(/[#&]k=([^&]+)/); i
 function wasMember() { try { return localStorage.getItem("sp_member") === "1"; } catch (e) { return false; } }
 async function isMember() { try { var r = await sb.from("studio_members").select("user_id").maybeSingle(); if (r.error) return null; return !!r.data; } catch (e) { return null; } }
 async function tryJoin(code) { try { var r = await sb.rpc("join_studio", { code: code }); return !r.error && r.data === true; } catch (e) { return false; } }
-async function enter() { member = true; try { localStorage.setItem("sp_member", "1"); } catch (e) { } await pullAll(); }
+async function enter() { member = true; try { localStorage.setItem("sp_member", "1"); } catch (e) { } subscribe(); await pullAll(); }
 async function startStudio() {
  var m = await isMember();
  if (m === true) { await enter(); return; }
@@ -670,6 +670,10 @@ async function initAuth() {
  catch (e) { lastErr = (e && e.message) || String(e); setSt(navigator.onLine ? "err" : "offline"); return; }
  await startStudio();
 }
+var rtc = null, pullT = null;
+function debPull() { clearTimeout(pullT); pullT = setTimeout(function () { if (member && !pending()) pullAll(); }, 700); }
+function subscribe() { if (rtc || !sb) return; try { rtc = sb.channel("sp-plots").on("postgres_changes", { event: "*", schema: "public", table: "stage_plots" }, debPull).subscribe(); } catch (e) { } }
+setInterval(function () { if (member && !document.hidden && !pending()) pullAll(); }, 30000);
 $("cst").onclick = async function () {
  if (member || !sb) return;
  if (!user) { alert("Sin conexión con la nube. Revisa tu internet y recarga la página."); return; }
@@ -677,7 +681,7 @@ $("cst").onclick = async function () {
  setSt("sync");
  if (await tryJoin(c.trim())) await enter(); else { setSt("loc"); alert("Código incorrecto, o demasiados intentos. Espera unos minutos."); }
 };
-window.addEventListener("online", function () { schedulePush(); });
+window.addEventListener("online", function () { schedulePush(); debPull(); });
 window.addEventListener("offline", function () { if (member) setSt("offline"); });
 document.addEventListener("visibilitychange", function () { if (!document.hidden && member && !pending()) pullAll(); });
 function pending() { return curDirty || Object.keys(P).some(function (n) { return P[n].dirty; }); }

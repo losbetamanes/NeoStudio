@@ -111,6 +111,32 @@ textarea{border-radius:8px;background:#0e0e11}
 .dia.sel.nota::after{background:#14110a}
 dialog::backdrop{background:rgba(0,0,0,.65)}
 
+/* ===== Inicio por categorías (botones grandes, estilo app) ===== */
+.hero{padding:44px 0 8px}
+.hoy-sec .sec-head,.cat .sec-head{margin-bottom:4px}
+.cd{color:var(--muted);font-size:14px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:38px 44px;margin-top:38px}
+.hoy-sec{margin-top:26px}
+.botones{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:18px 8px;margin-top:16px}
+.boton{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.25;-webkit-tap-highlight-color:transparent;border:0;background:transparent;padding:0;font-family:inherit}
+.boton .c{width:64px;height:64px;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);transition:transform .15s,border-color .15s}
+.boton .c svg{width:27px;height:27px}
+.boton:hover .c{border-color:var(--accent)}
+.boton:active .c{transform:scale(.94)}
+.boton.fav .c{background:var(--accent);border-color:var(--accent);color:#14110a}
+.boton .estr{position:absolute;top:-6px;left:calc(50% + 20px);width:24px;height:24px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--muted);display:none;place-items:center}
+.boton .estr svg{width:14px;height:14px}
+.editando .boton .estr{display:grid}
+.editando .boton.fav .estr,.editando .boton[aria-pressed="true"] .estr{background:var(--warm);border-color:var(--warm);color:#14110a}
+.editando .cat .boton .c{border-style:dashed;border-color:var(--accent)}
+.boton.movido .c{box-shadow:0 0 0 3px var(--accent)}
+#dlgMov .btn:disabled{opacity:.35;cursor:default}
+.boton .nuevo{position:absolute;top:-6px;right:calc(50% - 40px);font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--warm);color:#14110a}
+.vacio-hoy{grid-column:1/-1;color:var(--muted);font-size:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:14px;text-align:left}
+@media (max-width:520px){body{padding:0 18px 90px}.cats{gap:30px;margin-top:30px}.botones{grid-template-columns:repeat(4,1fr)}.boton .c{width:62px;height:62px}h2{font-size:21px}.cal-sec{margin-top:56px}}
+@media (max-width:350px){.botones{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){.boton .c{transition:none}}
+
 /* ===== Asistente IA ===== */
 #iaBtn{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;align-items:center;gap:8px;padding:12px 18px;border:0;border-radius:999px;background:var(--accent);color:#14110a;font:700 15px "Helvetica Neue",Arial,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #iaBtn svg{width:20px;height:20px}
@@ -173,13 +199,15 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
     <p class="nube" id="nst"></p>
   </section>
 
-  <section>
+  <section aria-labelledby="tHoy" class="hoy-sec">
     <div class="sec-head">
-      <h2>Módulos</h2>
-      <p style="display:flex;gap:16px;align-items:baseline"><span id="contador"></span><button class="linkbtn" id="orden">Orden original</button></p>
+      <h2 id="tHoy">Para hoy</h2>
+      <p style="display:flex;gap:16px;align-items:baseline"><button class="linkbtn" id="restOrden" hidden>Orden original</button><button class="btn" id="editHoy" aria-pressed="false" style="margin:0;padding:8px 16px">Personalizar</button></p>
     </div>
-    <div class="grid" id="modulos"></div>
+    <p class="cd" id="ayudaHoy"></p>
+    <div class="botones" id="hoyLista"></div>
   </section>
+  <div class="cats" id="modulos"></div>
 
   <section class="cal-sec">
     <div class="sec-head">
@@ -244,6 +272,17 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 
 <dialog id="dlgNom" aria-labelledby="tNom"><h2 id="tNom">Bienvenido a NEOstudio</h2><p class="estado">Vamos a configurar tu sistema. ¿Cómo te llamas?</p><input id="inNom" placeholder="Tu nombre" autocomplete="off" style="width:100%;margin:14px 0;padding:11px 12px;background:#0e0e11;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px"><button class="btn" id="okNom">Empezar</button></dialog>
 
+<dialog id="dlgMov" aria-labelledby="tMov">
+  <div class="dhead"><h2 id="tMov"></h2><button class="cerrar" id="cerrarMov" aria-label="Cerrar">×</button></div>
+  <p class="estado" id="dMov"></p>
+  <button class="btn" id="movHoy" style="width:100%;margin-top:16px"></button>
+  <p class="estado" style="margin-top:18px">Cambiar de lugar</p>
+  <div class="copia" style="margin-top:8px"><button class="btn sec" id="movAntes" style="flex:1;margin:0">← Antes</button><button class="btn sec" id="movDesp" style="flex:1;margin:0">Después →</button></div>
+  <label class="estado" for="movCat" style="display:block;margin-top:18px">Categoría</label>
+  <select id="movCat" style="width:100%;margin-top:8px;padding:11px 12px;background:#0e0e11;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;font-size:16px"></select>
+  <button class="btn" id="okMov" style="width:100%;margin-top:22px">Listo</button>
+</dialog>
+
 <dialog id="dlgArt" aria-labelledby="tArt">
   <div class="dhead"><h2 id="tArt">Mis artistas</h2><button class="cerrar" id="cerrarArt" aria-label="Cerrar">×</button></div>
   <p class="estado" id="estadoArt"></p>
@@ -253,21 +292,35 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 </dialog>
 
 <script>
-/* ===== Tus módulos: nombre, descripción, carpeta/archivo y icono ===== */
+/* ===== Tus herramientas, ordenadas por categoría =====
+   PARA AGREGAR UNA HERRAMIENTA NUEVA: copia una línea de MODULOS y cambia
+     c     = categoría (crear, escenario, negocio o promo)
+     corto = nombre corto que va debajo del ícono
+     n     = nombre completo,  d = qué hace (una frase)
+     h     = archivo que abre (por ejemplo "nueva.html")
+     i     = ícono (uno de los nombres de ICONOS, más abajo)
+     nuevo:true = muestra la etiqueta «Nuevo» (opcional)
+   PARA UNA CATEGORÍA NUEVA: agrega una línea en CATEGORIAS con su id. */
+const CATEGORIAS = [
+  {id:"crear",     n:"Crear",              d:"Escribe, graba y prepara tu contenido."},
+  {id:"escenario", n:"Ensayo y escenario", d:"Practica y prepara tus shows."},
+  {id:"negocio",   n:"Negocio y derechos", d:"Tus obras, splits y contratos."},
+  {id:"promo",     n:"Promoción",          d:"Muéstrate y conecta con tu público."}
+];
 const MODULOS = [
-  {n:"Calendario de conciertos", d:"Tus conciertos, pagos y fechas.", h:"calendar.html", i:"cal"},
-  {n:"Construir página", d:"Crea tu página de artista en segundos.", h:"web.html", i:"paginas"},
-  {n:"Mis artistas", d:"Elige un artista de tu lista.", h:"Artistas", i:"artista", lista:true},
-  {n:"Acortar enlaces", d:"Enlaces cortos para tus historias y redes.", h:"links.html", i:"link"},
-  {n:"Mis obras", d:"Repertorio, obras y SAYCO.", h:"obras.html", i:"obra"},
-  {n:"Splits y contratos", d:"Splits, contratos de servicio e interpretación en PDF.", h:"contratos.html", i:"contrato"},
-  {n:"Stage plot y rider", d:"Haz el stage plot y el rider de tus artistas.", h:"stagesplot.html", i:"instrumento"},
-  {n:"Crear contenido", d:"Guiones, reels y videoclips.", h:"contenido.html", i:"video"},
-  {n:"Crear canción", d:"Escribe letras, ideas y borradores de tus canciones.", h:"songs.html", i:"cancion"},
-  {n:"Grabadora", d:"Graba ideas, ensayos y melodías.", h:"grabadora.html", i:"mic"},
-  {n:"Afinador y metrónomo", d:"Afina tu instrumento y practica con el tempo.", h:"neotune.html", i:"afinador"},
-  {n:"Mis playlists", d:"Tu música en un solo reproductor.", h:"playlist.html", i:"play"},
-  {n:"Gestor de mensajes", d:"Escribe por WhatsApp a tus contactos, por grupos.", h:"wp.html", i:"mensaje"}
+  {c:"crear",     corto:"Canción",    n:"Crear canción", d:"Escribe letras, ideas y borradores de tus canciones.", h:"songs.html", i:"cancion"},
+  {c:"crear",     corto:"Grabadora",  n:"Grabadora", d:"Graba ideas, ensayos y melodías.", h:"grabadora.html", i:"mic"},
+  {c:"crear",     corto:"Contenido",  n:"Crear contenido", d:"Guiones, reels y videoclips.", h:"contenido.html", i:"video"},
+  {c:"escenario", corto:"NeoTune",    n:"Afinador y metrónomo", d:"Afina tu instrumento y practica con el tempo.", h:"neotune.html", i:"afinador"},
+  {c:"escenario", corto:"Calendario", n:"Calendario de conciertos", d:"Tus conciertos, pagos y fechas.", h:"calendar.html", i:"cal"},
+  {c:"escenario", corto:"Stage plot", n:"Stage plot y rider", d:"Haz el stage plot y el rider de tus artistas.", h:"stagesplot.html", i:"instrumento"},
+  {c:"escenario", corto:"Playlists",  n:"Mis playlists", d:"Tu música en un solo reproductor.", h:"playlist.html", i:"play"},
+  {c:"negocio",   corto:"Obras",      n:"Mis obras", d:"Repertorio, obras y SAYCO.", h:"obras.html", i:"obra"},
+  {c:"negocio",   corto:"Contratos",  n:"Splits y contratos", d:"Splits, contratos de servicio e interpretación en PDF.", h:"contratos.html", i:"contrato"},
+  {c:"promo",     corto:"Mi página",  n:"Construir página", d:"Crea tu página de artista en segundos.", h:"web.html", i:"paginas"},
+  {c:"promo",     corto:"Enlaces",    n:"Acortar enlaces", d:"Enlaces cortos para tus historias y redes.", h:"links.html", i:"link"},
+  {c:"promo",     corto:"Mensajes",   n:"Gestor de mensajes", d:"Escribe por WhatsApp a tus contactos, por grupos.", h:"wp.html", i:"mensaje"},
+  {c:"promo",     corto:"Artistas",   n:"Mis artistas", d:"Elige un artista de tu lista.", h:"Artistas", i:"artista", lista:true}
 ];
 const ICONOS = {
   afinador:'<path d="M9 3v8a3 3 0 0 0 6 0V3M12 14v7M8 21h8"/>',
@@ -306,74 +359,106 @@ const h=hoy.getHours();
 function saludar(){const nm=load("hub_nombre","");document.getElementById("saludo").textContent=(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+(nm?", "+nm:"")+".";}saludar();
 document.getElementById("fecha").textContent=cap(hoy.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
 
-/* ===== Módulos ===== */
+/* ===== Herramientas por categoría ===== */
 let marcados=load("hub_hoy",{fecha:"",ids:[]});
 if(marcados.fecha!==hoyClave){marcados={fecha:hoyClave,ids:[]};save("hub_hoy",marcados)}
-let orden=load("hub_orden",[]);
-function ordenados(){
-  const mapa=new Map(MODULOS.map(m=>[m.h,m]));
-  const r=[];
-  orden.forEach(k=>{if(mapa.has(k)){r.push(mapa.get(k));mapa.delete(k)}});
-  mapa.forEach(m=>r.push(m));
-  return r;
-}
-function mover(de,a){
-  const ids=ordenados().map(m=>m.h);
-  const [x]=ids.splice(de,1);
-  ids.splice(a,0,x);
-  orden=ids;save("hub_orden",orden);pintarModulos();
-}
+/* Personalización guardada en este navegador: orden de los íconos y categoría elegida */
+let perso=load("hub_inicio",{orden:[],cat:{}});
+if(!perso||!Array.isArray(perso.orden))perso={orden:[],cat:{}};
+if(!perso.cat)perso.cat={};
+let editandoHoy=false,movido=null;
 const cont=document.getElementById("modulos");
-
-function pintarModulos(){
-  cont.innerHTML="";
-  ordenados().forEach((m,i)=>{
-    const idx=m.h;
-    const activo=marcados.ids.includes(idx);
-    const card=document.createElement("div");
-    card.className="card"+(activo?" hoy":"");
-    const a=document.createElement("a");
-    a.draggable=false;
-    if(m.lista){a.href="#";a.onclick=e=>{e.preventDefault();abrirArtistas()}}
-    else{a.href=encodeURI(m.h)}
-    a.innerHTML='<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONOS[m.i]+'</svg></div><h3></h3><p></p>'+(m.wip?'<span class="tag">En construcción</span>':'');
-    a.querySelector("h3").textContent=m.n;
-    a.querySelector("p").textContent=m.d;
-    const b=document.createElement("button");
-    b.className="pin";b.innerHTML=ESTRELLA;
-    b.setAttribute("aria-pressed",activo);
-    b.setAttribute("aria-label",(activo?"Quitar de hoy: ":"Marcar para hoy: ")+m.n);
-    b.onclick=()=>{
-      marcados.ids=activo?marcados.ids.filter(x=>x!==idx):marcados.ids.concat(idx);
-      save("hub_hoy",marcados);pintarModulos();
-    };
-    const g=document.createElement("button");
-    g.className="grip";g.type="button";
-    g.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
-    g.setAttribute("aria-label","Mover "+m.n+". Usa las flechas del teclado");
-    g.onkeydown=e=>{
-      let nuevo=i;
-      if(e.key==="ArrowLeft"||e.key==="ArrowUp")nuevo=i-1;
-      else if(e.key==="ArrowRight"||e.key==="ArrowDown")nuevo=i+1;
-      else return;
-      e.preventDefault();
-      if(nuevo<0||nuevo>=MODULOS.length)return;
-      mover(i,nuevo);cont.querySelectorAll(".grip")[nuevo].focus();
-    };
-    card.draggable=true;
-    card.addEventListener("dragstart",e=>{card.classList.add("arrastrando");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(i))});
-    card.addEventListener("dragend",()=>card.classList.remove("arrastrando"));
-    card.addEventListener("dragover",e=>{e.preventDefault();card.classList.add("sobre")});
-    card.addEventListener("dragleave",()=>card.classList.remove("sobre"));
-    card.addEventListener("drop",e=>{e.preventDefault();const de=Number(e.dataTransfer.getData("text/plain"));if(!isNaN(de)&&de!==i)mover(de,i)});
-    card.append(a,b,g);cont.append(card);
-  });
-  const n=marcados.ids.length;
-  document.getElementById("contador").textContent=n?(n===1?"1 módulo marcado para hoy":n+" módulos marcados para hoy"):"Nada marcado para hoy";
+const svgIco=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONOS[k]||ICONOS.paginas)+'</svg>';
+const catDe=m=>{const c=perso.cat[m.h];return c&&CATEGORIAS.some(x=>x.id===c)?c:m.c};
+function ordenados(){
+  const pos=h=>{const i=perso.orden.indexOf(h);return i<0?1e6+MODULOS.findIndex(m=>m.h===h):i};
+  return MODULOS.slice().sort((x,y)=>pos(x.h)-pos(y.h));
 }
+function boton(m,enHoy){
+  const activo=marcados.ids.includes(m.h);
+  const x=document.createElement(editandoHoy?"button":"a");
+  x.className="boton"+(enHoy?" fav":"")+(movido===m.h&&!enHoy?" movido":"");
+  x.title=m.n+": "+m.d;
+  x.innerHTML='<span class="c">'+svgIco(m.i)+'</span><span class="t"></span>'+(m.nuevo?'<span class="nuevo">Nuevo</span>':'')+'<span class="estr" aria-hidden="true">'+ESTRELLA+'</span>';
+  x.querySelector(".t").textContent=m.corto||m.n;
+  if(editandoHoy){
+    x.type="button";x.setAttribute("aria-pressed",activo);
+    x.setAttribute("aria-label","Personalizar: "+m.n);
+    x.onclick=()=>abrirMov(m);
+  }else{
+    x.setAttribute("aria-label",m.n);
+    if(m.lista){x.href="#";x.onclick=e=>{e.preventDefault();abrirArtistas()}}
+    else x.href=encodeURI(m.h);
+  }
+  return x;
+}
+function pintarModulos(){
+  document.body.classList.toggle("editando",editandoHoy);
+  const eb=document.getElementById("editHoy");
+  eb.textContent=editandoHoy?"Listo":"Personalizar";eb.setAttribute("aria-pressed",editandoHoy);
+  eb.classList.toggle("sec",!editandoHoy);
+  document.getElementById("restOrden").hidden=!editandoHoy||(!perso.orden.length&&!Object.keys(perso.cat).length);
+  const lista=ordenados();
+  /* Para hoy */
+  const hl=document.getElementById("hoyLista");hl.innerHTML="";
+  const deHoy=lista.filter(m=>marcados.ids.includes(m.h));
+  deHoy.forEach(m=>hl.append(boton(m,true)));
+  if(!deHoy.length){const v=document.createElement("p");v.className="vacio-hoy";v.textContent=editandoHoy?"Toca abajo una herramienta y elige «Marcar para hoy».":"Nada marcado para hoy. Toca «Personalizar» para escoger tus herramientas del día o cambiar el orden.";hl.append(v)}
+  document.getElementById("ayudaHoy").textContent=editandoHoy?"Toca una herramienta para marcarla para hoy, moverla o cambiarla de categoría. Al terminar, toca «Listo».":"";
+  /* Categorías */
+  cont.innerHTML="";
+  CATEGORIAS.forEach(c=>{
+    const deCat=lista.filter(m=>catDe(m)===c.id);
+    if(!deCat.length&&!editandoHoy)return;
+    const sec=document.createElement("section");sec.className="cat";
+    sec.innerHTML='<div class="sec-head"><h2></h2></div><p class="cd"></p><div class="botones"></div>';
+    sec.querySelector("h2").textContent=c.n;sec.querySelector(".cd").textContent=c.d;
+    const g=sec.querySelector(".botones");
+    deCat.forEach(m=>g.append(boton(m,false)));
+    if(!deCat.length){const v=document.createElement("p");v.className="vacio-hoy";v.textContent="Sin herramientas. Puedes traer una aquí cambiándole la categoría.";g.append(v)}
+    cont.append(sec);
+  });
+}
+/* Ventana para personalizar una herramienta */
+const $i=id=>document.getElementById(id);
+let movAct=null;
+function guardarPerso(){save("hub_inicio",perso)}
+function pintarMov(){
+  const m=movAct,activo=marcados.ids.includes(m.h);
+  $i("tMov").textContent=m.n;$i("dMov").textContent=m.d;
+  $i("movHoy").textContent=activo?"Quitar de «Para hoy»":"★ Marcar para hoy";
+  $i("movHoy").classList.toggle("sec",activo);
+  const hermanos=ordenados().filter(x=>catDe(x)===catDe(m)),i=hermanos.indexOf(m);
+  $i("movAntes").disabled=i<=0;$i("movDesp").disabled=i>=hermanos.length-1;
+  $i("movCat").value=catDe(m);
+}
+function abrirMov(m){movAct=m;movido=m.h;pintarMov();pintarModulos();$i("dlgMov").showModal()}
+function mover(paso){
+  const ids=ordenados().map(m=>m.h),c=catDe(movAct);
+  const hermanos=ids.filter(h=>catDe(MODULOS.find(m=>m.h===h))===c);
+  const j=hermanos.indexOf(movAct.h)+paso;if(j<0||j>=hermanos.length)return;
+  const otro=hermanos[j],a=ids.indexOf(movAct.h),b=ids.indexOf(otro);
+  ids[a]=otro;ids[b]=movAct.h;perso.orden=ids;guardarPerso();pintarMov();pintarModulos();
+}
+CATEGORIAS.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.n;$i("movCat").append(o)});
+$i("movAntes").onclick=()=>mover(-1);
+$i("movDesp").onclick=()=>mover(1);
+$i("movCat").onchange=e=>{
+  const v=e.target.value;if(v===movAct.c)delete perso.cat[movAct.h];else perso.cat[movAct.h]=v;
+  /* al cambiar de categoría queda al final de la nueva */
+  const ids=ordenados().map(m=>m.h).filter(h=>h!==movAct.h);ids.push(movAct.h);perso.orden=ids;
+  guardarPerso();pintarMov();pintarModulos();
+};
+$i("movHoy").onclick=()=>{
+  const h=movAct.h;marcados.ids=marcados.ids.includes(h)?marcados.ids.filter(k=>k!==h):marcados.ids.concat(h);
+  save("hub_hoy",marcados);pintarMov();pintarModulos();
+};
+const cerrarMov=()=>$i("dlgMov").close();
+$i("okMov").onclick=cerrarMov;$i("cerrarMov").onclick=cerrarMov;
+$i("dlgMov").addEventListener("close",()=>{movido=null;pintarModulos()});
+$i("restOrden").onclick=()=>{if(!confirm("¿Volver al orden y las categorías originales? Tus marcas de «Para hoy» se mantienen."))return;perso={orden:[],cat:{}};guardarPerso();pintarModulos()};
+document.getElementById("editHoy").onclick=()=>{editandoHoy=!editandoHoy;pintarModulos()};
 pintarModulos();
-
-document.getElementById("orden").onclick=()=>{orden=[];save("hub_orden",orden);pintarModulos()};
 
 /* ===== Artistas: lee las carpetas dentro de "Acceder a mis Artistas" ===== */
 const ART_RESPALDO=["LOS BETAMANES"];

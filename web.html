@@ -62,6 +62,9 @@ small{display:block;color:var(--mu);font-size:12px;margin-top:5px;line-height:1.
 .pll .vac{justify-content:center;color:var(--mu);font-size:13px;border-style:dashed;padding:16px;text-align:center}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:26px 16px 18px;background:linear-gradient(transparent,var(--bg) 55%);display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;z-index:10}
 #go{padding:16px 34px;font-size:16px}#estado{font-size:13.5px;color:#7ee0a5;max-width:520px;line-height:1.4}
+.pasos{margin:6px 0 10px 20px;line-height:1.6;font-size:14.5px}.pasos li{margin:4px 0}.pasos a,#guia a{color:var(--a)}
+#borr p{margin:0 0 12px;line-height:1.5}#borr .acts{margin-top:0}
+.vm{display:none}#estado:empty{display:none}
 .foot{text-align:center;color:var(--mu);font-size:12px;margin-top:30px}
 
 .modl{list-style:none;display:grid;gap:8px;margin:8px 0}
@@ -131,6 +134,9 @@ input[type=file]:hover::file-selector-button{border-color:var(--a)}
 /* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
 .neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
 .neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
+/* ===== Barra inferior: vista previa + generar ===== */
+#ver{background:var(--s1)}
+@media(max-width:560px){.dock{flex-wrap:wrap;gap:8px 10px;padding:22px 12px 14px}.vx{display:none}.vm{display:inline}#ver{padding:14px 16px}#go{padding:14px 20px;font-size:15px}#estado{flex-basis:100%;text-align:center;font-size:13px}}
 </style>
 </head>
 <body>
@@ -140,6 +146,7 @@ input[type=file]:hover::file-selector-button{border-color:var(--a)}
 
 <section id="inicio">
 <div class="steps"><span><b>1</b>Elige el tipo</span><span><b>2</b>Llena el formulario</span><span><b>3</b>Descarga tu ZIP</span></div>
+<div id="borr" class="fs" hidden></div>
 <h2 class="q">¿Qué tipo de página vas a crear?</h2>
 <div id="cards" class="cards"></div>
 <fieldset><legend>¿Ya tienes un sitio generado? Edítalo</legend>
@@ -155,7 +162,18 @@ input[type=file]:hover::file-selector-button{border-color:var(--a)}
 <div class="bar"><button class="ghost" id="back">← Cambiar tipo</button><span id="ttl"></span></div>
 <p id="modoTxt" class="cur"></p>
 <div id="form"></div>
-<div class="dock"><button id="go">Generar y descargar ZIP ✨</button><p id="estado"></p></div>
+<fieldset id="guia" class="fs" hidden><legend>🚀 ¿Cómo publico mi página?</legend>
+<p class="nt" style="font-size:14px;color:var(--tx)">Forma fácil y gratis, con Netlify Drop:</p>
+<ol class="pasos">
+<li>Abre <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>.</li>
+<li>Arrastra el ZIP que acabas de descargar a la zona que dice «Drag and drop». No hace falta descomprimirlo.</li>
+<li>Espera unos segundos. Te da un enlace que termina en <b>.netlify.app</b>: esa es tu página.</li>
+<li>Crea una cuenta gratis cuando te lo pida («Sign up»). Sin cuenta, la página queda con una contraseña temporal y nadie más puede verla.</li>
+</ol>
+<p class="nt">¿Ya tienes hosting propio? Descomprime el ZIP y sube todo su contenido a la carpeta pública (por ejemplo <b>public_html</b>).</p>
+<p class="nt">Para cambiar algo después: vuelve aquí, carga tu carpeta en «¿Ya tienes un sitio generado? Edítalo», haz el cambio, genera el ZIP otra vez y súbelo de nuevo.</p>
+</fieldset>
+<div class="dock"><button class="ghost" id="ver" type="button" aria-label="Vista previa">👁 <span class="vx">Vista previa</span><span class="vm">Ver</span></button><button id="go">Generar y descargar ZIP ✨</button><p id="estado"></p></div>
 </section>
 <p class="foot">NEOstudio · hecho para artistas y creadores</p>
 </div>
@@ -731,11 +749,11 @@ const TEMPLATES={
    {k:'logo',t:'Logo (opcional)',s:'PNG transparente · 800 px de ancho',r:'3/1',f:0,max:800,ext:'png',n:'Si no subes logo, en la portada va el nombre del artista en texto grande.'}],
   sections:[
    {t:'Tu artista',img:['hero','fondo','bio','logo'],f:[
-    {k:'nombre',l:'Nombre del artista *',d:'Los Betamanes',req:1},
-    {k:'slogan',l:'Eslogan (aparece pequeño bajo el nombre)',d:'Comedia + Música en vivo'},
-    {k:'bioTitulo',l:'Título corto de la biografía',d:'Fraternidad, Comedia & Música en Vivo'},
-    {k:'bio',l:'Biografía (separa párrafos con una línea en blanco)',t:'area',d:'Los Betamanes son los creadores del Stand-Up Melody, un espectáculo que fusiona la comedia en vivo con la música interpretada en directo.\n\nHistorias reales, comedia hilarante y música de primer nivel.'},
-    {k:'ciudades',l:'Ciudades de la cinta (separadas por coma)',d:'Cali, Bogotá, Medellín, Palmira, Popayán',...csv},
+    {k:'nombre',l:'Nombre del artista *',ph:'Los Betamanes',req:1},
+    {k:'slogan',l:'Eslogan (aparece pequeño bajo el nombre)',ph:'Comedia + Música en vivo'},
+    {k:'bioTitulo',l:'Título corto de la biografía',ph:'Fraternidad, Comedia & Música en Vivo'},
+    {k:'bio',l:'Biografía (separa párrafos con una línea en blanco)',t:'area',ph:'Los Betamanes son los creadores del Stand-Up Melody, un espectáculo que fusiona la comedia en vivo con la música interpretada en directo.\n\nHistorias reales, comedia hilarante y música de primer nivel.'},
+    {k:'ciudades',l:'Ciudades de la cinta (separadas por coma)',ph:'Cali, Bogotá, Medellín, Palmira, Popayán',...csv},
     {k:'tickets',l:'Enlace de tickets (botón flotante, opcional)',t:'url'},
     {t:'note',l:'Redes sociales: las que llenes aparecen como íconos compactos al final de la página.'},
     {k:'s.ig',l:'Instagram',t:'url',w:1},{k:'s.tt',l:'TikTok',t:'url',w:1},{k:'s.yt',l:'YouTube',t:'url',w:1},{k:'s.fb',l:'Facebook',t:'url',w:1},{k:'s.sp',l:'Spotify',t:'url',w:1}]},
@@ -747,7 +765,7 @@ const TEMPLATES={
    {t:'Galería de fotos',mod:'galeria',gallery:1,f:[]},
    {t:'Servicios',mod:'servicios',f:[
     {k:'serviciosT',l:'Título de la sección',d:'Lo que hacemos'},
-    {k:'servicios',l:'Servicios (título | descripción | precio o etiqueta, opcional)',t:'area',d:'Show en vivo | Espectáculo completo de comedia y música para teatros y festivales. | A cotizar\nEvento privado | Presentación a la medida para empresas, bodas y celebraciones. | A cotizar\nTaller de stand-up | Aprende a escribir y presentar tu propio libreto.',...ls(['t','d','p'])}]},
+    {k:'servicios',l:'Servicios (título | descripción | precio o etiqueta, opcional)',t:'area',ph:'Show en vivo | Espectáculo completo de comedia y música para teatros y festivales. | A cotizar\nEvento privado | Presentación a la medida para empresas, bodas y celebraciones. | A cotizar\nTaller de stand-up | Aprende a escribir y presentar tu propio libreto.',...ls(['t','d','p'])}]},
    {t:'Booking',mod:'booking',f:[
     {k:'wa',l:'WhatsApp para recibir solicitudes (solo números, con indicativo)',ph:'573001234567',p:v=>v.replace(/\D/g,'')}]},
    style('#d4af37','#ffffff','dark',[{k:'dis',l:'Diseño de la página',t:'pick',d:'escenario',o:DIS}])
@@ -770,13 +788,13 @@ const TEMPLATES={
    {k:'logo',t:'Logo (opcional)',s:'PNG transparente · 600 px de ancho',r:'3/1',f:0,max:600,ext:'png',n:'Si lo subes, reemplaza tu nombre en la cabecera.'}],
   sections:[
    {t:'Tu perfil profesional',img:['retrato','sobre','logo'],f:[
-    {k:'nombre',l:'Nombre completo *',d:'Lorena Martínez',req:1},
-    {k:'profesion',l:'Profesión o título *',d:'Psicóloga clínica',req:1},
-    {k:'especialidad',l:'Especialidad o frase corta',d:'Terapia para adultos y adolescentes: ansiedad, estrés y relaciones.'},
-    {k:'ciudad',l:'Ciudad y país',d:'Cali, Colombia',w:1},{k:'modalidad',l:'Modalidad',d:'Presencial y online',w:1},{k:'registro',l:'Registro o tarjeta profesional (opcional)',w:1},
+    {k:'nombre',l:'Nombre completo *',ph:'Lorena Martínez',req:1},
+    {k:'profesion',l:'Profesión o título *',ph:'Psicóloga clínica',req:1},
+    {k:'especialidad',l:'Especialidad o frase corta',ph:'Terapia para adultos y adolescentes: ansiedad, estrés y relaciones.'},
+    {k:'ciudad',l:'Ciudad y país',ph:'Cali, Colombia',w:1},{k:'modalidad',l:'Modalidad',d:'Presencial y online',w:1},{k:'registro',l:'Registro o tarjeta profesional (opcional)',w:1},
     {k:'cta',l:'Texto del botón principal',d:'Agendar una cita'},
     {k:'bioTitulo',l:'Título de «Sobre mí»',d:'Un espacio seguro para ti'},
-    {k:'bio',l:'Sobre mí (párrafos separados por una línea en blanco)',t:'area',d:'Soy psicóloga clínica y acompaño a personas que quieren sentirse mejor y entender lo que les pasa.\n\nTrabajo con respeto, confidencialidad y objetivos claros, a tu ritmo.'}]},
+    {k:'bio',l:'Sobre mí (párrafos separados por una línea en blanco)',t:'area',ph:'Soy psicóloga clínica y acompaño a personas que quieren sentirse mejor y entender lo que les pasa.\n\nTrabajo con respeto, confidencialidad y objetivos claros, a tu ritmo.'}]},
    {t:'Contacto y redes',f:[
     {k:'wa',l:'WhatsApp (solo números, con indicativo)',ph:'573001234567',w:1,p:v=>v.replace(/\D/g,'')},{k:'email',l:'Correo electrónico',w:1},
     {k:'agenda',l:'Enlace para agendar en línea (Calendly, Google Calendar…, opcional)',t:'url'},
@@ -791,7 +809,7 @@ const TEMPLATES={
     {k:'procesoT',l:'Título de la sección',d:'Cómo trabajamos'},
     {k:'pasos',l:'Pasos (título | descripción)',t:'area',d:'Primer contacto | Me escribes y resolvemos tus dudas, sin compromiso.\nSesión de valoración | Conversamos sobre tu situación y definimos objetivos.\nPlan de trabajo | Acordamos el enfoque y la frecuencia de las sesiones.\nSeguimiento | Revisamos avances y ajustamos el plan contigo.',...ls(['t','d'])}]},
    {t:'Formación y experiencia',mod:'formacion',f:[
-    {k:'formacion',l:'Formación (título | institución | año)',t:'area',d:'Título profesional | Universidad (nombre) | 2014\nEspecialización | Institución (nombre) | 2018',...ls(['t','i','y'])}]},
+    {k:'formacion',l:'Formación (título | institución | año)',t:'area',ph:'Título profesional | Universidad (nombre) | 2014\nEspecialización | Institución (nombre) | 2018',...ls(['t','i','y'])}]},
    {t:'Opiniones',mod:'testimonios',f:[
     {k:'testimonios',l:'Opiniones (nombre | opinión)',t:'area',ph:'María P. | Me sentí escuchada desde la primera sesión.',h:'Usa solo opiniones reales y con permiso. En profesiones de salud y derecho pueden existir límites de tu colegio profesional: revísalos antes de publicar.',...ls(['n','t'])}]},
    {t:'Fotos del consultorio',mod:'galeria',gallery:1,f:[]},
@@ -811,15 +829,15 @@ const TEMPLATES={
    {k:'autor',t:'Foto del autor',s:'800 × 800 px · cuadrada 1:1',r:'1/1',f:1,max:800,n:'Se muestra en círculo: rostro centrado y con aire alrededor.'}],
   sections:[
    {t:'El producto',img:['hero'],f:[
-    {k:'nombre',l:'Nombre del producto *',d:'Guitarra desde Cero',req:1},
-    {k:'marca',l:'Tu marca o nombre (aparece arriba)',d:'Academia Sol'},
-    {k:'headline',l:'Titular principal (la promesa) *',d:'Toca tus primeras 10 canciones en 30 días',req:1},
-    {k:'sub',l:'Subtítulo',t:'area',d:'Un método paso a paso, sin teoría aburrida, para que toques desde la primera semana.'},
+    {k:'nombre',l:'Nombre del producto *',ph:'Guitarra desde Cero',req:1},
+    {k:'marca',l:'Tu marca o nombre (aparece arriba)',ph:'Academia Sol'},
+    {k:'headline',l:'Titular principal (la promesa) *',ph:'Toca tus primeras 10 canciones en 30 días',req:1},
+    {k:'sub',l:'Subtítulo',t:'area',ph:'Un método paso a paso, sin teoría aburrida, para que toques desde la primera semana.'},
     {k:'video',l:'Video de ventas de YouTube (opcional)',t:'url',h:'Si lo dejas vacío se usa la imagen principal.',p:v=>ytId(v)||'',s:v=>v?'https://youtu.be/'+v:''}]},
    {t:'Oferta y compra',f:[
     {k:'link',l:'Enlace de compra de Hotmart *',t:'url',ph:'https://pay.hotmart.com/…',req:1},
-    {k:'cta',l:'Texto del botón',d:'Quiero empezar hoy',w:1},{k:'precio',l:'Precio *',d:'$29 USD',req:1,w:1},{k:'precioAntes',l:'Precio anterior (tachado)',d:'$59 USD',w:1},
-    {k:'cuotas',l:'Cuotas o nota de pago',d:'o 3 pagos de $10 USD',w:1},{k:'garantia',l:'Días de garantía',d:'7',w:1,p:v=>v.replace(/\D/g,'')},
+    {k:'cta',l:'Texto del botón',d:'Quiero empezar hoy',w:1},{k:'precio',l:'Precio *',ph:'$29 USD',req:1,w:1},{k:'precioAntes',l:'Precio anterior (tachado)',ph:'$59 USD',w:1},
+    {k:'cuotas',l:'Cuotas o nota de pago',ph:'o 3 pagos de $10 USD',w:1},{k:'garantia',l:'Días de garantía',d:'7',w:1,p:v=>v.replace(/\D/g,'')},
     {k:'fin',l:'La oferta termina el (opcional)',t:'dt',w:1,h:'Usa una fecha real: el contador marca el tiempo verdadero hasta ella.'}]},
    {t:'Explicación del producto',f:[
     {k:'para',l:'Para quién es (una idea por línea)',t:'area',d:'Nunca has tocado un instrumento\nEmpezaste y lo dejaste por aburrimiento\nQuieres tocar para tu familia',...arr},
@@ -952,7 +970,7 @@ let T=null,S={};
 
 function ctl(f){
   if(f.t==='note')return '';
-  const id=fid(f),v=esc(f.d==null?'':f.d),ph=f.ph?` placeholder="${esc(f.ph)}"`:'';
+  const id=fid(f),v=esc(f.d==null?'':f.d),ph=f.ph?` placeholder="${esc((f.t==='area'||/^(https?:|\d)/.test(f.ph)?'':'Ej.: ')+f.ph)}"`:'';
   if(f.t==='pick')return `<div class="picks" id="${id}">${f.o.map(o=>`<label class="pk"><input type="radio" name="${id}" value="${o.v}"${o.v===f.d?' checked':''}>${o.sw}<b>${o.l}</b><small>${o.d}</small></label>`).join('')}</div>`;
   if(f.t==='area')return `<textarea id="${id}"${ph}>${v}</textarea>`;
   if(f.t==='select')return `<select id="${id}">${f.o.map(o=>`<option value="${o[0]}"${o[0]===f.d?' selected':''}>${o[1]}</option>`).join('')}</select>`;
@@ -1025,7 +1043,7 @@ function pick(id,cfg,files){
   if(T.modules)initMods();
   T.images.forEach(m=>{$('f_'+m.k).onchange=()=>prev(m.k);if(m.f)$('fo_'+m.k).onchange=()=>prev(m.k)});
   if(T.audio)initAudio();
-  $('ttl').textContent=T.icono+' '+T.nombre;$('modoTxt').textContent='';$('estado').textContent='';
+  $('guia').hidden=true;$('ttl').textContent=T.icono+' '+T.nombre;$('modoTxt').textContent='';$('estado').textContent='';
   document.body.classList.remove('edit');
   $('inicio').hidden=true;$('editor').hidden=false;
   if(cfg)fill(cfg,files);
@@ -1048,9 +1066,38 @@ async function leerCfg(file){
   try{return JSON.parse(el.textContent)}catch(e){alert(NOCFG);return null}
 }
 
+/* ===== BORRADOR: guarda lo escrito para no perderlo si se cierra la página ===== */
+const BKEY='neo-web-borrador';
+function leerBorrador(){try{return JSON.parse(localStorage.getItem(BKEY)||'null')}catch(e){return null}}
+function guardarBorrador(){
+  if(!T||S.edit||$('editor').hidden)return;
+  const v={};
+  T.all.forEach(f=>{if(f.t==='pick'){const r=document.querySelector('input[name="'+fid(f)+'"]:checked');v[f.k]=r?r.value:f.d}else{const el=$(fid(f));if(el)v[f.k]=f.t==='check'?el.checked:el.value}});
+  T.images.forEach(m=>{const el=$('fo_'+m.k);if(el)v['fo_'+m.k]=el.value});
+  try{localStorage.setItem(BKEY,JSON.stringify({type:T.id,v,mods:S.mods,on:S.on,t:Date.now()}))}catch(e){}
+}
+let tB=0;const pronto=()=>{clearTimeout(tB);tB=setTimeout(guardarBorrador,600)};
+['input','change','click'].forEach(ev=>$('form').addEventListener(ev,pronto));
+function mostrarBorrador(){
+  const b=leerBorrador(),box=$('borr');
+  if(!b||!TEMPLATES[b.type]){box.hidden=true;return}
+  const n=(b.v&&b.v.nombre)||'sin nombre',cu=new Date(b.t).toLocaleString('es',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  box.innerHTML=`<p>📝 Tienes una página sin terminar: <b>«${esc(n)}»</b> (${esc(TEMPLATES[b.type].nombre)}), guardada el ${esc(cu)}. Si empiezas una nueva, este borrador se reemplaza.</p><div class="acts"><button type="button" id="bSeg" style="background:var(--a);color:#14110a;border-color:var(--a);font-weight:700">Seguir con mi borrador</button><button type="button" class="ghost" id="bDel">Borrar borrador</button></div>`;
+  box.hidden=false;
+  $('bSeg').onclick=()=>{
+    pick(b.type);
+    T.all.forEach(f=>{const x=b.v[f.k];if(x==null)return;if(f.t==='pick'){const r=document.querySelector('input[name="'+fid(f)+'"][value="'+x+'"]');if(r)r.checked=true;return}const el=$(fid(f));if(!el)return;if(f.t==='check')el.checked=!!x;else el.value=x});
+    T.images.forEach(m=>{const el=$('fo_'+m.k);if(el&&b.v['fo_'+m.k])el.value=b.v['fo_'+m.k]});
+    if(T.modules&&Array.isArray(b.mods)){const ids=T.modules.map(m=>m.id);S.mods=b.mods.filter(id=>ids.includes(id)).concat(ids.filter(id=>!b.mods.includes(id)));if(b.on)ids.forEach(id=>{if(id in b.on)S.on[id]=!!b.on[id]});renderMods()}
+    $('modoTxt').textContent='Recuperé tus textos. Las fotos'+(T.audio?' y canciones':'')+' no se guardan en el borrador: elígelas otra vez antes de generar el ZIP.';
+  };
+  $('bDel').onclick=()=>{if(confirm('¿Borrar el borrador? Lo que escribiste se pierde.')){localStorage.removeItem(BKEY);mostrarBorrador()}};
+}
+mostrarBorrador();
+
 $('cards').innerHTML=Object.values(TEMPLATES).map(t=>`<button class="card" data-id="${t.id}"><span class="ic">${t.icono}</span><b>${t.nombre}</b><small>${t.desc}</small><em>Empezar →</em></button>`).join('');
 $('cards').onclick=e=>{const b=e.target.closest('.card');if(b)pick(b.dataset.id)};
-$('back').onclick=()=>{$('editor').hidden=true;$('inicio').hidden=false;$('fDir').value='';$('fIdx').value=''};
+$('back').onclick=()=>{guardarBorrador();$('editor').hidden=true;$('inicio').hidden=false;$('fDir').value='';$('fIdx').value='';mostrarBorrador()};
 $('fDir').onchange=async e=>{
   const all=[...e.target.files];if(!all.length)return;
   const idx=all.filter(f=>/(^|\/)index\.html$/.test(f.webkitRelativePath)).sort((a,b)=>a.webkitRelativePath.split('/').length-b.webkitRelativePath.split('/').length)[0];
@@ -1061,18 +1108,46 @@ $('fDir').onchange=async e=>{
 };
 $('fIdx').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;const c=await leerCfg(fl);if(c)pick(c.type||'artista',c,null)};
 
+function collect(){
+  const c={type:T.id,v:2};
+  for(const f of T.all){
+    let v;if(f.t==='check')v=$(fid(f)).checked;else if(f.t==='pick'){const r=document.querySelector('input[name="'+fid(f)+'"]:checked');v=r?r.value:f.d}else v=$(fid(f)).value;
+    if(typeof v==='string'&&f.t!=='area'&&f.t!=='color')v=v.trim();
+    if(f.req&&!v){const e=new Error('Falta llenar «'+f.l.replace(' *','')+'». Te llevé a esa casilla.');e.el=$(fid(f));throw e}
+    setp(c,f.k,f.p?f.p(v):v);
+  }
+  if(T.modules)c.mods=S.mods.filter(id=>S.on[id]);
+  return c;
+}
+function avisoError(err){
+  const st=$('estado');st.style.color='#f99';st.textContent='Error: '+err.message;
+  if(err.el){err.el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>err.el.focus({preventScroll:true}),400)}
+}
+
+/* ===== VISTA PREVIA: arma la página con tus archivos sin descargar nada ===== */
+$('ver').onclick=()=>{
+  const st=$('estado');
+  try{
+    const c=collect(),urls={},u=(path,blob)=>{urls[path]=URL.createObjectURL(blob)};
+    if(S.files)S.files.forEach(({path,file})=>u(path,file));
+    c.f={};c.has={};
+    T.images.forEach(m=>{const fl=$('f_'+m.k).files[0];if(m.f)c.f[m.k]=$('fo_'+m.k).value;if(fl)u('img/'+m.k+'.'+(m.ext||'jpg'),fl);c.has[m.k]=!!(fl||S.has[m.k])});
+    c.nGal=0;
+    if(T.gallery){const gal=[...$('fGal').files],rep=S.edit&&$('galrep').checked,start=(S.edit&&!rep)?S.nGal:0;gal.forEach((g,i)=>u('img/galeria/'+(start+i+1)+'.jpg',g));c.nGal=gal.length?start+gal.length:(rep?0:S.nGal)}
+    c.playlist=S.pl.map(p=>{if(p.blob)u(p.archivo,p.blob);return{archivo:p.archivo,titulo:p.titulo||'Sin título'}});
+    let html=T.build(c);
+    Object.keys(urls).sort((a,b)=>b.length-a.length).forEach(k=>{html=html.split('"'+k).join('"'+urls[k]).split('('+k).join('('+urls[k])});
+    html=html.replace(/<body([^>]*)>/,'<body$1><div style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;background:#111;color:#fff;border:1px solid #d9a441;border-radius:30px;padding:8px 16px;font:600 13px/1.3 Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:center;max-width:92vw">👁 Vista previa · cierra esta pestaña para seguir editando</div>');
+    const w=window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');
+    st.style.color='';st.textContent=w?'Abrí la vista previa en otra pestaña.':'Tu navegador bloqueó la pestaña nueva. Permite las ventanas emergentes para este sitio y vuelve a intentarlo.';
+  }catch(err){avisoError(err)}
+};
+
 $('go').onclick=async()=>{
   const st=$('estado'),btn=$('go');
   try{
+    const c=collect();
     if(!window.JSZip)throw new Error('No cargó JSZip (revisa tu conexión a internet).');
-    const c={type:T.id,v:2};
-    for(const f of T.all){
-      let v;if(f.t==='check')v=$(fid(f)).checked;else if(f.t==='pick'){const r=document.querySelector('input[name="'+fid(f)+'"]:checked');v=r?r.value:f.d}else v=$(fid(f)).value;
-      if(typeof v==='string'&&f.t!=='area'&&f.t!=='color')v=v.trim();
-      if(f.req&&!v)throw new Error('Falta: '+f.l.replace(' *',''));
-      setp(c,f.k,f.p?f.p(v):v);
-    }
-    if(T.modules)c.mods=S.mods.filter(id=>S.on[id]);
     btn.disabled=true;st.style.color='#9c9';st.textContent='Procesando imágenes…';
     const zip=new JSZip(),has=Object.assign({},S.has);
     c.f={};c.has={};
@@ -1105,8 +1180,9 @@ $('go').onclick=async()=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
     a.download=c.nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+(S.edit&&!S.files?'-cambios':'-sitio')+'.zip';
     document.body.appendChild(a);a.click();a.remove();
-    st.textContent=!S.edit?'¡Listo! Descomprime el ZIP y abre index.html, o súbelo a tu hosting.':S.files?'¡Listo! Es el sitio completo: puedes reemplazar tu carpeta con este contenido.':'¡Listo! Trae solo los cambios: cópialo COMBINANDO carpetas (no reemplazando).';
-  }catch(err){st.style.color='#f99';st.textContent='Error: '+err.message}
+    if(!S.edit||S.files){$('guia').hidden=false;setTimeout(()=>$('guia').scrollIntoView({behavior:'smooth',block:'start'}),300)}
+    st.textContent=!S.edit?'¡Listo! Abajo te explico cómo publicarla.':S.files?'¡Listo! Es el sitio completo: puedes reemplazar tu carpeta con este contenido.':'¡Listo! Trae solo los cambios: cópialo COMBINANDO carpetas (no reemplazando).';
+  }catch(err){avisoError(err)}
   btn.disabled=false;
 };
 

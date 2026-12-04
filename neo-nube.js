@@ -5,7 +5,8 @@
    Roles: "editor" (cambia todo) y "lector" (solo ve lo marcado como "banda").
 
    Uso en una página:
-     NeoNube.iniciar({ estado: elementoDeEstado, alCambiarRol: fn(rol), alCambiarNube: fn(clave) })
+     NeoNube.iniciar({ estado: elementoDeEstado, alCambiarRol: fn(rol), alCambiarNube: fn(clave),
+                       nombre: "nombre sugerido", alNoSerMiembro: fn() })   (alNoSerMiembro: en vez de abrir la ventana sola)
      NeoNube.leer(clave)              -> Promise<{data, rev} | null>
      NeoNube.guardar(clave, vis, fn)  -> fn(datosEnLaNube | null) devuelve los datos a guardar.
                                          Si otro editor guardó antes, vuelve a llamar fn con lo nuevo.
@@ -69,7 +70,7 @@
   }
   function abrirVentana() {
     var v = ventana();
-    try { v.querySelector("#neo-lnm").value = localStorage.getItem("neo_nombre") || ""; } catch (e) { }
+    try { v.querySelector("#neo-lnm").value = localStorage.getItem("neo_nombre") || opts.nombre || ""; } catch (e) { }
     v.querySelector("#neo-lmsg").textContent = "";
     v.classList.add("on");
   }
@@ -146,7 +147,7 @@
       var saltar = false;
       try { localStorage.removeItem("neo_rol"); saltar = localStorage.getItem("neo_sin_estudio") === "1"; } catch (e) { }
       // Si este equipo todavía no entró al estudio, muestra la ventana (salvo que hayan elegido "solo en este equipo").
-      if (!saltar) abrirVentana();
+      if (!saltar) { if (opts.alNoSerMiembro) opts.alNoSerMiembro(); else abrirVentana(); }
     }
   }
 

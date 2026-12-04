@@ -157,6 +157,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0a0a0c">
 <script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<style>.nube{margin-top:10px;font-size:14px;color:var(--muted)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -169,6 +170,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
     <p class="fecha" id="fecha"></p>
     <h1 id="saludo"></h1>
     <p class="sub">¿Por dónde empezamos?</p>
+    <p class="nube" id="nst"></p>
   </section>
 
   <section>
@@ -619,6 +621,29 @@ if(!load("hub_nombre",""))pedirNombre();
     <button class="ia-go" id="iaGo">Enviar</button>
   </form>
 </section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="neo-nube.js"></script>
+<script>
+/* Entrada al estudio desde el inicio: con el código puesto aquí, Crear canción, Stage plot,
+   Calendario y Playlists ya entran sincronizadas (comparten la misma sesión en este navegador). */
+(function(){
+  if(!window.NeoNube)return;
+  var dn=document.getElementById("dlgNom");
+  function abrir(){
+    // Sugiere el nombre que ya se escribió en el inicio.
+    try{if(!localStorage.getItem("neo_nombre")){var n=JSON.parse(localStorage.getItem("hub_nombre"));if(n)localStorage.setItem("neo_nombre",n)}}catch(e){}
+    NeoNube.abrirVentana();
+  }
+  NeoNube.iniciar({
+    estado:document.getElementById("nst"),
+    alNoSerMiembro:function(){
+      // Si todavía se está pidiendo el nombre del sistema, primero eso y luego el código.
+      if(dn&&dn.open)dn.addEventListener("close",abrir,{once:true});
+      else abrir();
+    }
+  });
+})();
+</script>
 <script src="neo-ia.js"></script>
 <script src="neo-respaldo.js"></script>
 <script>

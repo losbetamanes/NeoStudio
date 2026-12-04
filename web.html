@@ -134,6 +134,15 @@ input[type=file]:hover::file-selector-button{border-color:var(--a)}
 /* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
 .neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
 .neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
+/* ===== Listas con casillas ===== */
+.lst{display:grid;gap:10px}
+.lr{background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:10px 12px 12px}
+.lh{display:flex;justify-content:space-between;align-items:center}
+.lh .no{width:26px;height:26px;border-radius:6px;background:var(--a);color:#14110a;display:grid;place-items:center;font-size:12px;font-weight:800}
+.lh .mb button{padding:5px 11px;font-size:13px}.lh .mb button:disabled{opacity:.3}
+.lc{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.lc .lw{grid-column:1/-1}
+.lc label{margin:8px 0 4px}.lc textarea{min-height:64px}
+.lst-add{margin-top:10px}
 /* ===== Barra inferior: vista previa + generar ===== */
 #ver{background:var(--s1)}
 @media(max-width:560px){.dock{flex-wrap:wrap;gap:8px 10px;padding:22px 12px 14px}.vx{display:none}.vm{display:inline}#ver{padding:14px 16px}#go{padding:14px 20px;font-size:15px}#estado{flex-basis:100%;text-align:center;font-size:13px}}
@@ -972,11 +981,47 @@ function ctl(f){
   if(f.t==='note')return '';
   const id=fid(f),v=esc(f.d==null?'':f.d),ph=f.ph?` placeholder="${esc((f.t==='area'||/^(https?:|\d)/.test(f.ph)?'':'Ej.: ')+f.ph)}"`:'';
   if(f.t==='pick')return `<div class="picks" id="${id}">${f.o.map(o=>`<label class="pk"><input type="radio" name="${id}" value="${o.v}"${o.v===f.d?' checked':''}>${o.sw}<b>${o.l}</b><small>${o.d}</small></label>`).join('')}</div>`;
+  if(f.t==='area'&&lstCols(f))return `<textarea id="${id}" hidden>${v}</textarea><div class="lst" data-for="${id}"></div><button type="button" class="ghost lst-add" data-la="add" data-for="${id}">＋ Agregar ${esc(lstItem(f))}</button>`;
   if(f.t==='area')return `<textarea id="${id}"${ph}>${v}</textarea>`;
   if(f.t==='select')return `<select id="${id}">${f.o.map(o=>`<option value="${o[0]}"${o[0]===f.d?' selected':''}>${o[1]}</option>`).join('')}</select>`;
   const ty={color:'color',url:'url',dt:'datetime-local'}[f.t]||'text';
   return `<input type="${ty}" id="${id}" value="${v}"${ph}>`;
 }
+/* ===== LISTAS: una fila con casillas por cada elemento (en vez de escribir con "|") ===== */
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+function lstCols(f){
+  if(f.t!=='area')return null;const m=f.l.match(/\(([^)]*\|[^)]*)\)/);if(!m)return null;
+  return m[1].replace(/^[^:]*:\s*/,'').split('|').map(c=>{c=c.trim();const op=/,\s*opcional$/.test(c);c=c.replace(/,\s*opcional$/,'');return{n:cap(c)+(op?' (opcional)':''),largo:/descripci|opini|respuesta/i.test(c)}});
+}
+function lstItem(f){const w=f.l.split(' ')[0].toLowerCase();return({videos:'video',servicios:'servicio',cifras:'cifra',pasos:'paso','formación':'estudio',opiniones:'opinión',preguntas:'pregunta',horarios:'horario',contenido:'módulo',bonos:'bono',compras:'compra'})[w]||'otro'}
+function lstFld(id){return T.all.find(f=>fid(f)===id)}
+function lstEjemplo(f){return String(f.ph||'').split('\n')[0].split('|').map(x=>x.trim())}
+function lstPintar(id,rows){
+  const f=lstFld(id),cols=lstCols(f),box=document.querySelector('.lst[data-for="'+id+'"]');if(!box)return;
+  if(!rows)rows=$(id).value.split('\n').filter(l=>l.trim()).map(l=>l.split('|').map(x=>x.trim()));
+  if(!rows.length)rows=[[]];
+  const ej=lstEjemplo(f);
+  box.innerHTML=rows.map((r,i)=>`<div class="lr"><div class="lh"><span class="no">${i+1}</span><span class="mb"><button type="button" class="ghost" data-la="up" data-for="${id}" data-i="${i}" aria-label="Subir"${i?'':' disabled'}>↑</button><button type="button" class="ghost" data-la="dn" data-for="${id}" data-i="${i}" aria-label="Bajar"${i<rows.length-1?'':' disabled'}>↓</button><button type="button" class="ghost" data-la="rm" data-for="${id}" data-i="${i}" aria-label="Quitar">✕</button></span></div><div class="lc">${cols.map((c,k)=>{const v=esc(r[k]||''),p=ej[k]?` placeholder="Ej.: ${esc(ej[k])}"`:'';return `<div class="${c.largo?'lw':''}"><label>${esc(c.n)}</label>${c.largo?`<textarea rows="2" data-k="${k}"${p}>${v}</textarea>`:`<input type="text" data-k="${k}" value="${v}"${p}>`}</div>`}).join('')}</div></div>`).join('');
+}
+function lstLeer(id){
+  const box=document.querySelector('.lst[data-for="'+id+'"]');
+  return [...box.querySelectorAll('.lr')].map(r=>[...r.querySelectorAll('[data-k]')].map(x=>x.value.replace(/\|/g,'/').replace(/\s*\n\s*/g,' ').trim()));
+}
+function lstGuardar(id,rows){
+  $(id).value=rows.map(r=>{r=r.slice();while(r.length&&!r[r.length-1])r.pop();return r.join(' | ')}).filter(l=>l.replace(/[\s|]/g,'')).join('\n');
+}
+function listas(){document.querySelectorAll('.lst').forEach(b=>lstPintar(b.dataset.for))}
+$('form').addEventListener('input',e=>{const lr=e.target.closest('.lst');if(lr)lstGuardar(lr.dataset.for,lstLeer(lr.dataset.for))},true);
+$('form').addEventListener('click',e=>{
+  const b=e.target.closest('[data-la]');if(!b)return;
+  const id=b.dataset.for,rows=lstLeer(id),i=+b.dataset.i,a=b.dataset.la;
+  if(a==='add')rows.push([]);
+  else if(a==='rm')rows.splice(i,1);
+  else{const j=a==='up'?i-1:i+1;if(j<0||j>=rows.length)return;[rows[i],rows[j]]=[rows[j],rows[i]]}
+  lstPintar(id,rows);lstGuardar(id,rows);
+  if(a==='add'){const ls=document.querySelectorAll('.lst[data-for="'+id+'"] .lr'),x=ls[ls.length-1].querySelector('[data-k]');if(x)x.focus()}
+},true);
+
 function fieldsHTML(list){
   let h='',cur=null;
   const kind=f=>f.t==='check'?'chk':f.w?'row':'col';
@@ -984,7 +1029,7 @@ function fieldsHTML(list){
   list.forEach(f=>{
     const k=kind(f);
     if(k!==cur){close();cur=k;if(k!=='col')h+=`<div class="${k}">`}
-    h+=f.t==='check'?`<label><input type="checkbox" id="${fid(f)}"${f.d?' checked':''}> ${f.l}</label>`:`<div><label>${f.l}</label>${ctl(f)}${f.h?`<small>${f.h}</small>`:''}</div>`;
+    h+=f.t==='check'?`<label><input type="checkbox" id="${fid(f)}"${f.d?' checked':''}> ${f.l}</label>`:`<div><label>${lstCols(f)?f.l.replace(/\s*\([^)]*\|[^)]*\)/,''):f.l}</label>${ctl(f)}${f.h?`<small>${f.h}</small>`:''}</div>`;
   });
   close();return h;
 }
@@ -1047,6 +1092,7 @@ function pick(id,cfg,files){
   document.body.classList.remove('edit');
   $('inicio').hidden=true;$('editor').hidden=false;
   if(cfg)fill(cfg,files);
+  listas();
   window.scrollTo(0,0);
 }
 function fill(c,files){
@@ -1089,6 +1135,7 @@ function mostrarBorrador(){
     T.all.forEach(f=>{const x=b.v[f.k];if(x==null)return;if(f.t==='pick'){const r=document.querySelector('input[name="'+fid(f)+'"][value="'+x+'"]');if(r)r.checked=true;return}const el=$(fid(f));if(!el)return;if(f.t==='check')el.checked=!!x;else el.value=x});
     T.images.forEach(m=>{const el=$('fo_'+m.k);if(el&&b.v['fo_'+m.k])el.value=b.v['fo_'+m.k]});
     if(T.modules&&Array.isArray(b.mods)){const ids=T.modules.map(m=>m.id);S.mods=b.mods.filter(id=>ids.includes(id)).concat(ids.filter(id=>!b.mods.includes(id)));if(b.on)ids.forEach(id=>{if(id in b.on)S.on[id]=!!b.on[id]});renderMods()}
+    listas();
     $('modoTxt').textContent='Recuperé tus textos. Las fotos'+(T.audio?' y canciones':'')+' no se guardan en el borrador: elígelas otra vez antes de generar el ZIP.';
   };
   $('bDel').onclick=()=>{if(confirm('¿Borrar el borrador? Lo que escribiste se pierde.')){localStorage.removeItem(BKEY);mostrarBorrador()}};

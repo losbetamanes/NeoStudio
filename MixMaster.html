@@ -74,6 +74,7 @@ li[data-r] b::after{content:" ›";color:var(--mut);font-weight:400}
 .grm{display:inline-block;width:120px;height:8px;border-radius:99px;background:var(--bd);vertical-align:middle;overflow:hidden}.grm i{display:block;height:100%;background:var(--warm);margin-left:auto}
 .met{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}.met div{background:#0e0e11;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.met small{display:block;font-size:.8rem}.met b{font-size:1.35rem}
 ol.ver li{padding-left:0}ol.ver li::before{display:none}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:14px}.chk input{width:18px;height:18px;padding:0;accent-color:var(--ac)}
 .cv{width:100%;display:block;background:#0e0e11;border-radius:8px}
 .grab{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:8px;background:var(--ac);color:#14110a;font-weight:700;text-decoration:none}
 </style>
@@ -535,7 +536,9 @@ function anaHTML(){var a=ANA.mia,b=ANA.ref,h='<h2>3. Tu mezcla</h2><div class="c
  h+='<h2>6. Graves y agudos</h2><div class="card"><canvas id="cvBd" height="160" class="cv"></canvas><p class="nota">Barras doradas: tu mezcla. '+(b?"Barras grises: la referencia (igualada en volumen).":"Rayas: lo típico del género.")+'</p>';
  if(b){var rb=b.r;h+='<ol class="ver">'+BANDS.map(function(B,k){if(k==3)return "";var dd=r.bands[k]-rb.bands[k];return Math.abs(dd)<2?"":'<li><b>'+B[0]+'</b><span>Tu mezcla tiene '+f1(dd)+' dB '+(dd>0?"más":"menos")+' que la referencia en '+B[1]+'–'+(B[2]>=1000?B[2]/1000+" k":B[2]+" ")+'Hz.</span></li>'}).join("")+'</ol><p class="nota">Referencia: '+esc(b.name)+' · '+rb.lufs.toFixed(1).replace("-","−")+' LUFS · True Peak '+rb.tpDb.toFixed(1).replace("-","−")+' dBTP · Dinámica '+rb.plr.toFixed(1)+' dB.</p>'}
  h+='</div>';
- h+='<h2>7. Escuchar y comparar</h2><div class="card"><p class="s">Los dos se igualan a −14 LUFS para que compares el sonido, como lo haría Spotify.</p><div class="row"><button data-ab="mia" class="'+(ANA.ab=="mia"?"on":"")+'">▶ Mi mezcla</button>'+(b?'<button data-ab="ref" class="'+(ANA.ab=="ref"?"on":"")+'">▶ Referencia</button>':'')+'<button data-ab="stop">■ Detener</button></div></div>';
+ h+='<h2>7. Escuchar y comparar</h2><div class="card">'+(b?'<p class="s">Toca Reproducir y luego <b>⇄ Comparar</b> las veces que quieras: cambia entre tu mezcla y la referencia en el mismo instante, sin cortar la música.</p>':'<p class="s">Para comparar, carga una canción de referencia (una canción profesional parecida a la tuya).</p>')+
+ '<div class="row"><button data-ab="play" id="abPlay">'+(ANA.ab?"■ Detener":"▶ Reproducir")+'</button>'+(b?'<button data-ab="swap" id="abSwap" class="on">⇄ Comparar</button>':'<button data-ana="ref">Elegir referencia</button>')+'</div>'+
+ '<p class="nota" id="abEst">'+(ANA.ab?"Sonando: "+(ANA.ab=="mia"?"tu mezcla":"la referencia"):"")+'</p>'+(b?'<label class="chk"><input type="checkbox" id="abIg"'+(ANA.ig===false?'':' checked')+'> Igualar volumen (como lo hace Spotify)</label>':'')+'</div>';
  h+='<h2>8. Qué harán las plataformas</h2><div class="card"><ol class="ver">'+PLAT.map(function(p){var d=p[1]-r.lufs;return '<li><b>'+p[0]+' ('+String(p[1]).replace("-","−")+' LUFS)</b><span>'+(d<-.5?"La baja "+(-d).toFixed(1)+" dB.":d>.5?"Suena "+d.toFixed(1)+" dB más bajo que el resto (algunas plataformas la suben, otras no).":"Casi sin cambio.")+'</span></li>'}).join("")+'<li><b>SoundCloud</b><span>No normaliza: suena tal como la subes.</span></li></ol></div>';
  return h}
 function anaPost(){var a=ANA.mia;if(!a)return;var tg=lufsObj();
@@ -546,12 +549,19 @@ function anaPost(){var a=ANA.mia;if(!a)return;var tg=lufsObj();
   y2.strokeStyle="#2b2b31";y2.beginPath();y2.moveTo(0,Y2(0));y2.lineTo(w2,Y2(0));y2.stroke();
   BANDS.forEach(function(B,k){var x0=k*bw,v=a.r.bands[k],r0=cmp[k];y2.fillStyle=ANA.ref?"#6b675f":"rgba(155,151,141,.35)";y2.fillRect(x0+bw*.52,Math.min(Y2(0),Y2(r0)),bw*.3,Math.abs(Y2(r0)-Y2(0))||1);y2.fillStyle="#d9a441";y2.fillRect(x0+bw*.18,Math.min(Y2(0),Y2(v)),bw*.3,Math.abs(Y2(v)-Y2(0))||1);
    y2.fillStyle="#9b978d";y2.font=(10*dpr2)+"px sans-serif";y2.textAlign="center";y2.fillText(["Sub","Graves","M. graves","Medios","Presencia","Aire"][k],x0+bw/2,h2-6*dpr2)})}}
-function anaCargar(cual,f){var c=actx();ANA.busy="Leyendo "+f.name+"…";render();var rd=new FileReader();
+function anaCargar(cual,f){if(ANA.ab)anaAB("stop");var c=actx();ANA.busy="Leyendo "+f.name+"…";render();var rd=new FileReader();
  rd.onload=function(){c.decodeAudioData(rd.result,function(b){analizar(b,function(m){ANA.busy=m;var e=$("anaMsg");if(e)e.textContent=m}).then(function(r){ANA[cual]={name:f.name,buf:b,r:r};ANA.busy="";render()})},function(){ANA.busy="No pude leer "+f.name+". Prueba con WAV, MP3 o M4A.";render()})};
  rd.onerror=function(){ANA.busy="No pude abrir el archivo.";render()};rd.readAsArrayBuffer(f)}
-function anaAB(w){var c=actx();if(ANA.srcs){ANA.srcs.forEach(function(s){try{s.stop()}catch(e){}});ANA.srcs=null}if(w=="stop"){ANA.ab=null;render();return}
- var ks=["mia","ref"].filter(function(k){return ANA[k]}),gs={};ANA.srcs=ks.map(function(k){var s=c.createBufferSource(),g=c.createGain();s.buffer=ANA[k].buf;s.loop=true;g.gain.value=k==w?dbg(Math.min(12,-14-ANA[k].r.lufs)):0;s.connect(g);g.connect(c.destination);s.start();return s});ANA.ab=w;render()}
-document.addEventListener("change",function(e){if(e.target.id=="fMia"||e.target.id=="fRef"){var f=e.target.files[0];if(f)anaCargar(e.target.id=="fMia"?"mia":"ref",f)}});
+function anaGan(k){return ANA.ig===false?1:dbg(Math.min(12,-14-ANA[k].r.lufs))}
+function anaEst(){var e=$("abEst");if(e)e.innerHTML=ANA.ab?"Sonando: <b>"+(ANA.ab=="mia"?"tu mezcla":"la referencia")+"</b>":"";var b=$("abPlay");if(b)b.textContent=ANA.ab?"■ Detener":"▶ Reproducir"}
+function anaAB(w){var c=actx();
+ if(w=="swap"){if(!ANA.ab){anaAB("play");return}ANA.ab=ANA.ab=="mia"&&ANA.ref?"ref":"mia";var t=c.currentTime;ANA.gs.forEach(function(g){g.g.gain.setTargetAtTime(g.k==ANA.ab?anaGan(g.k):0,t,.01)});anaEst();return}
+ if(w=="vol"){if(ANA.gs)ANA.gs.forEach(function(g){if(g.k==ANA.ab)g.g.gain.setTargetAtTime(anaGan(g.k),c.currentTime,.05)});return}
+ var was=!!ANA.ab;if(ANA.srcs){ANA.srcs.forEach(function(s){try{s.stop()}catch(e){}});ANA.srcs=null;ANA.gs=null}ANA.ab=null;
+ if(w=="stop"||(w=="play"&&was)){anaEst();return}
+ var ks=["mia","ref"].filter(function(k){return ANA[k]}),t0=c.currentTime+.05;ANA.ab="mia";ANA.gs=[];
+ ANA.srcs=ks.map(function(k){var s=c.createBufferSource(),g=c.createGain();s.buffer=ANA[k].buf;s.loop=true;g.gain.value=k=="mia"?anaGan(k):0;s.connect(g);g.connect(c.destination);s.start(t0);ANA.gs.push({k:k,g:g});return s});anaEst()}
+document.addEventListener("change",function(e){if(e.target.id=="abIg"){ANA.ig=e.target.checked;anaAB("vol");return}if(e.target.id=="fMia"||e.target.id=="fRef"){var f=e.target.files[0];if(f)anaCargar(e.target.id=="fMia"?"mia":"ref",f)}});
 
 var old=ld("pm_state",null);if(old&&old.s!==undefined&&(!old.g||G[old.g])&&(!old.sg||(old.g&&G[old.g][1][old.sg])))st=old;
 render();

@@ -134,6 +134,13 @@ details.foot{margin-top:26px}
 .vu i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#3d8a5a,#7fc46a);transition:width .05s}.vu i.amar{background:linear-gradient(90deg,#7fc46a,#f0c36a)}.vu i.rojo{background:linear-gradient(90deg,#f0c36a,#ff5a6b)}
 .vu .z{position:absolute;top:0;bottom:0;border-left:2px solid var(--ac);border-right:2px solid var(--ac);background:rgba(217,164,65,.18)}
 .vul{display:flex;justify-content:space-between;color:var(--mut);font-size:11px}
+svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}svg.i.ok{color:#7fc46a}svg.i.mal{color:#f0c36a}svg.i.muy{color:#ff5a6b}svg.i.au,svg.i.g{color:var(--ac)}
+.stc .e{width:40px;height:40px;border-radius:12px;background:rgba(217,164,65,.13);color:var(--ac);display:grid;place-items:center;margin-bottom:6px}.stc .e svg.i{width:22px;height:22px}
+.stc.on .e{background:rgba(20,17,10,.14);color:#14110a}
+.tile .e{width:34px;height:34px;border-radius:10px;background:rgba(217,164,65,.13);color:var(--ac);display:grid;place-items:center;margin-bottom:6px}.tile .e svg.i{width:19px;height:19px}
+.cardh .ico{color:var(--ac)}.cardh .ico svg.i{width:24px;height:24px}
+.info small svg.i{width:14px;height:14px}.chip svg.i{width:14px;height:14px}
+@media (max-width:640px){.stc .e{width:34px;height:34px;margin:0 auto 4px}.stc .e svg.i{width:19px;height:19px}}
 /* Detalle como hoja que sube desde abajo en el celular */
 @media (max-width:640px){#md{padding:0;display:none;align-items:flex-end}#md.open{display:flex}.box{border-radius:22px 22px 0 0!important;max-height:92vh;overflow:auto;width:100%;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:sube .22s ease-out}}
 @keyframes sube{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
@@ -168,8 +175,8 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 </header>
 <nav class="stages" id="stg" aria-label="Etapas"></nav>
 <div id="app"></div>
-<details class="mas foot"><summary>💾 Mis presets</summary><p class="nota">Guarda tu selección actual (etapa, estilo, instrumentos y plugins) para volver a ella.</p><div class="row"><input id="pn" placeholder="Nombre del preset"><button id="sv">Guardar</button><select id="ps"></select><button id="ld">Cargar</button><button id="dl">Borrar</button></div></details>
-<details class="mas foot"><summary>ℹ️ Sobre estos valores</summary><p class="nota">Valores de partida (promedio ≈ −18 dBFS RMS por pista, picos −12 a −6 dBFS, master con picos ≈ −6 dBFS antes del limitador). Ajusta siempre de oído. Las citas de ingenieros son paráfrasis con su fuente; donde no pude verificar la fuente directa, se indica. Toca un bloque con › para ver valores en Ableton, Studio One, Waves o FabFilter, una explicación, un comentario de ingenieros y un tutorial en español.</p></details>
+<details class="mas foot"><summary><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 14h8v7H8z"/></svg> Mis presets</summary><p class="nota">Guarda tu selección actual (etapa, estilo, instrumentos y plugins) para volver a ella.</p><div class="row"><input id="pn" placeholder="Nombre del preset"><button id="sv">Guardar</button><select id="ps"></select><button id="ld">Cargar</button><button id="dl">Borrar</button></div></details>
+<details class="mas foot"><summary><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> Sobre estos valores</summary><p class="nota">Valores de partida (promedio ≈ −18 dBFS RMS por pista, picos −12 a −6 dBFS, master con picos ≈ −6 dBFS antes del limitador). Ajusta siempre de oído. Las citas de ingenieros son paráfrasis con su fuente; donde no pude verificar la fuente directa, se indica. Toca un bloque con › para ver valores en Ableton, Studio One, Waves o FabFilter, una explicación, un comentario de ingenieros y un tutorial en español.</p></details>
 </main>
 <div id="md"><div class="box" id="bx" role="dialog" aria-modal="true" aria-labelledby="mdT"></div></div>
 <script>
@@ -393,6 +400,29 @@ jazz:["Correcciones mínimas; respeta el sonido de la sala","0–1 dB","0–1 dB
 acus:["Correcciones mínimas; −1 dB en 250 Hz si hay turbiedad","0–1 dB","1–2 dB","Dinámica natural: el limitador solo atrapa picos."],
 elec:["Sub controlado: pasa-altos 25 Hz y graves en mono bajo 120 Hz","1–2 dB","4–6 dB","Kick y sub definen el nivel: evita distorsión en el limitador."]};
 var PL=[["Spotify","−14 LUFS","−1 dBTP (algunas guías sugieren −2)"],["Apple Music","−16 LUFS","−1 dBTP"],["YouTube","−14 LUFS","−1 dBTP"],["Tidal","−14 LUFS","−1 dBTP"],["Amazon Music","−14 LUFS","−1 dBTP"],["SoundCloud","no normaliza (suena tal como lo subes)","−1 dBTP"]];
+/* ===== Íconos de línea (mismo estilo que el inicio de NeoStudio) ===== */
+var IC={libros:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5l3 .8-3.5 14.7-3-.8z"/>',
+mic:'<path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/>',
+mezcla:'<path d="M5 3v5M5 12v9M12 3v11M12 18v3M19 3v3M19 10v11M3 10h4M10 16h4M17 8h4"/>',
+disco:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6a6 6 0 00-6 6"/>',
+barras:'<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
+audifonos:'<path d="M4 15v-3a8 8 0 0116 0v3M4 15h3v5H4zM17 15h3v5h-3z"/>',
+celu:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+candado:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+guardar:'<path d="M5 3h11l3 3v15H5zM8 3v5h7V3M8 14h8v7H8z"/>',
+prohibido:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+silencio:'<path d="M11 5L6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6"/>',
+regla:'<path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/>',
+diana:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+idea:'<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
+cable:'<path d="M7 3v5M11 3v5M5 8h8v4a4 4 0 01-8 0zM9 16v2a3 3 0 003 3h2a3 3 0 003-3V9"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+brillo:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>',
+mal:'<path d="M12 3.5l9.5 17h-19zM12 10v4.5M12 17.5h.01"/>',
+muy:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'};
+function ic(n,c){return '<svg class="i'+(c?" "+c:"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
+var ICV={ok:ic("ok","ok"),mal:ic("mal","mal"),muy:ic("muy","muy")};
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -445,7 +475,7 @@ if(m=="s")o.splice(2,0,["Splitter + Binaural Pan","g",[P("Splitter","modo Freque
 o.push([lm[0],"ms",lm[1],"Limitación de "+t[2]+": "+t[3],{t:"lim",gr:rng(t[2])}]);
 return o.map(function(x){return {title:x[0]+" · Mastering "+G[g][0],n:x[0],q:x[1],v:x[2],t:x[2].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:x[3],y:daw(m)+x[0],au:x[4]?(x[4].src="banda",x[4]):null}})}
 function reg1(o){reg.push(o);return reg.length-1}
-function li(p){return '<li data-r="'+reg1(p)+'" tabindex="0" role="button"><b>'+p.n+(p.au?' <small>🎧</small>':'')+'</b><span>'+p.t+'</span></li>'}
+function li(p){return '<li data-r="'+reg1(p)+'" tabindex="0" role="button"><b>'+p.n+(p.au?' '+ic("audifonos","au"):'')+'</b><span>'+p.t+'</span></li>'}
 function sends(k){var a=I[k][11],r=[];for(var i=0;i<4;i++)if(a[i])r.push('<span class="sd">'+LAB[i]+' '+String(a[i]).replace("-","−")+' dB</span>');return r.length?r.join(""):'<span class="sd">Sin envíos</span>'}
 function open(i){var o=reg[i],h='<button class="cerrar" data-close="1" aria-label="Cerrar">Cerrar ✕</button><h3 id="mdT">'+o.title+'</h3><strong>Valores</strong>'+o.v.map(function(p){return '<div class="pr"><span>'+p[0]+'</span><span>'+p[1]+(p[2]!=null?'<div class="bar"><i style="width:'+Math.min(100,p[2]/p[3]*100)+'%"></i></div>':'')+'</span></div>'}).join('')+'<strong>Qué hace aquí</strong><p>'+o.x+'</p>'+(o.au?oirHTML(o):'');
 var q=Q[o.q];if(q)h+='<div class="q"><strong>'+q[0]+'</strong><br>'+q[1]+'<small><a href="'+q[2]+'" target="_blank" rel="noopener">Ver fuente</a></small></div>';
@@ -454,22 +484,22 @@ var nk="pm_note_"+o.title;h+='<strong>Mis notas</strong><textarea id="nt" placeh
 $("bx").innerHTML=h;$("md").classList.add("open");$("nt").oninput=function(){sv(nk,this.value)};if(o.au)oirInit(o);$("bx").querySelector(".cerrar").focus()}
 var vuelta=null;function cerrar(){oirStop();$("md").classList.remove("open");if(st.s=="cur"){render();vuelta=vuelta&&vuelta.dataset&&vuelta.dataset.lec?document.querySelector('[data-lec="'+vuelta.dataset.lec+'"]'):vuelta}if(vuelta&&vuelta.focus)vuelta.focus()}
 function bt(a,v,l,on){return '<button data-'+a+'="'+v+'" class="'+(on?'on':'')+'">'+l+'</button>'}
-var ETAPAS=[["cur","📚","Aprender","Curso y juegos de oído"],["cap","🎙","Captura","Micrófonos y niveles"],["mix","🎚","Mezcla","Cadena por instrumento"],["mas","💿","Mastering","Cadena final y plataformas"],["ana","📊","Analizar","Revisa tu canción"]];
+var ETAPAS=[["cur","libros","Aprender","Curso y juegos de oído"],["cap","mic","Captura","Micrófonos y niveles"],["mix","mezcla","Mezcla","Cadena por instrumento"],["mas","disco","Mastering","Cadena final y plataformas"],["ana","barras","Analizar","Revisa tu canción"]];
 var OPEN={};
 function sec(n,t,sub){return '<div class="sec">'+(n?'<span class="num">'+n+'</span>':'')+'<div><h2>'+t+'</h2>'+(sub?'<small>'+sub+'</small>':'')+'</div></div>'}
 function seg(a,items,cur){return '<div class="seg">'+items.map(function(t){return bt(a,t[0],t[1],cur==t[0])}).join("")+'</div>'}
-function node(p,i){return '<div class="nd" data-r="'+reg1(p)+'" tabindex="0" role="button"><span class="ni">'+(i+1)+'</span><b>'+p.n+(p.au?' <em title="Se puede escuchar">🎧</em>':'')+'</b><small>'+p.t+'</small></div>'}
+function node(p,i){return '<div class="nd" data-r="'+reg1(p)+'" tabindex="0" role="button"><span class="ni">'+(i+1)+'</span><b>'+p.n+(p.au?' '+ic("audifonos","au"):'')+'</b><small>'+p.t+'</small></div>'}
 function chain(ps){return '<div class="chain">'+ps.map(node).join('<span class="ar" aria-hidden="true">›</span>')+'</div>'}
 function chip(t,c){return '<span class="chip'+(c?" "+c:"")+'">'+t+'</span>'}
 function det(id,sum,body,def){var o=OPEN[id]!=null?OPEN[id]:def;return '<details class="ch" data-ch="'+id+'"'+(o?' open':'')+'><summary>'+sum+'<span class="chev" aria-hidden="true">⌄</span></summary><div class="chb">'+body+'</div></details>'}
 function tabs(){return seg("m",[["a","Ableton"],["s","Studio One"],["w","Waves"],["f","FabFilter"]],st.m)}
 function render(){reg=[];var h="",s=st.s;
-$("stg").innerHTML=ETAPAS.map(function(t){return '<button data-st="'+t[0]+'" class="stc'+(s==t[0]?' on':'')+'"><span class="e" aria-hidden="true">'+t[1]+'</span><b>'+t[2]+'</b><small>'+t[3]+'</small></button>'}).join("");
+$("stg").innerHTML=ETAPAS.map(function(t){return '<button data-st="'+t[0]+'" class="stc'+(s==t[0]?' on':'')+'"><span class="e">'+ic(t[1])+'</span><b>'+t[2]+'</b><small>'+t[3]+'</small></button>'}).join("");
 var sgs=st.g?G[st.g][1]:{},cur=st.sg&&sgs[st.sg],n0=1;
 function gsel(n){h+=sec(n,"Género")+'<div class="row chips">'+Object.keys(G).map(function(g){return bt("g",g,G[g][0],st.g==g)}).join("")+'</div>';
  h+=sec(n+1,"Estilo",st.g?"":"Primero elige un género.");if(st.g)h+='<div class="row chips">'+Object.keys(sgs).map(function(x){return bt("s",x,x,st.sg==x)}).join("")+'</div>';
  if(cur)h+='<div class="tip"><b>'+esc(st.sg)+'</b> · '+cur[2]+' '+chip("Ref. "+String(cur[1]).replace("-","−")+" LUFS")+'</div>'}
-if(!s)h='<div class="card bienv"><strong>👋 ¿Primera vez?</strong><p>Empieza por <b>Aprender</b>: lecciones cortas con ejemplos para escuchar y juegos para entrenar el oído. Cuando grabes, usa <b>Captura</b>; para mezclar, <b>Mezcla</b>; para terminar, <b>Mastering</b>; y para revisar tu canción, <b>Analizar</b>.</p><div class="row">'+chip("🎧 Todo se puede escuchar")+chip("📱 Funciona en tu iPhone")+chip("🔒 Nada se sube a internet")+'</div></div>';
+if(!s)h='<div class="card bienv"><strong>'+ic("brillo","g")+' ¿Primera vez?</strong><p>Empieza por <b>Aprender</b>: lecciones cortas con ejemplos para escuchar y juegos para entrenar el oído. Cuando grabes, usa <b>Captura</b>; para mezclar, <b>Mezcla</b>; para terminar, <b>Mastering</b>; y para revisar tu canción, <b>Analizar</b>.</p><div class="row">'+chip(ic("audifonos")+" Todo se puede escuchar")+chip(ic("celu")+" Funciona en tu iPhone")+chip(ic("candado")+" Nada se sube a internet")+'</div></div>';
 if(s=="cur")h+=curHTML();
 if(s=="cap"||s=="mix"){
  h+=sec(1,"Instrumentos","Por estilo musical o eligiendo de la lista completa")+seg("md",[["gen","Por género"],["lista","Lista completa"]],st.md);
@@ -491,17 +521,17 @@ if(s=="cap"||s=="mix"){
    if(n>1||k=="coros")body+='<p class="lbl">Grupo / bus de '+d[0]+'</p>'+chain(bus(k,st.m,Math.max(n,2)));
    return det("mix_"+k,sum,body,ix==0)}).join(""):'<div class="empty">Selecciona instrumentos arriba.</div>';
   var i=st.m=="a"?1:st.m=="w"?2:st.m=="s"?4:3;
-  h+=sec(N+2,"Envíos compartidos","Reverbs, delay y compresión paralela que usan varias pistas a la vez")+'<div class="tiles">'+S.map(function(x,j){return '<div class="tile" data-r="'+reg1({title:x[0],q:j==3?"pa":"rv",v:[P("Ajuste",x[i])],x:EXS[j],n:x[0],y:"",au:[{t:"rv",dec:1.2,pre:25,hp:400,lp:8000,ret:-6},{t:"rv",dec:2.5,pre:40,hp:500,lp:7000,ret:-8},{t:"dl",b:st.m=="w"?1:.75,fb:st.m=="w"?.2:.25,hp:300,lp:4000,ret:-10},{t:"pa",ret:-12}][j]})+'" tabindex="0" role="button"><b>'+x[0]+' <em>🎧</em></b><small>'+x[i]+'</small></div>'}).join("")+'</div>'}
+  h+=sec(N+2,"Envíos compartidos","Reverbs, delay y compresión paralela que usan varias pistas a la vez")+'<div class="tiles">'+S.map(function(x,j){return '<div class="tile" data-r="'+reg1({title:x[0],q:j==3?"pa":"rv",v:[P("Ajuste",x[i])],x:EXS[j],n:x[0],y:"",au:[{t:"rv",dec:1.2,pre:25,hp:400,lp:8000,ret:-6},{t:"rv",dec:2.5,pre:40,hp:500,lp:7000,ret:-8},{t:"dl",b:st.m=="w"?1:.75,fb:st.m=="w"?.2:.25,hp:300,lp:4000,ret:-10},{t:"pa",ret:-12}][j]})+'" tabindex="0" role="button"><b>'+x[0]+' '+ic("audifonos","au")+'</b><small>'+x[i]+'</small></div>'}).join("")+'</div>'}
  if(s=="cap"&&st.md){
-  h+=sec(N,"Antes de grabar")+'<div class="tiles t4">'+[["🎚","Nivel","Picos −12 a −8 dBFS · promedio ≈ −18 dBFS RMS"],["💾","Formato","WAV 24 bits / 48 kHz"],["🚫","Sin procesar","Sin compresor ni limitador al grabar"],["🤫","Silencio","5 s al inicio para medir el ruido del cuarto"]].map(function(t){return '<div class="tile st"><span class="e">'+t[0]+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></div>'}).join("")+'</div>';
+  h+=sec(N,"Antes de grabar")+'<div class="tiles t4">'+[["mezcla","Nivel","Picos −12 a −8 dBFS · promedio ≈ −18 dBFS RMS"],["guardar","Formato","WAV 24 bits / 48 kHz"],["prohibido","Sin procesar","Sin compresor ni limitador al grabar"],["silencio","Silencio","5 s al inicio para medir el ruido del cuarto"]].map(function(t){return '<div class="tile st"><span class="e">'+ic(t[0])+'</span><b>'+t[1]+'</b><small>'+t[2]+'</small></div>'}).join("")+'</div>';
   h+=micHTML(act);
   h+=sec(N+1,"Cómo grabar cada instrumento","Toca cada uno para ver distancia, ubicación y micrófonos");
   h+=act.length?act.map(function(k,ix){var c=CP[k],ct=CT[CAT[k]];
-   var sum='<span class="cht"><b>'+I[k][0]+'</b><span class="mini">'+(c[4].length?"📏 "+c[0]:"🔌 Línea directa (DI)")+'</span></span>';
-   var body='<div class="row">'+chip((c[2]||LVD).split(" · ")[0])+'</div><div class="info"><div><small>📏 Distancia</small>'+c[0]+'</div><div><small>🎯 Ubicación</small>'+c[1]+'</div><div><small>💡 Consejo</small>'+c[3]+'</div></div>';
-   if(c[4].length)body+='<p class="lbl">Tus micrófonos</p><div class="mics">'+["sm58","ksm44a","at2050"].map(function(id,j){var tx=ct[j],ok=/No recomendado|No aplica|No ideal|Le falta|Último recurso/.test(tx)?"❌":/Solo|Aceptable|Sirve|Útil|Funciona/.test(tx)?"⚠️":"✅";return '<div><b>'+ok+' '+MI[id][0]+'</b><small>'+tx+'</small></div>'}).join("")+'</div><p class="lbl">Los 5 más aptos</p><div class="row">'+c[4].map(function(id){return '<span class="chip" title="'+MI[id][1]+'">'+MI[id][0]+'</span>'}).join("")+'</div>';
+   var sum='<span class="cht"><b>'+I[k][0]+'</b><span class="mini">'+(c[4].length?ic("regla")+" "+c[0]:ic("cable")+" Línea directa (DI)")+'</span></span>';
+   var body='<div class="row">'+chip((c[2]||LVD).split(" · ")[0])+'</div><div class="info"><div><small>'+ic("regla")+' Distancia</small>'+c[0]+'</div><div><small>'+ic("diana")+' Ubicación</small>'+c[1]+'</div><div><small>'+ic("idea")+' Consejo</small>'+c[3]+'</div></div>';
+   if(c[4].length)body+='<p class="lbl">Tus micrófonos</p><div class="mics">'+["sm58","ksm44a","at2050"].map(function(id,j){var tx=ct[j],ok=/No recomendado|No aplica|No ideal|Le falta|Último recurso/.test(tx)?ICV.muy:/Solo|Aceptable|Sirve|Útil|Funciona/.test(tx)?ICV.mal:ICV.ok;return '<div><b>'+ok+' '+MI[id][0]+'</b><small>'+tx+'</small></div>'}).join("")+'</div><p class="lbl">Los 5 más aptos</p><div class="row">'+c[4].map(function(id){return '<span class="chip" title="'+MI[id][1]+'">'+MI[id][0]+'</span>'}).join("")+'</div>';
    return det("cap_"+k,sum,body,ix==0)}).join(""):'<div class="empty">Selecciona instrumentos arriba.</div>';
-  h+='<p><a class="grab" href="grabadora.html">🎙 Grabar ahora en tu Grabadora</a></p>'}}
+  h+='<p><a class="grab" href="grabadora.html">'+ic("mic")+' Grabar ahora en tu Grabadora</a></p>'}}
 if(s=="ana"){h+='<div class="tip">Sube tu canción terminada y te digo en palabras simples qué está bien y qué corregir, comparado con tu estilo y con Spotify.</div>';gsel(1);h+=anaHTML()}
 if(s=="mas"){gsel(1);
  if(st.g){var mm=mast(st.m,st.g);h+=sec(3,"Tus plugins")+tabs();
@@ -550,7 +580,7 @@ document.addEventListener("keydown",function(e){if(e.key=="Escape"&&$("md").clas
 var el=e.target.closest&&e.target.closest("[data-r]");if(el&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=el;open(+el.dataset.r)}
 var le=e.target.closest&&e.target.closest("li[data-lec]");if(le&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=le;abrirLec(le.dataset.lec)}});
 /* ===== FASE 2: ESCUCHAR CADA EFECTO (Web Audio, todo dentro del navegador) =====
- Cada paso marcado con 🎧 trae un panel para oírlo "sin efecto" y "con efecto" con los mismos valores de la receta.
+ Cada paso marcado con el ícono de audífonos trae un panel para oírlo "sin efecto" y "con efecto" con los mismos valores de la receta.
  Los sonidos de ejemplo se fabrican aquí mismo (no son grabaciones), así que no hay derechos de autor ni descargas. */
 var AU={ctx:null,src:null,buf:{},user:null,userName:"",g:null,o:null,con:false,exa:false,ig:true,play:false,tm:0,raf:0,rd:0,rw:0};
 var SRCN={banda:"Banda completa",bateria:"Batería",bajo:"Bajo",guitarra:"Guitarra / charango",teclado:"Teclado / acordes",quena:"Quena",voz:"Voz (con eses)"};
@@ -617,7 +647,7 @@ function tipDe(au){return {g:"«Sin efecto» es la pista llegando demasiado fuer
  pa:"Se mezcla una copia muy comprimida debajo: gana cuerpo y energía sin aplastar los golpes del original.",
  lim:"El limitador sube el volumen sin pasar el techo de −1 dB. Desactiva «Igualar volumen» para oír cuánto más fuerte suena; actívalo para oír lo que cuesta en dinámica."}[au.t]}
 function oirHTML(o){var au=o.au,s=au.src||"banda";
- return '<div class="oir"><strong>🎧 Escúchalo</strong><p class="nota">'+tipDe(au)+'</p><div class="row"><button id="aPl">▶ Reproducir</button><button id="aSin" class="on">Sin efecto</button><button id="aCon">Con efecto</button></div>'+
+ return '<div class="oir"><strong>'+ic("audifonos","g")+' Escúchalo</strong><p class="nota">'+tipDe(au)+'</p><div class="row"><button id="aPl">▶ Reproducir</button><button id="aSin" class="on">Sin efecto</button><button id="aCon">Con efecto</button></div>'+
  '<div class="row"><select id="aSrc" aria-label="Sonido de ejemplo">'+Object.keys(SRCN).map(function(k){return '<option value="'+k+'"'+(k==s?' selected':'')+'>'+SRCN[k]+'</option>'}).join("")+'<option value="user">'+(AU.user?"Tu canción: "+esc(AU.userName):"Tu canción… (elegir archivo)")+'</option></select>'+
  '<label><input type="checkbox" id="aExa"'+(AU.exa?' checked':'')+'> Exagerar</label>'+(au.t=="g"?'':'<label><input type="checkbox" id="aIg"'+(AU.ig?' checked':'')+'> Igualar volumen</label>')+'</div>'+
  '<input type="file" id="aFile" accept="audio/*" hidden><canvas id="aCv" height="80" aria-hidden="true"></canvas><div id="aGr" class="nota"></div><p class="nota">En iPhone: si no suena, quita el modo silencio y sube el volumen.</p></div>'}
@@ -699,9 +729,9 @@ function veredictos(r){var o=[],tg=lufsObj(),d=r.lufs-tg,minP=st.g=="elec"?5:7;
  r.bands.forEach(function(v,k){if(k==3)return;var dd=v-tg2[k];if(dd>4)o.push(["mal",BANDS[k][0]+" (tonal)",BANDS[k][0]+" "+dd.toFixed(1)+" dB por encima de lo típico. "+cons[k][1]]);else if(dd<-4)o.push(["mal",BANDS[k][0]+" (tonal)",BANDS[k][0]+" "+(-dd).toFixed(1)+" dB por debajo de lo típico. "+cons[k][2]])});
  return o}
 function anaHTML(){var a=ANA.mia,b=ANA.ref,h='<h2>3. Tu mezcla</h2><div class="card"><p class="s">Elige tu canción terminada (WAV, MP3 o M4A). Se analiza aquí mismo, no se sube a internet. Opcional: una canción profesional parecida como referencia.</p><div class="row"><button data-ana="mia">'+(a?"Cambiar mi canción":"Elegir mi canción")+'</button><button data-ana="ref">'+(b?"Cambiar referencia":"Elegir referencia (opcional)")+'</button></div><input type="file" id="fMia" accept="audio/*" hidden><input type="file" id="fRef" accept="audio/*" hidden><p class="nota" id="anaMsg">'+(ANA.busy||(a?"Tu canción: "+esc(a.name):"Aún no eliges canción."))+'</p></div>';
- if(!a)return h;var r=a.r,v=veredictos(r),ic={ok:"✅",mal:"⚠️",muy:"❌"};
+ if(!a)return h;var r=a.r,v=veredictos(r),icv=ICV;
  h+='<h2>4. Resultado</h2><div class="card"><div class="met">'+[["LUFS integrado",r.lufs.toFixed(1)],["True Peak",r.tpDb.toFixed(1)+" dBTP"],["Dinámica (PLR)",r.plr.toFixed(1)+" dB"],["LUFS máx. (3 s)",r.stMax.toFixed(1)]].concat(r.corr!=null?[["Correlación",r.corr.toFixed(2)],["Ancho estéreo",f1(r.width)+" dB"]]:[]).map(function(m){return '<div><small>'+m[0]+'</small><b>'+m[1].replace(/-/g,"−")+'</b></div>'}).join("")+'</div>'+
- '<ol class="ver">'+v.map(function(x){return '<li><b>'+ic[x[0]]+' '+x[1]+'</b><span>'+x[2]+'</span></li>'}).join("")+'</ol>'+
+ '<ol class="ver">'+v.map(function(x){return '<li><b>'+icv[x[0]]+' '+x[1]+'</b><span>'+x[2]+'</span></li>'}).join("")+'</ol>'+
  '<p class="nota">'+(st.sg?"Comparado con "+esc(st.sg)+".":"Elige arriba género y subgénero para comparar con su referencia; mientras tanto uso −14 LUFS.")+' El balance tonal es orientativo: con una canción de referencia la comparación es mucho más precisa.</p></div>';
  h+='<h2>5. Volumen en el tiempo</h2><div class="card"><canvas id="cvSt" height="120" class="cv"></canvas><p class="nota">Línea punteada: tu objetivo. Si toda la canción está pegada arriba, no hay contraste entre partes suaves y fuertes.</p></div>';
  h+='<h2>6. Graves y agudos</h2><div class="card"><canvas id="cvBd" height="160" class="cv"></canvas><p class="nota">Barras doradas: tu mezcla. '+(b?"Barras grises: la referencia (igualada en volumen).":"Rayas: lo típico del género.")+'</p>';
@@ -780,18 +810,18 @@ var CURSO=[
 var CUR=ld("pm_curso",{done:{},ok:{}}),OIDO=ld("pm_oido",{best:{},xp:0});
 function lecs(){var a=[];CURSO.forEach(function(n){a=a.concat(n[1])});return a}
 function curHTML(){var all=lecs(),n=all.filter(function(l){return CUR.done[l.id]}).length,h='<h2>Tu progreso</h2><div class="card"><div class="bar"><i style="width:'+Math.round(n/all.length*100)+'%"></i></div><p class="nota">'+n+' de '+all.length+' lecciones · '+(OIDO.xp||0)+' puntos de oído</p></div>';
- h+='<h2>Curso</h2>'+CURSO.map(function(nv){return '<div class="card"><strong>'+nv[0]+'</strong><ol>'+nv[1].map(function(l){return '<li data-lec="'+l.id+'" tabindex="0" role="button"><b>'+(CUR.done[l.id]?"✅ ":"")+l.t+' ›</b><span>'+(l.au?"🎧 con ejemplo para escuchar · ":"")+l.q.length+' preguntas</span></li>'}).join("")+'</ol></div>'}).join("");
+ h+='<h2>Curso</h2>'+CURSO.map(function(nv){return '<div class="card"><strong>'+nv[0]+'</strong><ol>'+nv[1].map(function(l){return '<li data-lec="'+l.id+'" tabindex="0" role="button"><b>'+(CUR.done[l.id]?ICV.ok+" ":"")+l.t+' ›</b><span>'+(l.au?ic("audifonos","au")+" con ejemplo para escuchar · ":"")+l.q.length+' preguntas</span></li>'}).join("")+'</ol></div>'}).join("");
  h+='<h2>Entrena tu oído</h2>'+oidoHTML();return h}
 function abrirLec(id){var l=lecs().filter(function(x){return x.id==id})[0];if(!l)return;oirStop();
  var h='<button class="cerrar" data-close="1" aria-label="Cerrar">Cerrar ✕</button><h3 id="mdT">'+l.t+'</h3>'+l.p.map(function(x){return '<p>'+x+'</p>'}).join("");
  var o=l.au?{title:l.t,au:l.au}:null;if(o)h+=oirHTML(o).replace(/<p class="nota">[^<]*<\/p>/,'<p class="nota">'+l.pr+'</p>');
  if(l.go)h+='<p><button data-goto="'+l.go[0]+'">'+l.go[1]+' →</button></p>';
- h+='<strong>Preguntas</strong>'+l.q.map(function(q,i){var ok=CUR.ok[id+"_"+i];return '<div class="qz" id="qz'+i+'"><p>'+(i+1)+'. '+q[0]+'</p><div class="row">'+q[1].map(function(op,j){return '<button data-qz="'+id+'|'+i+'|'+j+'"'+(ok&&j==q[2]?' class="on"':'')+'>'+op+'</button>'}).join("")+'</div><p class="nota" id="qr'+i+'">'+(ok?"✅ Correcto":"")+'</p></div>'}).join("")+'<p class="nota" id="lecFin">'+(CUR.done[id]?"✅ Lección completada.":"Responde bien todas las preguntas para completarla.")+'</p>';
+ h+='<strong>Preguntas</strong>'+l.q.map(function(q,i){var ok=CUR.ok[id+"_"+i];return '<div class="qz" id="qz'+i+'"><p>'+(i+1)+'. '+q[0]+'</p><div class="row">'+q[1].map(function(op,j){return '<button data-qz="'+id+'|'+i+'|'+j+'"'+(ok&&j==q[2]?' class="on"':'')+'>'+op+'</button>'}).join("")+'</div><p class="nota" id="qr'+i+'">'+(ok?ICV.ok+" Correcto":"")+'</p></div>'}).join("")+'<p class="nota" id="lecFin">'+(CUR.done[id]?ICV.ok+" Lección completada.":"Responde bien todas las preguntas para completarla.")+'</p>';
  $("bx").innerHTML=h;$("md").classList.add("open");if(o)oirInit(o);$("bx").querySelector(".cerrar").focus()}
 function responder(v){var p=v.split("|"),id=p[0],i=+p[1],j=+p[2],l=lecs().filter(function(x){return x.id==id})[0],q=l.q[i],ok=j==q[2];
- $("qr"+i).textContent=ok?"✅ Correcto":"❌ No es esa. Vuelve a leer el texto de arriba e inténtalo otra vez.";
+ $("qr"+i).innerHTML=ok?ICV.ok+" Correcto":ICV.muy+" No es esa. Vuelve a leer el texto de arriba e inténtalo otra vez.";
  if(ok){CUR.ok[id+"_"+i]=1;$("qz"+i).querySelectorAll("button").forEach(function(b,k){b.className=k==j?"on":""})}
- if(l.q.every(function(_,k){return CUR.ok[id+"_"+k]})&&!CUR.done[id]){CUR.done[id]=1;$("lecFin").textContent="🎉 ¡Lección completada!"}sv("pm_curso",CUR)}
+ if(l.q.every(function(_,k){return CUR.ok[id+"_"+k]})&&!CUR.done[id]){CUR.done[id]=1;$("lecFin").innerHTML=ICV.ok+" ¡Lección completada!"}sv("pm_curso",CUR)}
 /* --- Entrenamiento de oído: 3 juegos con 3 niveles --- */
 var JUEGOS={frec:["Adivina la frecuencia","Escucha A (plano) y B (con una zona subida). ¿Qué zona se subió?"],comp:["¿Cuál está comprimido?","A y B suenan al mismo volumen, pero uno tiene compresión. ¿Cuál?"],vol:["¿Cuántos dB más fuerte?","B suena más fuerte que A. ¿Por cuántos dB?"]};
 var NIV=["Fácil","Medio","Difícil"];
@@ -817,28 +847,28 @@ function jgStop(){if(JG.srcs)JG.srcs.forEach(function(s){try{s.stop()}catch(e){}
 function jgPlay(){var c=actx(),r=JG.ron;if(!r){nuevaRonda();return}jgStop();var t=c.currentTime+.05;JG.gs={};JG.srcs=["a","b"].map(function(k){var s=c.createBufferSource(),g=c.createGain();s.buffer=r[k];s.loop=true;g.gain.value=(k=="a")==(JG.lado=="A")?1:0;s.connect(g);g.connect(c.destination);s.start(t);JG.gs[k]=g;return s});JG.play=true;var b=$("jPlay");if(b)b.textContent="■ Detener"}
 function jgLado(l){JG.lado=l;$("jA").className=l=="A"?"on":"";$("jB").className=l=="B"?"on":"";if(JG.gs){var t=AU.ctx.currentTime;JG.gs.a.gain.setTargetAtTime(l=="A"?1:0,t,.01);JG.gs.b.gain.setTargetAtTime(l=="B"?1:0,t,.01)}}
 function jgResp(i){var r=JG.ron;if(!r||JG.res)return;JG.tot++;var ok=i==r.ok;if(ok){JG.aci++;JG.racha++;OIDO.xp=(OIDO.xp||0)+[1,2,3][JG.n]}else JG.racha=0;var k=JG.j+JG.n;OIDO.best[k]=Math.max(OIDO.best[k]||0,JG.racha);sv("pm_oido",OIDO);
- JG.res=(ok?"✅ ¡Bien! ":"❌ Casi. ")+r.exp;render()}
+ JG.res=(ok?ICV.ok+" ¡Bien! ":ICV.muy+" Casi. ")+r.exp;render()}
 
 /* ===== FASE 5: PRUEBA TU NIVEL DE GRABACIÓN (micrófono) =====
  Graba 10 s: 2 s de silencio (ruido del cuarto) y 8 s tocando o cantando. No se escucha el micrófono en vivo
  (en iPhone llega con retraso y puede acoplarse): primero grabas y luego revisas. Nada se sube a internet. */
 var MIC={on:false,res:null,url:"",k:"",fase:"",t0:0,raf:0,stream:null,rec:null};
 function micRango(k){var c=CP[k],t=(c&&c[2])||"Pico −12 a −8 dBFS",m=t.replace(/−/g,"-").match(/(-?\d+)\s*a\s*(-?\d+)/);return m?[parseFloat(m[1]),parseFloat(m[2])]:[-12,-8]}
-function micHTML(ks){var k=MIC.k&&ks.indexOf(MIC.k)>=0?MIC.k:ks[0]||"voz";MIC.k=k;var r=MIC.res,rg=micRango(k),h='<div class="card mic"><div class="cardh"><span class="ico">🎙</span><div><strong>Prueba tu nivel de grabación</strong><small>10 segundos: 2 en silencio y 8 tocando o cantando. Te digo si tu ganancia está bien.</small></div></div>';
+function micHTML(ks){var k=MIC.k&&ks.indexOf(MIC.k)>=0?MIC.k:ks[0]||"voz";MIC.k=k;var r=MIC.res,rg=micRango(k),h='<div class="card mic"><div class="cardh"><span class="ico">'+ic("mic")+'</span><div><strong>Prueba tu nivel de grabación</strong><small>10 segundos: 2 en silencio y 8 tocando o cantando. Te digo si tu ganancia está bien.</small></div></div>';
  h+='<div class="row"><select id="micK" aria-label="Instrumento">'+(ks.length?ks:Object.keys(I)).map(function(x){return '<option value="'+x+'"'+(x==k?' selected':'')+'>'+I[x][0]+'</option>'}).join("")+'</select><button data-mic="1" class="cta">'+(MIC.on?"■ Detener":"● Probar 10 s")+'</button></div>';
  h+='<div class="vu"><i id="micBar"></i><span class="z" style="left:'+((rg[0]+60)/60*100)+'%;width:'+((rg[1]-rg[0])/60*100)+'%"></span></div><div class="vul"><span>−60</span><span>−36</span><span>−18</span><span>−6</span><span>0 dBFS</span></div>';
  h+='<p class="nota" id="micMsg">'+(MIC.fase||("Meta para "+I[k][0]+": picos entre "+rg[0]+" y "+rg[1]+" dBFS (zona dorada).").replace(/-/g,"−"))+'</p>';
- if(r){var ic={ok:"✅",mal:"⚠️",muy:"❌"};h+='<div class="met">'+[["Pico",r.pk.toFixed(1)+" dBFS"],["Promedio",r.rms.toFixed(1)+" dBFS"],["Ruido del cuarto",r.ruido.toFixed(1)+" dBFS"],["Señal / ruido",r.snr.toFixed(0)+" dB"]].map(function(m){return '<div><small>'+m[0]+'</small><b>'+m[1].replace(/-/g,"−")+'</b></div>'}).join("")+'</div><ol class="ver">'+r.v.map(function(x){return '<li><b>'+ic[x[0]]+' '+x[1]+'</b><span>'+x[2]+'</span></li>'}).join("")+'</ol>'+(MIC.url?'<audio controls src="'+MIC.url+'" style="width:100%"></audio>':'')}
+ if(r){var icv=ICV;h+='<div class="met">'+[["Pico",r.pk.toFixed(1)+" dBFS"],["Promedio",r.rms.toFixed(1)+" dBFS"],["Ruido del cuarto",r.ruido.toFixed(1)+" dBFS"],["Señal / ruido",r.snr.toFixed(0)+" dB"]].map(function(m){return '<div><small>'+m[0]+'</small><b>'+m[1].replace(/-/g,"−")+'</b></div>'}).join("")+'</div><ol class="ver">'+r.v.map(function(x){return '<li><b>'+icv[x[0]]+' '+x[1]+'</b><span>'+x[2]+'</span></li>'}).join("")+'</ol>'+(MIC.url?'<audio controls src="'+MIC.url+'" style="width:100%"></audio>':'')}
  h+='<details class="mas"><summary>¿Con qué micrófono mide?</summary><p class="nota">Mide el micrófono que el navegador esté usando. Si conectas tu interfaz al teléfono o a la computadora, mide la interfaz real; el micrófono interno del teléfono solo sirve como guía. Desactivamos el control automático de volumen para que la medida sea honesta.</p></details></div>';return h}
 async function micProbar(){if(MIC.on){micFin(true);return}var c=actx(),k=$("micK").value;MIC.k=k;MIC.res=null;if(MIC.url){URL.revokeObjectURL(MIC.url);MIC.url=""}
  try{MIC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){MIC.fase="No pude usar el micrófono. Revisa el permiso: en iPhone, Ajustes → Safari → Micrófono → Permitir (o el permiso del sitio en la barra de dirección).";render();return}
  var src=c.createMediaStreamSource(MIC.stream),an=c.createAnalyser();an.fftSize=2048;src.connect(an);MIC.an=an;MIC.src=src;MIC.on=true;MIC.d={sil:[],son:[],pk:0,clip:0};MIC.t0=performance.now();
  try{var ch=[];MIC.rec=new MediaRecorder(MIC.stream);MIC.rec.ondataavailable=function(e){if(e.data.size)ch.push(e.data)};MIC.rec.onstop=function(){if(ch.length){MIC.url=URL.createObjectURL(new Blob(ch,{type:ch[0].type}));render()}};MIC.rec.start()}catch(e){MIC.rec=null}
- MIC.fase="🤫 Silencio 2 segundos…";render();micLoop()}
+ MIC.fase="Silencio 2 segundos…";render();micLoop()}
 function micLoop(){if(!MIC.on)return;var d=new Float32Array(MIC.an.fftSize);MIC.an.getFloatTimeDomainData(d);var p=0,s=0;for(var i=0;i<d.length;i++){var a=Math.abs(d[i]);if(a>p)p=a;s+=d[i]*d[i];if(a>=.99)MIC.d.clip++}var r=Math.sqrt(s/d.length),t=(performance.now()-MIC.t0)/1000;
  if(t>.3&&t<2)MIC.d.sil.push(r);if(t>=2.3){MIC.d.son.push(r);if(p>MIC.d.pk)MIC.d.pk=p}
  var b=$("micBar"),pdb=20*Math.log10(Math.max(p,1e-6));if(b){b.style.width=Math.max(0,Math.min(100,(pdb+60)/60*100))+"%";b.className=pdb>-3?"rojo":pdb>-8?"amar":""}
- var m=$("micMsg"),f=t<2?"🤫 Silencio… "+(2-t).toFixed(0)+" s":"🎵 ¡Toca o canta como en la toma real! "+Math.max(0,10-t).toFixed(0)+" s";if(m&&m.textContent!=f)m.textContent=f;
+ var m=$("micMsg"),f=t<2?"Silencio… "+(2-t).toFixed(0)+" s":"¡Toca o canta como en la toma real! "+Math.max(0,10-t).toFixed(0)+" s";if(m&&m.textContent!=f)m.textContent=f;
  if(t>=10){micFin(false);return}MIC.raf=requestAnimationFrame(micLoop)}
 function micFin(cancel){MIC.on=false;cancelAnimationFrame(MIC.raf);try{MIC.src.disconnect()}catch(e){}if(MIC.rec&&MIC.rec.state!="inactive")try{MIC.rec.stop()}catch(e){}if(MIC.stream)MIC.stream.getTracks().forEach(function(t){t.stop()});
  if(cancel){MIC.fase="Prueba detenida.";render();return}

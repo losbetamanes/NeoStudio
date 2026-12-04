@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NeoStudio · Cadenas de mezcla para Ableton</title>
+<title>MixMasters · NeoStudio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 52'%3E%3Crect x='1' y='1' width='78' height='50' rx='5' fill='%23fff' stroke='%231d1d1b' stroke-width='3'/%3E%3Crect x='7' y='6' width='66' height='22' rx='3' fill='%230f766e'/%3E%3Crect x='20' y='31' width='40' height='15' rx='7' fill='%23f6f5f1' stroke='%231d1d1b' stroke-width='3'/%3E%3Ccircle cx='31' cy='38' r='4' fill='none' stroke='%231d1d1b' stroke-width='3'/%3E%3Ccircle cx='49' cy='38' r='4' fill='none' stroke='%231d1d1b' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#F2F3EF;--fg:#18262E;--card:#FFFFFF;--mut:#68777D;--ac:#2D6A86;--bd:#E0E4DF;--ok:#E3EEF3;--warm:#C8923A;--warm-soft:#F7EBD4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -55,34 +55,55 @@ button{background:transparent}
 button.on,button.on:hover{background:var(--ac)}
 .card,.box{border-radius:14px}
 #md{background:rgba(0,0,0,.65)}
+/* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
+.neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
+.neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
+main{padding-top:20px}
+.brand svg{width:56px;height:56px;flex:none;stroke:var(--ac);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+a{color:var(--warm)}
+/* Solo los pasos que abren detalle se ven tocables */
+li{cursor:default}li:hover b{color:inherit}
+li[data-r]{cursor:pointer}li[data-r]:hover b,li[data-r]:focus-visible b{color:var(--ac)}
+li[data-r] b::after{content:" ›";color:var(--mut);font-weight:400}
+.cerrar{float:right;margin:-8px -8px 0 12px;padding:6px 14px}
+.nota{font-size:.9rem;color:var(--mut);margin:.6em 0 0}
+.grab{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:8px;background:var(--ac);color:#14110a;font-weight:700;text-decoration:none}
 </style>
+<!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
+<style id="neo-sin-zoom">
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]),select,textarea{font-size:16px!important}}
+</style>
+<script id="neo-sin-zoom-js">
+(function(){var no=function(e){e.preventDefault()};
+["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});})();
+</script>
+<!-- NeoStudio: datos para instalarla como app (Compartir → Añadir a pantalla de inicio) -->
+<link rel="manifest" href="app-mixmasters.webmanifest">
+<link rel="apple-touch-icon" href="app-mixmasters-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MixMasters">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0c">
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </head>
 <body>
+<a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <main>
 <div class="brand">
-<svg viewBox="0 0 80 52" width="84" height="55" role="img" aria-label="Logo NeoStudio: cassette de cinta">
-<rect x="1.5" y="1.5" width="77" height="49" rx="5" fill="var(--card)" stroke="var(--fg)" stroke-width="2.5"/>
-<rect x="7" y="6" width="66" height="22" rx="3" fill="var(--ac)"/>
-<rect x="7" y="6" width="66" height="5" fill="#e8593c"/>
-<rect x="7" y="11" width="66" height="3" fill="#f2b632"/>
-<rect x="12" y="17" width="56" height="7" rx="1.5" fill="var(--card)"/>
-<path d="M16 20.5h22" stroke="var(--fg)" stroke-width="1.5" stroke-linecap="round"/>
-<rect x="20" y="31" width="40" height="15" rx="7.5" fill="var(--bg)" stroke="var(--fg)" stroke-width="2.5"/>
-<circle cx="31" cy="38.5" r="4.2" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
-<circle cx="49" cy="38.5" r="4.2" fill="none" stroke="var(--fg)" stroke-width="2.5"/>
-<path d="M31 34.3v8.4M26.8 38.5h8.4M49 34.3v8.4M44.8 38.5h8.4" stroke="var(--fg)" stroke-width="1.2"/>
-<circle cx="6" cy="46" r="1.6" fill="var(--fg)"/><circle cx="74" cy="46" r="1.6" fill="var(--fg)"/>
-</svg>
-<div><h1>NeoStudio</h1><p class="s tag">Cadenas de mezcla para Ableton</p></div>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v5M5 12v9M12 3v11M12 18v3M19 3v3M19 10v11M3 10h4M10 16h4M17 8h4"/></svg>
+<div><h1>MixMasters</h1><p class="s tag">Aprende cadena de efectos, mezcla, mastering y captura</p></div>
 </div>
-<p class="s">Elige una etapa (captura, mezcla o mastering). Toca cualquier plugin para ver sus valores, qué hace, un comentario de ingenieros y un tutorial en español.</p>
+<p class="s">Elige una etapa (captura, mezcla o mastering). Toca cualquier paso marcado con › para ver sus valores (en Ableton, Waves o FabFilter), qué hace, un comentario de ingenieros y un tutorial en español.</p>
 <h2>1. Etapa</h2><div class="row" id="stg"></div>
 <div id="app"></div>
 <h2>Presets</h2>
 <div class="row"><input id="pn" placeholder="Nombre del preset"><button id="sv">Guardar</button><select id="ps"></select><button id="ld">Cargar</button><button id="dl">Borrar</button></div>
 <p><small>Valores de partida (promedio ≈ −18 dBFS RMS por pista, picos −12 a −6 dBFS, master con picos ≈ −6 dBFS antes del limitador). Ajusta siempre de oído. Las citas de ingenieros son paráfrasis con su fuente; donde no pude verificar la fuente directa, se indica.</small></p>
 </main>
-<div id="md"><div class="box" id="bx"></div></div>
+<div id="md"><div class="box" id="bx" role="dialog" aria-modal="true" aria-labelledby="mdT"></div></div>
 <script>
 /* ===== CÓMO EXTENDER =====
  I  = instrumentos: [nombre, pico, HPF Hz, EQ (bandas separadas por coma), ratio, attack ms, release ms, reducción dB, comp Waves, estilo Pro-C 2, saturación, envíos [A,B,C,D] dB (0 = sin envío), de-esser 1/0, multipista 1/0]
@@ -189,25 +210,6 @@ var EXS=["Da espacio corto y brillante sin alejar la fuente. El pre-delay separa
 "Crea profundidad larga para vientos y cuerdas. Por su cola larga, filtra graves y agudos para que no cubra la voz.",
 "Añade eco rítmico que acompaña el tempo sin embarrar: el filtro quita graves y brillo excesivo del eco.",
 "Mezcla una copia muy comprimida bajo la señal seca para ganar cuerpo y energía sin perder los transitorios del original."];
-var B=[["Bus de voces (voz + coros)",
-"Glue Compressor 2:1, Attack 10 ms, Release Auto, 1–2 dB.",
-"SSL G-Master Buss Compressor, 2:1, 1–2 dB.",
-"Pro-C 2 Style Bus, 2:1, 1–2 dB. Picos −12 a −6 dBFS."],
-["Bus de instrumentos / vientos",
-"Glue Compressor 2:1, 1–2 dB; EQ Eight −2 dB en 2–3 kHz para abrir espacio a la voz.",
-"SSL G-Master Buss Compressor 2:1; Q10 −2 dB en 2–3 kHz.",
-"Pro-C 2 Style Bus 2:1; Pro-Q 3 −2 dB en 2–3 kHz. Picos −12 a −6 dBFS."],
-["Bus de percusión / batería",
-"Drum Buss: Drive 20–30 %, Crunch bajo, Transients +10 %; Glue 4:1, 2–3 dB.",
-"SSL G-Master Buss Compressor 4:1, 2–3 dB.",
-"Pro-C 2 Style Punch 4:1, 2–3 dB. Picos −12 a −6 dBFS."]];
-var EXB=["Une voz y coros para que respiren como un solo elemento y se mantengan estables.",
-"Pega instrumentos entre sí y deja el hueco de 2–3 kHz libre para que la voz destaque.",
-"Une la percusión y le da golpe; la compresión rápida resalta el ataque."];
-var M=["EQ Eight: pasa-altos 25 Hz, ajustes de ±1 dB; Glue Compressor 1.5:1, Attack 30 ms, 1–2 dB; Utility Bass Mono bajo 120 Hz; Limiter Ceiling −1 dB.",
-"Renaissance EQ / Q10 ±1 dB; SSL G-Master Buss Compressor 1.5:1, 1–2 dB; L2 o L3 con Ceiling −1 dB.",
-"Pro-Q 3 (±1 dB, pasa-altos 25 Hz); Pro-MB ±1–2 dB por banda; Pro-C 2 Style Bus 1.5:1; Pro-L 2 con True Peak y Ceiling −1 dBFS."];
-var EXM="Pulido final: correcciones mínimas, pegamento suave y un limitador para llegar al nivel de referencia sin pasar de −1 dBFS True Peak.";
 var st={s:"",md:"",g:"",sg:"",sel:{},cnt:{},m:"a"},reg=[];
 /* ===== CAPTURA: micrófonos y datos por instrumento ===== */
 var MI={sm58:["Shure SM58","dinámico cardioide"],ksm44a:["Shure KSM44A","condensador de diafragma grande, multipatrón"],at2050:["Audio-Technica AT2050","condensador multipatrón"],sm57:["Shure SM57","dinámico cardioide"],sm7b:["Shure SM7B","dinámico cardioide, pide mucha ganancia"],re20:["Electro-Voice RE20","dinámico de diafragma grande"],md421:["Sennheiser MD 421","dinámico cardioide"],beta52a:["Shure Beta 52A","dinámico para bombo"],d112:["AKG D112","dinámico para bombo y bajo"],e604:["Sennheiser e604","dinámico compacto para toms y percusión"],e906:["Sennheiser e906","dinámico supercardioide"],beta57a:["Shure Beta 57A","dinámico supercardioide"],sm81:["Shure SM81","condensador de diafragma pequeño"],km184:["Neumann KM 184","condensador de diafragma pequeño"],c451:["AKG C451","condensador de diafragma pequeño"],nt5:["Røde NT5","condensador de diafragma pequeño"],c414:["AKG C414","condensador de diafragma grande, multipatrón"],u87:["Neumann U87","condensador de diafragma grande, multipatrón"],nt1:["Røde NT1","condensador cardioide, muy silencioso"],at4050:["Audio-Technica AT4050","condensador multipatrón de diafragma grande"],at2035:["Audio-Technica AT2035","condensador cardioide de diafragma grande"],r121:["Royer R-121","cinta, figura en 8"],e835:["Sennheiser e835","dinámico cardioide"]};
@@ -251,8 +253,9 @@ latina:["+1 dB en 60–80 Hz si falta peso; cuida la claridad de la percusión y
 rock:["−1 dB en 300 Hz si hay turbiedad; +0.5 dB en 3 kHz","2 dB","3–5 dB","Acepta algo más de limitación, cuidando caja y voz."],
 pop:["+1 dB en shelf desde 10 kHz; graves en mono bajo 120 Hz","1–2 dB","3–4 dB","Voz al frente y brillo controlado."],
 elec:["Sub controlado: pasa-altos 25 Hz y graves en mono bajo 120 Hz","1–2 dB","4–6 dB","Kick y sub definen el nivel: evita distorsión en el limitador."]};
-var PL=[["Spotify","−14 LUFS","−1 dBTP (algunas guías sugieren −2)"],["Apple Music","−16 LUFS","−1 dBTP"],["YouTube","−14 LUFS","−1 dBTP"],["Tidal","−14 LUFS","−1 dBTP"],["Amazon Music","−14 LUFS","−1 dBTP"],["SoundCloud","−14 LUFS","−1 dBTP"]];
+var PL=[["Spotify","−14 LUFS","−1 dBTP (algunas guías sugieren −2)"],["Apple Music","−16 LUFS","−1 dBTP"],["YouTube","−14 LUFS","−1 dBTP"],["Tidal","−14 LUFS","−1 dBTP"],["Amazon Music","−14 LUFS","−1 dBTP"],["SoundCloud","no normaliza (suena tal como lo subes)","−1 dBTP"]];
 function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function pans(n){return n==2?"L30 / R30":n==3?"L40 / C / R40":"L50 / L20 / R20 / R50"}
@@ -300,13 +303,14 @@ if(m=="a")o.splice(2,0,["Utility","g",[P("Bass Mono","activado bajo 120 Hz")],"G
 o.push([lm[0],"ms",lm[1],"Limitación de "+t[2]+": "+t[3]]);
 return o.map(function(x){return {title:x[0]+" · Mastering "+G[g][0],n:x[0],q:x[1],v:x[2],t:x[2].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:x[3],y:(m=="a"?"Ableton Live ":"")+x[0]}})}
 function reg1(o){reg.push(o);return reg.length-1}
-function li(p){return '<li data-r="'+reg1(p)+'"><b>'+p.n+'</b><span>'+p.t+'</span></li>'}
+function li(p){return '<li data-r="'+reg1(p)+'" tabindex="0" role="button"><b>'+p.n+'</b><span>'+p.t+'</span></li>'}
 function sends(k){var a=I[k][11],r=[];for(var i=0;i<4;i++)if(a[i])r.push('<span class="sd">'+LAB[i]+' '+String(a[i]).replace("-","−")+' dB</span>');return r.length?r.join(""):'<span class="sd">Sin envíos</span>'}
-function open(i){var o=reg[i],h='<h3>'+o.title+'</h3><p class="s">Toca fuera del recuadro o presiona Esc para cerrar.</p><strong>Valores</strong>'+o.v.map(function(p){return '<div class="pr"><span>'+p[0]+'</span><span>'+p[1]+(p[2]!=null?'<div class="bar"><i style="width:'+Math.min(100,p[2]/p[3]*100)+'%"></i></div>':'')+'</span></div>'}).join('')+'<strong>Qué hace aquí</strong><p>'+o.x+'</p>';
+function open(i){var o=reg[i],h='<button class="cerrar" data-close="1" aria-label="Cerrar">Cerrar ✕</button><h3 id="mdT">'+o.title+'</h3><strong>Valores</strong>'+o.v.map(function(p){return '<div class="pr"><span>'+p[0]+'</span><span>'+p[1]+(p[2]!=null?'<div class="bar"><i style="width:'+Math.min(100,p[2]/p[3]*100)+'%"></i></div>':'')+'</span></div>'}).join('')+'<strong>Qué hace aquí</strong><p>'+o.x+'</p>';
 var q=Q[o.q];if(q)h+='<div class="q"><strong>'+q[0]+'</strong><br>'+q[1]+'<small><a href="'+q[2]+'" target="_blank" rel="noopener">Ver fuente</a></small></div>';
 if(o.y)h+='<p><a href="'+yt(o.y)+'" target="_blank" rel="noopener">▶ Buscar tutorial en español de '+o.n+' en YouTube</a></p>';
-var nk="pm_note_"+o.title;h+='<strong>Mis notas</strong><textarea id="nt" placeholder="Anota tus ajustes finales...">'+(ld(nk,"")||"")+'</textarea>';
-$("bx").innerHTML=h;$("md").classList.add("open");$("nt").oninput=function(){sv(nk,this.value)}}
+var nk="pm_note_"+o.title;h+='<strong>Mis notas</strong><textarea id="nt" placeholder="Anota tus ajustes finales...">'+esc(ld(nk,"")||"")+'</textarea>';
+$("bx").innerHTML=h;$("md").classList.add("open");$("nt").oninput=function(){sv(nk,this.value)};$("bx").querySelector(".cerrar").focus()}
+var vuelta=null;function cerrar(){$("md").classList.remove("open");if(vuelta&&vuelta.focus)vuelta.focus()}
 function bt(a,v,l,on){return '<button data-'+a+'="'+v+'" class="'+(on?'on':'')+'">'+l+'</button>'}
 function tabs(){return '<div class="row">'+[["a","Ableton nativo"],["w","Waves"],["f","FabFilter"]].map(function(t){return bt("m",t[0],t[1],st.m==t[0])}).join("")+'</div>'}
 function render(){reg=[];var h="",s=st.s;
@@ -333,17 +337,17 @@ h+=act.length?act.map(function(k){var c=CP[k],ct=CT[CAT[k]];
 var fx=["sm58","ksm44a","at2050"].map(function(id,j){return '<li><b>'+MI[id][0]+'</b><span>'+MI[id][1]+' · '+ct[j]+'</span></li>'}).join("");
 var ex3=c[4].map(function(id){return '<li><b>'+MI[id][0]+'</b><span>'+MI[id][1]+'</span></li>'}).join("");
 return '<div class="card"><strong>'+I[k][0]+'</strong><br><span class="lv">'+(c[2]||LVD)+'</span><p><b>Distancia:</b> '+c[0]+'<br><b>Ubicación:</b> '+c[1]+'<br><b>Consejo:</b> '+c[3]+'</p>'+(c[4].length?'<p><strong>Micrófonos pedidos</strong></p><ol>'+fx+'</ol><p><strong>5 micrófonos más aptos</strong></p><ol>'+ex3+'</ol>':'<p><b>Micrófonos:</b> no aplica (línea directa).</p>')+'</div>'}).join(""):'<div class="empty">Selecciona instrumentos.</div>';
-h+='<div class="card"><strong>Antes de grabar</strong><p class="s">Ajusta la ganancia del preamp para que los picos queden entre −12 y −8 dBFS (promedio ≈ −18 dBFS RMS). Graba a 24 bits y 48 kHz, sin compresión ni limitador, deja 5 s de silencio para captar el ruido del cuarto y usa filtro anti-pop en voces. Son puntos de partida: mueve el micrófono y escucha antes de grabar la toma final.</p></div>'}}}
+h+='<div class="card"><strong>Antes de grabar</strong><p class="s">Ajusta la ganancia del preamp para que los picos queden entre −12 y −8 dBFS (promedio ≈ −18 dBFS RMS). Graba a 24 bits y 48 kHz, sin compresión ni limitador, deja 5 s de silencio para captar el ruido del cuarto y usa filtro anti-pop en voces. Son puntos de partida: mueve el micrófono y escucha antes de grabar la toma final.</p><a class="grab" href="grabadora.html">🎙 Grabar ahora en tu Grabadora</a></div>'}}}
 if(s=="mas"){gsel(2);
 if(st.g)h+='<h2>4. Plugins</h2>'+tabs();
-if(st.g){var mm=mast(st.m,st.g);h+='<h2>5. Cadena de mastering · '+G[st.g][0]+'</h2><div class="card">'+(cur?'<span class="lv">Referencia '+st.sg+': '+String(cur[1]).replace("-","−")+' LUFS · True Peak −1 dBTP</span>':'')+'<p class="s">Antes del limitador, la mezcla llega con picos ≈ −6 dBFS y el fader master en 0 dB. Se ajusta por género, no por instrumento.</p><ol>'+mm.map(li).join("")+'</ol></div>';
-h+='<h2>6. Publicar en plataformas</h2><div class="card"><ol>'+PL.map(function(p){return '<li><b>'+p[0]+'</b><span>'+p[1]+' integrado · '+p[2]+'</span></li>'}).join("")+'</ol><p class="s">Recomendación: un solo master a −14 LUFS y −1 dBTP cubre casi todas; Apple Music lo baja un poco. Si tu estilo es más fuerte, la plataforma lo baja: masteriza para sonar bien tras la normalización. Entrega en WAV sin comprimir (24 bits, la misma frecuencia de muestreo de tu sesión) y revisa LUFS y True Peak con un medidor. Valores de 2026; verifícalos en cada plataforma. <a href="https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026" target="_blank" rel="noopener">Fuente</a></p></div>'}}
+if(st.g){var mm=mast(st.m,st.g);h+='<h2>5. Cadena de mastering · '+G[st.g][0]+'</h2><div class="card">'+(cur?'<span class="lv">Referencia '+st.sg+': '+String(cur[1]).replace("-","−")+' LUFS · True Peak −1 dBTP</span>':'')+'<p class="nota"><b>¿Por qué dos números?</b> La referencia del género dice qué tan fuerte suelen masterizarse esas canciones. Spotify, YouTube y las demás igual bajan todo a ≈ −14 LUFS al reproducir: si masterizas más fuerte, no suenas más fuerte allí, solo pierdes dinámica. Si dudas, apunta a −14 LUFS.</p><p class="s">Antes del limitador, la mezcla llega con picos ≈ −6 dBFS y el fader master en 0 dB. Se ajusta por género, no por instrumento.</p><ol>'+mm.map(li).join("")+'</ol></div>';
+h+='<h2>6. Publicar en plataformas</h2><div class="card"><ol>'+PL.map(function(p){return '<li><b>'+p[0]+'</b><span>'+p[1]+(/LUFS/.test(p[1])?' integrado':'')+' · '+p[2]+'</span></li>'}).join("")+'</ol><p class="s">Recomendación: un solo master a −14 LUFS y −1 dBTP cubre casi todas; Apple Music lo baja un poco. Si tu estilo es más fuerte, la plataforma lo baja: masteriza para sonar bien tras la normalización. Entrega en WAV sin comprimir (24 bits, la misma frecuencia de muestreo de tu sesión) y revisa LUFS y True Peak con un medidor. Valores de 2026; verifícalos en cada plataforma. <a href="https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026" target="_blank" rel="noopener">Fuente</a></p></div>'}}
 $("app").innerHTML=h;
-var p=ld("pm_presets",{});$("ps").innerHTML=Object.keys(p).map(function(n){return '<option>'+n+'</option>'}).join("")||'<option value="">Sin presets</option>';
+var p=ld("pm_presets",{});$("ps").innerHTML=Object.keys(p).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join("")||'<option value="">Sin presets</option>';
 sv("pm_state",st)}
 document.addEventListener("click",function(e){
-if(e.target.id=="md"){$("md").classList.remove("open");return}
-var el=e.target.closest("[data-r]");if(el&&!e.target.closest("button")){open(+el.dataset.r);return}
+if(e.target.id=="md"||e.target.closest("[data-close]")){cerrar();return}
+var el=e.target.closest("[data-r]");if(el&&!e.target.closest("button")){vuelta=el;open(+el.dataset.r);return}
 var b=e.target.closest("button");if(!b)return;var d=b.dataset;
 if(d.st){st.s=d.st;if(d.st=="mas"){st.g="";st.sg=""}}
 if(d.md){st.md=d.md;st.sel={};st.cnt={};st.g="";st.sg=""}
@@ -359,7 +363,8 @@ if(b.id=="sv"){var n=$("pn").value.trim();if(!n)return;var p=ld("pm_presets",{})
 if(b.id=="ld"){var q=ld("pm_presets",{})[$("ps").value];if(q&&q.s!==undefined)st=q}
 if(b.id=="dl"){var r=ld("pm_presets",{});delete r[$("ps").value];sv("pm_presets",r)}
 render()});
-document.addEventListener("keydown",function(e){if(e.key=="Escape")$("md").classList.remove("open")});
+document.addEventListener("keydown",function(e){if(e.key=="Escape"&&$("md").classList.contains("open")){cerrar();return}
+var el=e.target.closest&&e.target.closest("li[data-r]");if(el&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=el;open(+el.dataset.r)}});
 var old=ld("pm_state",null);if(old&&old.s!==undefined&&(!old.g||G[old.g])&&(!old.sg||(old.g&&G[old.g][1][old.sg])))st=old;
 render();
 </script>

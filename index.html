@@ -323,7 +323,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <script>
 /* ===== Tus herramientas, ordenadas por categoría =====
    PARA AGREGAR UNA HERRAMIENTA NUEVA: copia una línea de MODULOS y cambia
-     c     = categoría (crear, escenario, negocio o promo)
+     c     = categoría (crear, escenario, negocio, promo o librerias)
      corto = nombre corto que va debajo del ícono
      n     = nombre completo,  d = qué hace (una frase)
      h     = archivo que abre (por ejemplo "nueva.html")
@@ -334,7 +334,8 @@ const CATEGORIAS = [
   {id:"crear",     n:"Crear",              d:"Escribe, graba y prepara tu contenido."},
   {id:"escenario", n:"Ensayo y escenario", d:"Practica y prepara tus shows."},
   {id:"negocio",   n:"Negocio y derechos", d:"Tus obras, splits y contratos."},
-  {id:"promo",     n:"Promoción",          d:"Muéstrate y conecta con tu público."}
+  {id:"promo",     n:"Promoción",          d:"Muéstrate y conecta con tu público."},
+  {id:"librerias", n:"Librerías",          d:"Aprende a grabar, mezclar y masterizar."}
 ];
 const MODULOS = [
   {c:"crear",     corto:"Canción",    n:"Crear canción", d:"Escribe letras, ideas y borradores de tus canciones.", h:"songs.html", i:"cancion"},
@@ -349,12 +350,14 @@ const MODULOS = [
   {c:"promo",     corto:"Mi página",  n:"Construir página", d:"Crea tu página de artista en segundos.", h:"web.html", i:"paginas"},
   {c:"promo",     corto:"Enlaces",    n:"Acortar enlaces", d:"Enlaces cortos para tus historias y redes.", h:"links.html", i:"link"},
   {c:"promo",     corto:"Mensajes",   n:"Gestor de mensajes", d:"Escribe por WhatsApp a tus contactos, por grupos.", h:"wp.html", i:"mensaje"},
+  {c:"librerias", corto:"MixMasters", n:"MixMasters", d:"Aprende cadenas de efectos, mezcla, mastering y captura.", h:"MixMaster.html", i:"mezcla", nuevo:true},
   {c:"promo",     corto:"Artistas",   n:"Mis artistas", d:"Elige un artista de tu lista.", h:"Artistas", i:"artista", lista:true}
 ];
 const ICONOS = {
   afinador:'<path d="M9 3v8a3 3 0 0 0 6 0V3M12 14v7M8 21h8"/>',
   cancion:'<path d="M3 21l1.3-4.6 9.9-9.9a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8l-9.9 9.9zM12.5 8.5l3 3M19.5 2v4M17.5 4h4M14.5 20v1M17.5 18v5M20.5 19.5v2"/>',
   sample:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM10 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10 12.01h.01M18 8v4a8 8 0 0 1-1.07 4"/>',
+  mezcla:'<path d="M5 3v5M5 12v9M12 3v11M12 18v3M19 3v3M19 10v11M3 10h4M10 16h4M17 8h4"/>',
   libros:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5l3 .8-3.5 14.7-3-.8z"/>',
   artista:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6"/>',
   obra:'<path d="M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM19 16a3 3 0 11-6 0 3 3 0 016 0z"/>',

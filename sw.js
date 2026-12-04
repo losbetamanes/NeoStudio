@@ -2,11 +2,11 @@
    Antes: guardaba index.html y nunca lo volvía a pedir, así que se veían versiones viejas.
    Ahora: siempre pide la versión nueva a internet; solo usa la copia guardada si no hay conexión.
    Si cambias este archivo, sube también el número de VERSION. */
-const VERSION = 'neo-v4';
+const VERSION = 'neo-v5';
 /* Todas las herramientas, para que cada app instalada abra aunque no haya internet. */
 const BASICOS = ['./', './index.html', './calendar.html', './web.html', './links.html', './obras.html',
   './contratos.html', './stagesplot.html', './contenido.html', './songs.html', './grabadora.html',
-  './neotune.html', './playlist.html', './wp.html', './neo-ia.js', './neo-respaldo.js', './neo-nube.js'];
+  './neotune.html', './playlist.html', './wp.html', './MixMaster.html', './neo-ia.js', './neo-respaldo.js', './neo-nube.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => Promise.all(BASICOS.map(u => c.add(u).catch(() => {})))).catch(() => {}));

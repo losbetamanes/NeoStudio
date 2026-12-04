@@ -57,7 +57,15 @@ input[type=url]{border-radius:8px;background:#0e0e11}
 .neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
 .neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
 .neo-titulo{margin:0 0 18px;font:800 clamp(30px,7vw,52px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.04em;color:var(--ink,#f3efe6)}
+
+/* ===== Nube del estudio y modo solo lectura ===== */
+.nube{font-size:.85rem;color:#9b978d;margin:4px 0 10px}
+.roi{display:none;margin:0 0 12px;padding:8px 12px;border:1px solid #d9a441;border-radius:10px;color:#d9a441;font-size:.9rem}
+body.ro .roi{display:block}
+body.ro .rw{display:none!important}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="neo-nube.js"></script>
 <!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
 <style id="neo-sin-zoom">
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -90,6 +98,8 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
   <div class="streak"><b id="racha">0</b><span>días seguidos</span></div>
 </header>
 <div class="bar"><i id="barra"></i></div>
+<p class="nube" id="nst"></p>
+<p class="roi">Solo lectura: estos son los links de playlist del estudio. Tu racha y lo que marcas como escuchado se guardan solo en este equipo.</p>
 <p class="hint" id="aviso"></p>
 <section id="lista"></section>
 
@@ -120,7 +130,18 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dk=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const $=id=>document.getElementById(id);
 const today=()=>dk();
-const active=()=>PLAT.filter(p=>(S.links[p.id]||'').trim());
+/* Nube del estudio: los editores comparten los links ("playlists", visible para la banda).
+   Lo escuchado, la racha y el temporizador se quedan en cada equipo. */
+let RO=false,NL=null,pushT=null;
+const L=id=>((RO&&NL?NL[id]:S.links[id])||'');
+const active=()=>PLAT.filter(p=>L(p.id).trim());
+function subir(){if(NeoNube.rol()!=="editor")return;clearTimeout(pushT);NeoNube.estado("sync");
+ pushT=setTimeout(async()=>{if(!await NeoNube.guardar("playlists","banda",()=>({links:S.links})))setTimeout(subir,15000)},800)}
+async function bajar(){try{const d=await NeoNube.leer("playlists"),nube=d&&d.data&&d.data.links;
+ if(RO){NL=nube||{};render();NeoNube.estado("ro");return}
+ if(nube){const a=JSON.stringify(nube),b=JSON.stringify(S.links);if(a!==b){Object.assign(S.links,nube);save()}NeoNube.estado("ok");render()}
+ else subir()
+}catch(e){NeoNube.estado(navigator.onLine?"err":"offline",e&&e.message)}}
 const isDone=(id,d)=>(S.done[id]||[]).includes(d);
 
 function streak(){
@@ -137,7 +158,7 @@ function render(){
   $('fecha').textContent=new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
   const list=$('lista');list.innerHTML='';
   PLAT.forEach(p=>{
-    const link=(S.links[p.id]||'').trim(),done=link&&isDone(p.id,d);
+    const link=L(p.id).trim(),done=link&&isDone(p.id,d);
     const el=document.createElement('div');
     el.className='card'+(done?' done':'');el.style.setProperty('--c',p.c);
     el.innerHTML=`<div class="top"><span class="name">${p.n}</span>
@@ -145,7 +166,8 @@ function render(){
       <div class="row"><input type="url" placeholder="Pega aquí el link de tu playlist en ${p.n}" value="${link.replace(/"/g,'&quot;')}">
       <a class="btn" target="_blank" rel="noopener" href="${link||'#'}" aria-disabled="${link?'false':'true'}">Abrir playlist</a></div>`;
     const inp=el.querySelector('input[type=url]');
-    inp.addEventListener('change',()=>{S.links[p.id]=inp.value.trim();save();render()});
+    inp.readOnly=RO;
+    inp.addEventListener('change',()=>{if(RO)return;S.links[p.id]=inp.value.trim();save();subir();render()});
     el.querySelector('input[type=checkbox]').addEventListener('change',e=>{
       const a=S.done[p.id]||(S.done[p.id]=[]);
       const i=a.indexOf(d);
@@ -183,6 +205,8 @@ $('rs').onclick=()=>{
 };
 
 render();
+NeoNube.iniciar({estado:$('nst'),alCambiarRol:r=>{RO=r==="lector";document.body.classList.toggle("ro",RO);return bajar()},alCambiarNube:k=>{if(k==="playlists")bajar()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NeoNube.rol())bajar()});
 setInterval(()=>{if($('fecha').dataset.d!==today()){$('fecha').dataset.d=today();render()}},60000);
 </script>
 </body>

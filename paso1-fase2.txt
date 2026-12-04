@@ -1,0 +1,65 @@
+-- =====================================================================
+-- NeoStudio · Fase 2: calendario y playlists en la nube
+-- Pega TODO este bloque en Supabase → SQL Editor → New query → Run.
+-- Se puede correr más de una vez sin dañar nada.
+-- Necesita que la fase 1 ya esté hecha (usa is_member e is_editor).
+-- =====================================================================
+
+-- 1) Una sola tabla para guardar los datos de varias herramientas.
+--    vis = 'banda'   → lo ven editores y lectores (músicos)
+--    vis = 'privado' → solo lo ven los editores
+create table if not exists public.neo_docs (
+  key        text primary key,
+  vis        text not null default 'privado' check (vis in ('banda', 'privado')),
+  data       jsonb not null default '{}'::jsonb,
+  rev        integer not null default 1,
+  updated_at timestamptz not null default now(),
+  updated_by uuid
+);
+
+-- 2) Cada vez que alguien guarda, se anota la hora y quién fue.
+create or replace function public.neo_docs_touch()
+returns trigger
+language plpgsql
+set search_path to ''
+as $$
+begin
+  new.updated_at := now();
+  new.updated_by := auth.uid();
+  return new;
+end
+$$;
+
+drop trigger if exists neo_docs_touch on public.neo_docs;
+create trigger neo_docs_touch before insert or update on public.neo_docs
+  for each row execute function public.neo_docs_touch();
+
+-- 3) Reglas: editores ven y cambian todo; lectores solo VEN lo marcado 'banda'.
+alter table public.neo_docs enable row level security;
+
+drop policy if exists neo_docs_read   on public.neo_docs;
+drop policy if exists neo_docs_insert on public.neo_docs;
+drop policy if exists neo_docs_update on public.neo_docs;
+drop policy if exists neo_docs_delete on public.neo_docs;
+create policy neo_docs_read   on public.neo_docs for select to authenticated
+  using (public.is_editor() or (vis = 'banda' and public.is_member()));
+create policy neo_docs_insert on public.neo_docs for insert to authenticated
+  with check (public.is_editor());
+create policy neo_docs_update on public.neo_docs for update to authenticated
+  using (public.is_editor()) with check (public.is_editor());
+create policy neo_docs_delete on public.neo_docs for delete to authenticated
+  using (public.is_editor());
+
+revoke all on public.neo_docs from anon;
+grant select, insert, update, delete on public.neo_docs to authenticated;
+
+-- 4) Avisos en vivo: cuando un editor guarda, los demás equipos se actualizan solos.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'neo_docs') then
+    alter publication supabase_realtime add table public.neo_docs;
+  end if;
+end
+$$;

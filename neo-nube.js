@@ -60,11 +60,11 @@
       btn.disabled = true; msg.textContent = "Verificando…";
       var r = await unirse(c, v.querySelector("#neo-lnm").value.trim());
       btn.disabled = false;
-      if (r) { cod.value = ""; v.classList.remove("on"); await entrar(r); }
+      if (r) { cod.value = ""; v.classList.remove("on"); try { localStorage.removeItem("neo_sin_estudio"); } catch (e) { } await entrar(r); }
       else msg.textContent = "Código incorrecto, o demasiados intentos. Espera unos minutos.";
     };
     cod.onkeydown = function (e) { if (e.key === "Enter") btn.click(); };
-    v.querySelector("#neo-lskip").onclick = function () { v.classList.remove("on"); };
+    v.querySelector("#neo-lskip").onclick = function () { v.classList.remove("on"); try { localStorage.setItem("neo_sin_estudio", "1"); } catch (e) { } };
     return v;
   }
   function abrirVentana() {
@@ -140,7 +140,14 @@
     } catch (e) { estado(navigator.onLine ? "err" : "offline", e && e.message); return; }
     var r = await miRol();
     if (r === null) { try { r = localStorage.getItem("neo_rol") || null; } catch (e) { } if (!r) { estado(navigator.onLine ? "err" : "offline"); return; } }
-    if (r) await entrar(r); else { estado("loc"); try { localStorage.removeItem("neo_rol"); } catch (e) { } }
+    if (r) await entrar(r);
+    else {
+      estado("loc");
+      var saltar = false;
+      try { localStorage.removeItem("neo_rol"); saltar = localStorage.getItem("neo_sin_estudio") === "1"; } catch (e) { }
+      // Si este equipo todavía no entró al estudio, muestra la ventana (salvo que hayan elegido "solo en este equipo").
+      if (!saltar) abrirVentana();
+    }
   }
 
   window.NeoNube = {

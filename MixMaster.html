@@ -72,6 +72,9 @@ li[data-r] b::after{content:" ›";color:var(--mut);font-weight:400}
 .oir input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--ac)}
 .oir canvas{width:100%;height:80px;display:block;margin-top:8px;background:#0e0e11;border-radius:8px}
 .grm{display:inline-block;width:120px;height:8px;border-radius:99px;background:var(--bd);vertical-align:middle;overflow:hidden}.grm i{display:block;height:100%;background:var(--warm);margin-left:auto}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}.met div{background:#0e0e11;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}.met small{display:block;font-size:.8rem}.met b{font-size:1.35rem}
+ol.ver li{padding-left:0}ol.ver li::before{display:none}
+.cv{width:100%;display:block;background:#0e0e11;border-radius:8px}
 .grab{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:8px;background:var(--ac);color:#14110a;font-weight:700;text-decoration:none}
 </style>
 <!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
@@ -320,7 +323,7 @@ var vuelta=null;function cerrar(){oirStop();$("md").classList.remove("open");if(
 function bt(a,v,l,on){return '<button data-'+a+'="'+v+'" class="'+(on?'on':'')+'">'+l+'</button>'}
 function tabs(){return '<div class="row">'+[["a","Ableton nativo"],["w","Waves"],["f","FabFilter"]].map(function(t){return bt("m",t[0],t[1],st.m==t[0])}).join("")+'</div>'}
 function render(){reg=[];var h="",s=st.s;
-$("stg").innerHTML=[["cap","Captura de audio"],["mix","Mezcla"],["mas","Mastering"]].map(function(t){return bt("st",t[0],t[1],s==t[0])}).join("");
+$("stg").innerHTML=[["cap","Captura de audio"],["mix","Mezcla"],["mas","Mastering"],["ana","Analizar mi mezcla"]].map(function(t){return bt("st",t[0],t[1],s==t[0])}).join("");
 var sgs=st.g?G[st.g][1]:{},cur=st.sg&&sgs[st.sg];
 function gsel(n){h+='<h2>'+n+'. Género</h2><div class="row">'+Object.keys(G).map(function(g){return bt("g",g,G[g][0],st.g==g)}).join("")+'</div><h2>'+(n+1)+'. Subgénero</h2><div class="row">'+(st.g?Object.keys(sgs).map(function(x){return bt("s",x,x,st.sg==x)}).join(""):'<span class="s">Primero elige un género.</span>')+'</div><p class="s">'+(cur?cur[2]:"")+'</p>'}
 if(!s)h='<p class="s">Elige una etapa para comenzar.</p>';
@@ -344,18 +347,21 @@ var fx=["sm58","ksm44a","at2050"].map(function(id,j){return '<li><b>'+MI[id][0]+
 var ex3=c[4].map(function(id){return '<li><b>'+MI[id][0]+'</b><span>'+MI[id][1]+'</span></li>'}).join("");
 return '<div class="card"><strong>'+I[k][0]+'</strong><br><span class="lv">'+(c[2]||LVD)+'</span><p><b>Distancia:</b> '+c[0]+'<br><b>Ubicación:</b> '+c[1]+'<br><b>Consejo:</b> '+c[3]+'</p>'+(c[4].length?'<p><strong>Micrófonos pedidos</strong></p><ol>'+fx+'</ol><p><strong>5 micrófonos más aptos</strong></p><ol>'+ex3+'</ol>':'<p><b>Micrófonos:</b> no aplica (línea directa).</p>')+'</div>'}).join(""):'<div class="empty">Selecciona instrumentos.</div>';
 h+='<div class="card"><strong>Antes de grabar</strong><p class="s">Ajusta la ganancia del preamp para que los picos queden entre −12 y −8 dBFS (promedio ≈ −18 dBFS RMS). Graba a 24 bits y 48 kHz, sin compresión ni limitador, deja 5 s de silencio para captar el ruido del cuarto y usa filtro anti-pop en voces. Son puntos de partida: mueve el micrófono y escucha antes de grabar la toma final.</p><a class="grab" href="grabadora.html">🎙 Grabar ahora en tu Grabadora</a></div>'}}}
+if(s=="ana"){h+='<p class="s">Sube tu canción terminada y te digo en palabras simples qué está bien y qué corregir, comparado con tu género y con Spotify.</p>';gsel(2);h+=anaHTML()}
 if(s=="mas"){gsel(2);
 if(st.g)h+='<h2>4. Plugins</h2>'+tabs();
 if(st.g){var mm=mast(st.m,st.g);h+='<h2>5. Cadena de mastering · '+G[st.g][0]+'</h2><div class="card">'+(cur?'<span class="lv">Referencia '+st.sg+': '+String(cur[1]).replace("-","−")+' LUFS · True Peak −1 dBTP</span>':'')+'<p class="nota"><b>¿Por qué dos números?</b> La referencia del género dice qué tan fuerte suelen masterizarse esas canciones. Spotify, YouTube y las demás igual bajan todo a ≈ −14 LUFS al reproducir: si masterizas más fuerte, no suenas más fuerte allí, solo pierdes dinámica. Si dudas, apunta a −14 LUFS.</p><p class="s">Antes del limitador, la mezcla llega con picos ≈ −6 dBFS y el fader master en 0 dB. Se ajusta por género, no por instrumento.</p><ol>'+mm.map(li).join("")+'</ol></div>';
 h+='<h2>6. Publicar en plataformas</h2><div class="card"><ol>'+PL.map(function(p){return '<li><b>'+p[0]+'</b><span>'+p[1]+(/LUFS/.test(p[1])?' integrado':'')+' · '+p[2]+'</span></li>'}).join("")+'</ol><p class="s">Recomendación: un solo master a −14 LUFS y −1 dBTP cubre casi todas; Apple Music lo baja un poco. Si tu estilo es más fuerte, la plataforma lo baja: masteriza para sonar bien tras la normalización. Entrega en WAV sin comprimir (24 bits, la misma frecuencia de muestreo de tu sesión) y revisa LUFS y True Peak con un medidor. Valores de 2026; verifícalos en cada plataforma. <a href="https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026" target="_blank" rel="noopener">Fuente</a></p></div>'}}
 $("app").innerHTML=h;
 var p=ld("pm_presets",{});$("ps").innerHTML=Object.keys(p).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join("")||'<option value="">Sin presets</option>';
-sv("pm_state",st)}
+sv("pm_state",st);if(s=="ana")anaPost()}
 document.addEventListener("click",function(e){
 if(e.target.id=="md"||e.target.closest("[data-close]")){cerrar();return}
 var el=e.target.closest("[data-r]");if(el&&!e.target.closest("button")){vuelta=el;open(+el.dataset.r);return}
 var b=e.target.closest("button");if(!b)return;var d=b.dataset;
-if(d.st){st.s=d.st;if(d.st=="mas"){st.g="";st.sg=""}}
+if(d.ana){$(d.ana=="mia"?"fMia":"fRef").click();return}
+if(d.ab){anaAB(d.ab);return}
+if(d.st){if(st.s=="ana"&&d.st!="ana"&&ANA.srcs)anaAB("stop");st.s=d.st;if(d.st=="mas"||d.st=="ana"){st.g="";st.sg=""}}
 if(d.md){st.md=d.md;st.sel={};st.cnt={};st.g="";st.sg=""}
 if(d.g){st.g=d.g;st.sg="";if(st.s!="mas"){st.sel={};st.cnt={}}}
 if(d.s){st.sg=d.s;if(st.s!="mas"){st.sel={};st.cnt={};G[st.g][1][d.s][0].split(" ").forEach(function(k){st.sel[k]=1})}}
@@ -465,6 +471,87 @@ function oirInit(o){oirStop();AU.o=o;AU.con=false;
  $("aSrc").onchange=function(){if(this.value=="user"&&!AU.user){$("aFile").click();return}if(AU.play)oirPlay()};
  $("aExa").onchange=function(){AU.exa=this.checked;if(AU.play)oirPlay()};if($("aIg"))$("aIg").onchange=function(){AU.ig=this.checked};
  $("aFile").onchange=function(){var f=this.files[0];if(!f)return;var c=actx(),e=$("aGr");e.textContent="Cargando "+f.name+"…";var rd=new FileReader();rd.onload=function(){c.decodeAudioData(rd.result,function(b){AU.user=b;AU.userName=f.name;var op=$("aSrc").querySelector('[value=user]');op.textContent="Tu canción: "+f.name;$("aSrc").value="user";e.textContent="Listo: toca Reproducir.";if(AU.play)oirPlay()},function(){e.textContent="No pude leer ese archivo. Prueba con un MP3, M4A o WAV."})};rd.readAsArrayBuffer(f)}}
+
+/* ===== FASE 3: ANALIZAR MI MEZCLA =====
+ Sube tu canción (y si quieres una canción de referencia) y se mide aquí mismo, sin subir nada a internet:
+ volumen LUFS (norma ITU BS.1770), True Peak, dinámica, estéreo, graves en mono, saturación digital y balance tonal. */
+var ANA={mia:null,ref:null,busy:"",ab:null};
+var BANDS=[["Sub",20,60],["Graves",60,250],["Medios graves",250,500],["Medios",500,2000],["Presencia",2000,6000],["Aire",6000,20000]];
+var TGT={def:[2,5,2,0,-5,-12],elec:[5,7,2,0,-5,-11],urb:[5,7,2,0,-5,-11]};
+var PLAT=[["Spotify",-14],["Apple Music",-16],["YouTube",-14],["Tidal",-14],["Amazon Music",-14],["Deezer",-15]];
+function kf(fs){var o=[],K,a0;
+ (function(){var G=3.99984385397,Q=.7071752369554193,fc=1681.9744509555319,Vh=Math.pow(10,G/20),Vb=Math.pow(Vh,.4996667741545416);K=Math.tan(Math.PI*fc/fs);a0=1+K/Q+K*K;o.push([(Vh+Vb*K/Q+K*K)/a0,2*(K*K-Vh)/a0,(Vh-Vb*K/Q+K*K)/a0,2*(K*K-1)/a0,(1-K/Q+K*K)/a0])})();
+ (function(){var Q=.5003270373238773,fc=38.13547087602444;K=Math.tan(Math.PI*fc/fs);a0=1+K/Q+K*K;o.push([1,-2,1,2*(K*K-1)/a0,(1-K/Q+K*K)/a0])})();return o}
+function bqRun(x,k){var y=new Float32Array(x.length),x1=0,x2=0,y1=0,y2=0,b0=k[0],b1=k[1],b2=k[2],a1=k[3],a2=k[4];for(var i=0;i<x.length;i++){var v=x[i],r=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=r;y[i]=r}return y}
+function fft(re,im){var n=re.length;for(var i=1,j=0;i<n;i++){var b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){var t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(var len=2;len<=n;len<<=1){var a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a);for(i=0;i<n;i+=len){var cr=1,ci=0;for(j=0;j<len/2;j++){var u=i+j,v=u+len/2,tr=re[v]*cr-im[v]*ci,ti=re[v]*ci+im[v]*cr;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti;var nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}}
+function db(x){return 10*Math.log10(Math.max(x,1e-20))}
+function pausa(){return new Promise(function(r){setTimeout(r,0)})}
+async function analizar(buf,msg){var fs=buf.sampleRate,nc=Math.min(2,buf.numberOfChannels),ch=[],n=buf.length,K=kf(fs),r={dur:n/fs,fs:fs,nc:buf.numberOfChannels};
+ for(var c=0;c<nc;c++)ch.push(buf.getChannelData(c));
+ msg("Midiendo el volumen (LUFS)…");await pausa();
+ var bl=Math.round(fs*.1),nb=Math.floor(n/bl),ms=new Float64Array(nb);
+ for(c=0;c<nc;c++){var y=bqRun(bqRun(ch[c],K[0]),K[1]);for(var b=0;b<nb;b++){var s=0,o=b*bl;for(var i=0;i<bl;i++)s+=y[o+i]*y[o+i];ms[b]+=s/bl}await pausa()}
+ var blk=[];for(b=0;b+4<=nb;b++)blk.push((ms[b]+ms[b+1]+ms[b+2]+ms[b+3])/4);
+ function L(m){return -.691+db(m)}
+ var g1=blk.filter(function(m){return L(m)>-70}),m1=g1.reduce(function(a,b){return a+b},0)/Math.max(1,g1.length),rel=L(m1)-10,g2=g1.filter(function(m){return L(m)>rel});
+ r.lufs=g2.length?L(g2.reduce(function(a,b){return a+b},0)/g2.length):-70;
+ r.st=[];for(b=0;b+30<=nb;b+=5){var s3=0;for(i=0;i<30;i++)s3+=ms[b+i];r.st.push(L(s3/30))}r.stMax=r.st.length?Math.max.apply(null,r.st):r.lufs;
+ msg("Buscando picos y saturación…");await pausa();
+ var T=16,ker=[.25,.5,.75].map(function(f){var k=[];for(var t=-T+1;t<=T;t++){var x=t-f,w=.5+.5*Math.cos(Math.PI*x/T);k.push((x==0?1:Math.sin(Math.PI*x)/(Math.PI*x))*w)}return k});
+ r.peak=0;r.tp=0;r.clip=0;
+ for(c=0;c<nc;c++){var d=ch[c],p=0,run=0;for(i=0;i<n;i++){var a=Math.abs(d[i]);if(a>p)p=a;if(a>=.9999){run++;if(run==4)r.clip++}else run=0}r.peak=Math.max(r.peak,p);
+  var tp=p,lim=p*.7;for(i=T;i<n-T;i++){if(Math.abs(d[i])<lim&&Math.abs(d[i+1])<lim)continue;for(var q=0;q<3;q++){var kk=ker[q],v=0;for(var t2=0;t2<2*T;t2++)v+=d[i-T+1+t2]*kk[t2];v=Math.abs(v);if(v>tp)tp=v}}r.tp=Math.max(r.tp,tp);await pausa()}
+ r.peakDb=20*Math.log10(Math.max(r.peak,1e-9));r.tpDb=20*Math.log10(Math.max(r.tp,1e-9));r.plr=r.tpDb-r.lufs;
+ if(nc==2){msg("Revisando el estéreo…");await pausa();var l=ch[0],rr=ch[1],sl=0,sr=0,slr=0,mm=0,ss=0,lm=0,ls=0,al=Math.exp(-2*Math.PI*120/fs);
+  for(i=0;i<n;i++){var a1=l[i],b1=rr[i];sl+=a1*a1;sr+=b1*b1;slr+=a1*b1;var M=(a1+b1)/2,S=(a1-b1)/2;mm+=M*M;ss+=S*S;lm=lm*al+(1-al)*M;ls=ls*al+(1-al)*S;r._lm=(r._lm||0)+lm*lm;r._ls=(r._ls||0)+ls*ls}
+  r.corr=slr/Math.sqrt(Math.max(sl*sr,1e-20));r.bal=db(sl)-db(sr);r.width=db(ss)-db(mm);r.lowSide=db(r._ls)-db(r._lm)}
+ msg("Midiendo el balance de graves y agudos…");await pausa();
+ var N=4096,re=new Float64Array(N),im=new Float64Array(N),win=new Float64Array(N),acc=new Float64Array(BANDS.length),fr=0;for(i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+ var hop=Math.max(N,Math.floor((n-N)/300));for(var st0=0;st0+N<n;st0+=hop){var e=0;for(i=0;i<N;i++){var m0=0;for(c=0;c<nc;c++)m0+=ch[c][st0+i];m0/=nc;re[i]=m0*win[i];im[i]=0;e+=m0*m0}if(e/N<1e-5)continue;fft(re,im);fr++;
+  BANDS.forEach(function(B,k){var i0=Math.ceil(B[1]*N/fs),i1=Math.min(N/2,Math.floor(B[2]*N/fs)),s=0;for(var j=i0;j<=i1;j++)s+=re[j]*re[j]+im[j]*im[j];acc[k]+=s})}
+ var oct=BANDS.map(function(B,k){return db(acc[k]/Math.max(1,fr))-10*Math.log10(Math.log2(Math.min(B[2],fs/2)/B[1]))});r.bands=oct.map(function(v){return v-oct[3]});
+ return r}
+function tgtDe(){var g=st.g;return g=="elec"?TGT.elec:(st.sg&&/Urbano|Reggaetón|Dancehall/.test(st.sg))?TGT.urb:TGT.def}
+function lufsObj(){var sgs=st.g?G[st.g][1]:{},cur=st.sg&&sgs[st.sg];return cur?cur[1]:-14}
+function f1(x){return (x>0?"+":"")+x.toFixed(1).replace("-","−")}
+function veredictos(r){var o=[],tg=lufsObj(),d=r.lufs-tg,minP=st.g=="elec"?5:7;
+ o.push(Math.abs(d)<=1.5?["ok","Volumen","Estás en "+r.lufs.toFixed(1).replace("-","−")+" LUFS, cerca de la referencia ("+String(tg).replace("-","−")+" LUFS). Bien."]:d>1.5?["mal","Volumen","Estás "+d.toFixed(1)+" dB más fuerte que la referencia ("+String(tg).replace("-","−")+" LUFS). No ganas nada en Spotify: te lo bajan y pierdes dinámica. Baja un poco la ganancia del limitador."]:["mal","Volumen","Estás "+(-d).toFixed(1)+" dB por debajo de la referencia ("+String(tg).replace("-","−")+" LUFS). Sube la ganancia del limitador poco a poco."]);
+ o.push(r.tpDb<=-1?["ok","Picos (True Peak)",r.tpDb.toFixed(1).replace("-","−")+" dBTP: seguro para Spotify y Apple."]:r.tpDb<=0?["mal","Picos (True Peak)",r.tpDb.toFixed(1).replace("-","−")+" dBTP: muy cerca de 0. Al convertir a MP3/AAC puede distorsionar. Pon el techo del limitador en −1 dB y activa True Peak."]:["muy","Picos (True Peak)","+"+r.tpDb.toFixed(1)+" dBTP: pasa de 0 entre muestras. Va a distorsionar en streaming. Techo del limitador a −1 dB con True Peak."]);
+ if(r.clip)o.push(["muy","Saturación digital","Encontré "+r.clip+" tramos recortados (la onda tocó el techo). Se oye como crujidos. Baja el master o revisa qué pista llega a 0 dB."]);
+ o.push(r.plr>=minP?["ok","Dinámica",r.plr.toFixed(1)+" dB entre picos y volumen medio: respira bien."]:["mal","Dinámica","Solo "+r.plr.toFixed(1)+" dB entre picos y volumen medio: está aplastada. Quita 1–2 dB de limitación o de compresión del bus."]);
+ if(r.corr!=null){o.push(r.corr<0?["muy","Fase estéreo","Correlación "+r.corr.toFixed(2)+": izquierda y derecha se cancelan. En un celular (mono) se perderá parte de la mezcla. Revisa micrófonos dobles, ensanchadores o una pista con la fase invertida."]:r.corr<.2?["mal","Fase estéreo","Correlación "+r.corr.toFixed(2)+": muy abierta; puede sonar hueca en mono. Revisa los ensanchadores."]:["ok","Fase estéreo","Correlación "+r.corr.toFixed(2)+": suena bien también en mono."]);
+  o.push(r.lowSide>-12?["mal","Graves en mono","Los graves tienen mucho estéreo ("+f1(r.lowSide)+" dB). Pon Utility → Bass Mono bajo 120 Hz en el master."]:["ok","Graves en mono","Los graves están centrados. Bien."]);
+  if(Math.abs(r.bal)>1.5)o.push(["mal","Balance","El lado "+(r.bal>0?"izquierdo":"derecho")+" suena "+Math.abs(r.bal).toFixed(1)+" dB más fuerte. Revisa los paneos."])}
+ var tg2=tgtDe(),cons=[["Sub","Revisa el sub/808 y el bombo; pasa-altos en lo que no necesita graves.","Sube 1–2 dB en 40–60 Hz en el bajo o el bombo."],["Graves","Baja 1–2 dB en 100–250 Hz en el bajo o en el bus de instrumentos.","Sube el bajo o 1–2 dB en 80–120 Hz."],["Medios graves","Suena turbia: baja 1–3 dB en 250–400 Hz en guitarras, teclados y voces.","Suena delgada: menos pasa-altos o +1 dB en 200–300 Hz."],["Medios",""],["Presencia","Suena áspera: baja 1–2 dB en 2–5 kHz o usa de-esser en la voz.","Suena opaca o lejana: +1–2 dB en 3–5 kHz en la voz."],["Aire","Suena chillona: baja el shelf de agudos o el de-esser.","Le falta brillo: +1 dB en shelf desde 10 kHz."]];
+ r.bands.forEach(function(v,k){if(k==3)return;var dd=v-tg2[k];if(dd>4)o.push(["mal",BANDS[k][0]+" (tonal)",BANDS[k][0]+" "+dd.toFixed(1)+" dB por encima de lo típico. "+cons[k][1]]);else if(dd<-4)o.push(["mal",BANDS[k][0]+" (tonal)",BANDS[k][0]+" "+(-dd).toFixed(1)+" dB por debajo de lo típico. "+cons[k][2]])});
+ return o}
+function anaHTML(){var a=ANA.mia,b=ANA.ref,h='<h2>3. Tu mezcla</h2><div class="card"><p class="s">Elige tu canción terminada (WAV, MP3 o M4A). Se analiza aquí mismo, no se sube a internet. Opcional: una canción profesional parecida como referencia.</p><div class="row"><button data-ana="mia">'+(a?"Cambiar mi canción":"Elegir mi canción")+'</button><button data-ana="ref">'+(b?"Cambiar referencia":"Elegir referencia (opcional)")+'</button></div><input type="file" id="fMia" accept="audio/*" hidden><input type="file" id="fRef" accept="audio/*" hidden><p class="nota" id="anaMsg">'+(ANA.busy||(a?"Tu canción: "+esc(a.name):"Aún no eliges canción."))+'</p></div>';
+ if(!a)return h;var r=a.r,v=veredictos(r),ic={ok:"✅",mal:"⚠️",muy:"❌"};
+ h+='<h2>4. Resultado</h2><div class="card"><div class="met">'+[["LUFS integrado",r.lufs.toFixed(1)],["True Peak",r.tpDb.toFixed(1)+" dBTP"],["Dinámica (PLR)",r.plr.toFixed(1)+" dB"],["LUFS máx. (3 s)",r.stMax.toFixed(1)]].concat(r.corr!=null?[["Correlación",r.corr.toFixed(2)],["Ancho estéreo",f1(r.width)+" dB"]]:[]).map(function(m){return '<div><small>'+m[0]+'</small><b>'+m[1].replace(/-/g,"−")+'</b></div>'}).join("")+'</div>'+
+ '<ol class="ver">'+v.map(function(x){return '<li><b>'+ic[x[0]]+' '+x[1]+'</b><span>'+x[2]+'</span></li>'}).join("")+'</ol>'+
+ '<p class="nota">'+(st.sg?"Comparado con "+esc(st.sg)+".":"Elige arriba género y subgénero para comparar con su referencia; mientras tanto uso −14 LUFS.")+' El balance tonal es orientativo: con una canción de referencia la comparación es mucho más precisa.</p></div>';
+ h+='<h2>5. Volumen en el tiempo</h2><div class="card"><canvas id="cvSt" height="120" class="cv"></canvas><p class="nota">Línea punteada: tu objetivo. Si toda la canción está pegada arriba, no hay contraste entre partes suaves y fuertes.</p></div>';
+ h+='<h2>6. Graves y agudos</h2><div class="card"><canvas id="cvBd" height="160" class="cv"></canvas><p class="nota">Barras doradas: tu mezcla. '+(b?"Barras grises: la referencia (igualada en volumen).":"Rayas: lo típico del género.")+'</p>';
+ if(b){var rb=b.r;h+='<ol class="ver">'+BANDS.map(function(B,k){if(k==3)return "";var dd=r.bands[k]-rb.bands[k];return Math.abs(dd)<2?"":'<li><b>'+B[0]+'</b><span>Tu mezcla tiene '+f1(dd)+' dB '+(dd>0?"más":"menos")+' que la referencia en '+B[1]+'–'+(B[2]>=1000?B[2]/1000+" k":B[2]+" ")+'Hz.</span></li>'}).join("")+'</ol><p class="nota">Referencia: '+esc(b.name)+' · '+rb.lufs.toFixed(1).replace("-","−")+' LUFS · True Peak '+rb.tpDb.toFixed(1).replace("-","−")+' dBTP · Dinámica '+rb.plr.toFixed(1)+' dB.</p>'}
+ h+='</div>';
+ h+='<h2>7. Escuchar y comparar</h2><div class="card"><p class="s">Los dos se igualan a −14 LUFS para que compares el sonido, como lo haría Spotify.</p><div class="row"><button data-ab="mia" class="'+(ANA.ab=="mia"?"on":"")+'">▶ Mi mezcla</button>'+(b?'<button data-ab="ref" class="'+(ANA.ab=="ref"?"on":"")+'">▶ Referencia</button>':'')+'<button data-ab="stop">■ Detener</button></div></div>';
+ h+='<h2>8. Qué harán las plataformas</h2><div class="card"><ol class="ver">'+PLAT.map(function(p){var d=p[1]-r.lufs;return '<li><b>'+p[0]+' ('+String(p[1]).replace("-","−")+' LUFS)</b><span>'+(d<-.5?"La baja "+(-d).toFixed(1)+" dB.":d>.5?"Suena "+d.toFixed(1)+" dB más bajo que el resto (algunas plataformas la suben, otras no).":"Casi sin cambio.")+'</span></li>'}).join("")+'<li><b>SoundCloud</b><span>No normaliza: suena tal como la subes.</span></li></ol></div>';
+ return h}
+function anaPost(){var a=ANA.mia;if(!a)return;var tg=lufsObj();
+ var c=$("cvSt");if(c){var dpr=window.devicePixelRatio||1,w=c.clientWidth*dpr,h=120*dpr,x=c.getContext("2d"),s=a.r.st;c.width=w;c.height=h;var lo=Math.min(tg-12,Math.min.apply(null,s.concat([tg]))),hi=Math.max(tg+4,Math.max.apply(null,s.concat([tg]))+2);function Y(v){return h-(Math.max(lo,v)-lo)/(hi-lo)*h}
+  x.strokeStyle="#9b978d";x.setLineDash([6*dpr,6*dpr]);x.beginPath();x.moveTo(0,Y(tg));x.lineTo(w,Y(tg));x.stroke();x.setLineDash([]);x.strokeStyle="#d9a441";x.lineWidth=2*dpr;x.beginPath();s.forEach(function(v,i){var X=i/(Math.max(1,s.length-1))*w;i?x.lineTo(X,Y(v)):x.moveTo(X,Y(v))});x.stroke();
+  x.fillStyle="#9b978d";x.font=(11*dpr)+"px sans-serif";x.fillText(String(tg).replace("-","−")+" LUFS",4*dpr,Y(tg)-4*dpr);x.fillText(Math.floor(a.r.dur/60)+":"+("0"+Math.floor(a.r.dur%60)).slice(-2),w-34*dpr,h-4*dpr)}
+ var c2=$("cvBd");if(c2){var dpr2=window.devicePixelRatio||1,w2=c2.clientWidth*dpr2,h2=160*dpr2,y2=c2.getContext("2d");c2.width=w2;c2.height=h2;var cmp=ANA.ref?ANA.ref.r.bands:tgtDe(),nB=BANDS.length,bw=w2/nB;function Y2(v){return h2*.45-v*h2/40}
+  y2.strokeStyle="#2b2b31";y2.beginPath();y2.moveTo(0,Y2(0));y2.lineTo(w2,Y2(0));y2.stroke();
+  BANDS.forEach(function(B,k){var x0=k*bw,v=a.r.bands[k],r0=cmp[k];y2.fillStyle=ANA.ref?"#6b675f":"rgba(155,151,141,.35)";y2.fillRect(x0+bw*.52,Math.min(Y2(0),Y2(r0)),bw*.3,Math.abs(Y2(r0)-Y2(0))||1);y2.fillStyle="#d9a441";y2.fillRect(x0+bw*.18,Math.min(Y2(0),Y2(v)),bw*.3,Math.abs(Y2(v)-Y2(0))||1);
+   y2.fillStyle="#9b978d";y2.font=(10*dpr2)+"px sans-serif";y2.textAlign="center";y2.fillText(["Sub","Graves","M. graves","Medios","Presencia","Aire"][k],x0+bw/2,h2-6*dpr2)})}}
+function anaCargar(cual,f){var c=actx();ANA.busy="Leyendo "+f.name+"…";render();var rd=new FileReader();
+ rd.onload=function(){c.decodeAudioData(rd.result,function(b){analizar(b,function(m){ANA.busy=m;var e=$("anaMsg");if(e)e.textContent=m}).then(function(r){ANA[cual]={name:f.name,buf:b,r:r};ANA.busy="";render()})},function(){ANA.busy="No pude leer "+f.name+". Prueba con WAV, MP3 o M4A.";render()})};
+ rd.onerror=function(){ANA.busy="No pude abrir el archivo.";render()};rd.readAsArrayBuffer(f)}
+function anaAB(w){var c=actx();if(ANA.srcs){ANA.srcs.forEach(function(s){try{s.stop()}catch(e){}});ANA.srcs=null}if(w=="stop"){ANA.ab=null;render();return}
+ var ks=["mia","ref"].filter(function(k){return ANA[k]}),gs={};ANA.srcs=ks.map(function(k){var s=c.createBufferSource(),g=c.createGain();s.buffer=ANA[k].buf;s.loop=true;g.gain.value=k==w?dbg(Math.min(12,-14-ANA[k].r.lufs)):0;s.connect(g);g.connect(c.destination);s.start();return s});ANA.ab=w;render()}
+document.addEventListener("change",function(e){if(e.target.id=="fMia"||e.target.id=="fRef"){var f=e.target.files[0];if(f)anaCargar(e.target.id=="fMia"?"mia":"ref",f)}});
 
 var old=ld("pm_state",null);if(old&&old.s!==undefined&&(!old.g||G[old.g])&&(!old.sg||(old.g&&G[old.g][1][old.sg])))st=old;
 render();

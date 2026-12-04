@@ -111,6 +111,36 @@ textarea{border-radius:8px;background:#0e0e11}
 .dia.sel.nota::after{background:#14110a}
 dialog::backdrop{background:rgba(0,0,0,.65)}
 
+/* ===== Logo NS y reloj ===== */
+header{padding-top:20px}
+.hero{padding-top:18px!important}
+.logo{display:inline-flex;align-items:center;gap:5px;font-weight:400;font-size:22px;letter-spacing:.04em;color:var(--ink);line-height:1}
+.logo{border:0;background:transparent;padding:4px 6px;margin-left:-6px;font-family:inherit;cursor:pointer}
+.logo svg{width:15px;height:15px;color:var(--accent)}
+.fecha{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.reloj{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reloj svg{width:26px;height:26px}
+.reloj .rc{fill:#0e0e11;stroke:var(--accent);stroke-width:2}
+.reloj .rm{stroke:var(--accent);stroke-width:2;stroke-linecap:round}
+.reloj .rmc{stroke:var(--muted);stroke-width:1.2;opacity:.6}
+.reloj line{stroke-linecap:round;transform-origin:20px 20px}
+.reloj .rh{stroke:var(--ink);stroke-width:3}
+.reloj .rn{stroke:var(--ink);stroke-width:2}
+.reloj .rs{stroke:var(--warm);stroke-width:1.1}
+.reloj .rp{fill:var(--warm)}
+@media (max-width:520px){.fecha{gap:8px;flex-wrap:nowrap;font-size:14px}.reloj{padding:3px 10px 3px 4px;gap:6px;font-size:14px}.reloj svg{width:26px;height:26px}}
+
+/* ===== Huevo de pascua: toca la NS ===== */
+#show{position:fixed;inset:0;z-index:200;pointer-events:none;opacity:0;transition:opacity .4s;overflow:hidden;background:radial-gradient(ellipse 70% 55% at 50% 38%,rgba(240,195,106,.26),rgba(10,10,12,.93) 55%,rgba(10,10,12,.97))}
+#show.on{opacity:1}
+#show .cruz{position:absolute;left:50%;top:38%;width:96px;height:96px;margin:-48px 0 0 -48px;color:var(--warm);filter:drop-shadow(0 0 18px rgba(240,195,106,.7));animation:giro 1.9s cubic-bezier(.3,.1,.2,1) both}
+@keyframes giro{0%{transform:scale(.2) rotate(0);opacity:0}25%{opacity:1}100%{transform:scale(1) rotate(720deg)}}
+#show .nota{position:absolute;bottom:-40px;color:var(--warm);font-size:28px;text-shadow:0 0 12px rgba(240,195,106,.6);animation:sube linear forwards}
+@keyframes sube{0%{transform:translateY(0) translateX(0) rotate(-10deg);opacity:0}12%{opacity:1}100%{transform:translateY(-112vh) translateX(var(--dx)) rotate(14deg);opacity:0}}
+#show .frase{text-shadow:0 2px 14px #000;position:absolute;left:0;right:0;top:calc(38% + 74px);text-align:center;padding:0 28px;color:var(--ink);font-size:19px;font-weight:700;letter-spacing:-.01em;opacity:0;animation:aparece .5s .9s both}
+@keyframes aparece{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#show .cruz{animation:none}#show .nota{display:none}}
+
 /* ===== Inicio por categorías (botones grandes, estilo app) ===== */
 .hero{padding:44px 0 8px}
 .hoy-sec .sec-head,.cat .sec-head{margin-bottom:4px}
@@ -188,12 +218,11 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <body>
 <div class="wrap">
   <header>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
-    NEOstudio
+    <button type="button" class="logo" id="logoNS" aria-label="NeoStudio">NS<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></button>
   </header>
 
   <section class="hero">
-    <p class="fecha" id="fecha"></p>
+    <p class="fecha"><span id="fecha"></span><span class="reloj" aria-label="Hora actual"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" class="rc"/><g class="rm"><path d="M20 4v3M36 20h-3M20 36v-3M4 20h3"/><path d="M28 6.1l-.8 1.4M33.9 12l-1.4.8M33.9 28l-1.4-.8M28 33.9l-.8-1.4M12 33.9l.8-1.4M6.1 28l1.4-.8M6.1 12l1.4.8M12 6.1l.8 1.4" class="rmc"/></g><line x1="20" y1="20" x2="20" y2="11" class="rh" id="rH"/><line x1="20" y1="20" x2="20" y2="7.5" class="rn" id="rN"/><line x1="20" y1="23.5" x2="20" y2="6" class="rs" id="rS"/><circle cx="20" cy="20" r="1.8" class="rp"/></svg><span id="hora"></span></span></p>
     <h1 id="saludo"></h1>
     <p class="sub">¿Por dónde empezamos?</p>
     <p class="nube" id="nst"></p>
@@ -357,6 +386,14 @@ const hoyClave=clave(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
 /* ===== Encabezado ===== */
 const h=hoy.getHours();
 function saludar(){const nm=load("hub_nombre","");document.getElementById("saludo").textContent=(h<12?"Buenos días":h<19?"Buenas tardes":"Buenas noches")+(nm?", "+nm:"")+".";}saludar();
+(function reloj(){
+  const d=new Date(),hh=d.getHours(),mm=d.getMinutes(),ss=d.getSeconds();
+  document.getElementById("rH").style.transform="rotate("+((hh%12)*30+mm*.5)+"deg)";
+  document.getElementById("rN").style.transform="rotate("+(mm*6+ss*.1)+"deg)";
+  document.getElementById("rS").style.transform="rotate("+(ss*6)+"deg)";
+  document.getElementById("hora").textContent=d.toLocaleTimeString("es-CO",{hour:"numeric",minute:"2-digit"}).replace(/\s?([ap])\.\s?m\./i,function(m,x){return " "+x.toLowerCase()+"m"});
+  setTimeout(reloj,1000-d.getMilliseconds());
+})();
 document.getElementById("fecha").textContent=cap(hoy.toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
 
 /* ===== Herramientas por categoría ===== */
@@ -726,6 +763,29 @@ if(!load("hub_nombre",""))pedirNombre();
       if(dn&&dn.open)dn.addEventListener("close",abrir,{once:true});
       else abrir();
     }
+  });
+})();
+</script>
+<script>
+(function(){
+  const frases=["Cada canción empieza con una idea tonta.","El ensayo de hoy es el aplauso de mañana.","Afina, respira y toca.","Tu música ya merece escenario.","Grabar mal es el primer paso para grabar bien.","El silencio también es parte de la canción.","Hoy suena distinto: tú lo estás haciendo."];
+  const notas=["♪","♫","♩","♬","𝄞"];
+  let activo=false;
+  document.getElementById("logoNS").addEventListener("click",function(){
+    if(activo)return;activo=true;
+    const d=document.createElement("div");d.id="show";d.setAttribute("aria-hidden","true");
+    d.innerHTML='<svg class="cruz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><p class="frase"></p>';
+    d.querySelector(".frase").textContent=frases[new Date().getDate()%frases.length];
+    for(let i=0;i<22;i++){
+      const n=document.createElement("span");n.className="nota";n.textContent=notas[i%notas.length];
+      n.style.left=(4+Math.random()*92)+"%";n.style.fontSize=(20+Math.random()*26)+"px";
+      n.style.setProperty("--dx",(Math.random()*80-40)+"px");
+      n.style.animationDuration=(1.8+Math.random()*1.2)+"s";n.style.animationDelay=(Math.random()*.9)+"s";
+      d.appendChild(n);
+    }
+    document.body.appendChild(d);
+    requestAnimationFrame(()=>d.classList.add("on"));
+    setTimeout(()=>{d.classList.remove("on");setTimeout(()=>{d.remove();activo=false},400)},2900);
   });
 })();
 </script>

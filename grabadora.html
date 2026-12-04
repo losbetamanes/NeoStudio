@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Grabadora</title>
 <style>
   :root{--bg:#0a0a0c; --panel:#141417; --panel2:#1c1c20; --line:#2b2b31; --ink:#f3efe6; --muted:#9b978d; --wave:#d9a441; --sel:#6bd38a; --danger:#ff6b6b}
@@ -107,6 +107,25 @@ dialog ul{padding-left:20px}dialog li{margin:6px 0}
 </style>
 <script>/* Aviso claro si no cargó una herramienta de internet (PDF, Excel o ZIP) */(function(){var N={JSZip:"la herramienta de archivos ZIP",XLSX:"la herramienta de Excel",jspdf:"la herramienta de PDF"},y=0;function f(m){m=String(m||"");for(var k in N){if(m.indexOf(k+" is not defined")>-1||m.indexOf("Can't find variable: "+k)>-1){if(Date.now()-y>3000){y=Date.now();alert("No pude cargar "+N[k]+". Revisa tu conexión a internet y recarga la página.")}return}}}addEventListener("error",function(e){f(e.message)});addEventListener("unhandledrejection",function(e){var r=e.reason;f(r&&(r.message||r))})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
+<style id="neo-sin-zoom">
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]),select,textarea{font-size:16px!important}}
+</style>
+<script id="neo-sin-zoom-js">
+(function(){var no=function(e){e.preventDefault()};
+["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});})();
+</script>
+<!-- NeoStudio: datos para instalarla como app (Compartir → Añadir a pantalla de inicio) -->
+<link rel="manifest" href="app-grabadora.webmanifest">
+<link rel="apple-touch-icon" href="app-grabadora-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grabadora">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0a0c">
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </head>
 <body>
 <a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Splits y Contratos</title>
 <style>
 /* Cambia estos colores para igualar el look de tus otros sitios */
@@ -39,7 +39,26 @@ button.on,button.p{background:var(--acc);color:#14110a;border-color:var(--acc);f
 /* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
 .neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
 .neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
-</style></head><body>
+</style><!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
+<style id="neo-sin-zoom">
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]),select,textarea{font-size:16px!important}}
+</style>
+<script id="neo-sin-zoom-js">
+(function(){var no=function(e){e.preventDefault()};
+["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});})();
+</script>
+<!-- NeoStudio: datos para instalarla como app (Compartir → Añadir a pantalla de inicio) -->
+<link rel="manifest" href="app-contratos.webmanifest">
+<link rel="apple-touch-icon" href="app-contratos-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contratos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0a0c">
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+</head><body>
 <a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a><main>
 <h1><span>Acuerdos musicales</span>Splits y contratos</h1>
 <p class="s">Llena los datos, revisa los porcentajes y descarga un PDF listo para firmar.</p>

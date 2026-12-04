@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NEOstudio</title>
 <style>
 :root{--bg:#F2F3EF;--surface:#FFFFFF;--ink:#18262E;--muted:#68777D;--line:#E0E4DF;--accent:#2D6A86;--accent-soft:#E3EEF3;--warm:#C8923A;--warm-soft:#F7EBD4}
@@ -138,6 +138,25 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .ia-form textarea{flex:1;height:44px;resize:none}
 @media (max-width:520px){#iaPanel{right:0;bottom:0;width:100vw;height:100vh;border-radius:0}}
 </style>
+<!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
+<style id="neo-sin-zoom">
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]),select,textarea{font-size:16px!important}}
+</style>
+<script id="neo-sin-zoom-js">
+(function(){var no=function(e){e.preventDefault()};
+["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});})();
+</script>
+<!-- NeoStudio: datos para instalarla como app (Compartir → Añadir a pantalla de inicio) -->
+<link rel="manifest" href="app-neostudio.webmanifest">
+<link rel="apple-touch-icon" href="app-neostudio-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NeoStudio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0a0c">
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
 </head>
 <body>
 <div class="wrap">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi sistema de contenido</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><title>Mi sistema de contenido</title>
 <style>
 :root{--bg:#F2F3EF;--surface:#FFFFFF;--ink:#18262E;--muted:#68777D;--line:#E0E4DF;--accent:#2D6A86;--accent-soft:#E3EEF3;--warm:#C8923A;--warm-soft:#F7EBD4;--on-accent:#FFFFFF;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#0F191E;--surface:#16232A;--ink:#E8EDEA;--muted:#8FA0A6;--line:#25353D;--accent:#7BBAD6;--accent-soft:#1D3641;--warm:#E0AE5C;--warm-soft:#33291A;--on-accent:#0F191E}}
@@ -136,7 +136,26 @@ dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);p
 .tip:hover::after,.tip:focus-visible::after,.tip.open::after{display:block}
 #v-c>*,.g>*,.lrow>*{min-width:0}
 .g select,.g input,.lrow select,.lrow input{max-width:100%}
-</style></head><body>
+</style><!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
+<style id="neo-sin-zoom">
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]):not([type=reset]),select,textarea{font-size:16px!important}}
+</style>
+<script id="neo-sin-zoom-js">
+(function(){var no=function(e){e.preventDefault()};
+["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});})();
+</script>
+<!-- NeoStudio: datos para instalarla como app (Compartir → Añadir a pantalla de inicio) -->
+<link rel="manifest" href="app-contenido.webmanifest">
+<link rel="apple-touch-icon" href="app-contenido-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contenido">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0a0a0c">
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+</head><body>
 <a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <header><div><h1>Mi sistema de contenido</h1><p>Reels, productos, ventas y metas en un solo lugar.</p></div><div class="stats" id="stats"></div></header>
 <div id="aviso">Este navegador no deja guardar datos aquí. Usa «Exportar a Excel» después de cada cambio.</div>

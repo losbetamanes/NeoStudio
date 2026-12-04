@@ -55,6 +55,17 @@ body{background:#fff;padding:0}
 /* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
 .neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
 .neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
+
+/* ===== Entrar al estudio y modo solo lectura ===== */
+#lg{display:none;position:fixed;inset:0;background:rgba(10,10,12,.96);z-index:50;align-items:center;justify-content:center;padding:18px}
+#lg.on{display:flex}
+#lg .card{width:min(420px,100%);margin:0}
+#lg input{margin:6px 0 10px}
+#lg .full{width:100%}
+#lmsg{min-height:1.4em;margin:10px 0;font-weight:600;font-size:.9rem}
+.roi{display:none;margin:0 0 10px;padding:8px 12px;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-size:.9rem}
+body.ro .roi{display:block}
+body.ro .rw{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -111,8 +122,9 @@ body{background:#fff;padding:0}
 
 <section class="card np">
 <h2><i>4</i>Guardar y reabrir<button class="q" data-h="sav" aria-label="Ayuda">?</button></h2>
+<p class="roi">Solo lectura: puedes ver, cargar y descargar los stage plots del estudio. Tus cambios no se guardan en la nube.</p>
 <p class="d" id="cst" style="margin:0 0 4px"></p>
-<div class="g2">
+<div class="g2 rw">
 <label>Nombre del preset<input id="pn2" placeholder="Ej.: Trío andino en vivo"></label>
 <div class="row" style="align-items:flex-end;margin-top:0"><button class="p" id="ps">Guardar</button></div>
 </div>
@@ -121,6 +133,15 @@ body{background:#fff;padding:0}
 </section>
 </main>
 <div id="tip"><b id="tt"></b><div id="tb2"></div></div>
+<div id="lg" role="dialog" aria-modal="true" aria-labelledby="lgt"><div class="card">
+<h2 id="lgt">Entra al estudio</h2>
+<p class="d" style="margin:0 0 6px">Así ves los stage plots y presets del estudio en cualquier equipo. Solo se pide una vez en cada navegador.</p>
+<label>Tu nombre<input id="lnm" type="text" placeholder="Ej.: Juan – bajo" maxlength="40" autocomplete="name"></label>
+<label>Código del estudio<input id="lcod" type="text" placeholder="El código que te dieron" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+<button class="p full" id="lsend">Entrar</button>
+<div id="lmsg" role="status"></div>
+<button id="lskip">Usar solo en este equipo por ahora</button>
+</div></div>
 
 <script>
 var $ = function (i) { return document.getElementById(i); };
@@ -190,7 +211,7 @@ var BR = {
 var HELP = {
   pal: ["Elementos", "Toca un elemento para añadirlo y arrástralo a su lugar en el escenario. Los amplis y la tarima no generan canal."],
   pdf: ["Descargas", "El ZIP trae el plano (PNG), el rider (PDF) y el proyecto (.json) para reeditar. Con la iluminación activada suma el plano de luces (PNG) y su lista en el PDF."],
-  sav: ["Guardar y reabrir", "Los presets se guardan en tu base de datos y aparecen en cualquier equipo donde entres con el código del estudio. También puedes exportar el .json como respaldo."]
+  sav: ["Guardar y reabrir", "Los presets se guardan en tu base de datos y aparecen en cualquier equipo donde entres con el código del estudio. Con el código de lector solo se pueden ver y cargar. También puedes exportar el .json como respaldo."]
 };
 
 // ---------- Iconos (cuadrícula de 64, trazo uniforme) ----------
@@ -245,7 +266,7 @@ function ic(k, z, col, a) {
   return '<svg ' + (a || "") + ' width="' + z + '" height="' + z + '" viewBox="0 0 64 64" fill="none" stroke="' + col + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:' + col + '">' + IC[k] + '</svg>';
 }
 
-var K = "stageplot-v1", D = null, KT = "stageplot-ts-v1", cv = 0, curDirty = false, curTs = 0, ready = false, member = false, pushT = null, STT = null, P = {}, user = null, sb = null, lastErr = "", pushing = false, again = false;
+var K = "stageplot-v1", D = null, KT = "stageplot-ts-v1", cv = 0, curDirty = false, curTs = 0, ready = false, member = false, pushT = null, STT = null, P = {}, user = null, sb = null, lastErr = "", pushing = false, again = false, RO = false, firstPull = true;
 try { curTs = +localStorage.getItem(KT) || 0; } catch (e) { }
 try { D = JSON.parse(localStorage.getItem(K)); } catch (e) { }
 var S = (D && D.S) || [
@@ -255,7 +276,7 @@ var S = (D && D.S) || [
 ];
 var B = (D && D.B) || {}, C = (D && D.C) || {}, sel = null, dr = null;
 var nid = S.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1;
-function save() { try { localStorage.setItem(K, JSON.stringify({ S: S, B: B, C: C })); } catch (e) { } if (ready) { cv++; curDirty = true; curTs = Date.now(); try { localStorage.setItem(KT, curTs); } catch (e) { } if (STT) schedulePush(); } }
+function save() { try { localStorage.setItem(K, JSON.stringify({ S: S, B: B, C: C })); } catch (e) { } if (ready && !RO) { cv++; curDirty = true; curTs = Date.now(); try { localStorage.setItem(KT, curTs); } catch (e) { } if (STT) schedulePush(); } }
 function find(id) { return S.filter(function (x) { return x.id === id; })[0]; }
 function isMix(it) { return it.k === "piso" || it.k === "iem"; }
 function lab(it) {
@@ -590,10 +611,11 @@ if (!P) { P = {}; try { var old = JSON.parse(localStorage.getItem("stageplot-pre
 function sp() { try { localStorage.setItem(PK2, JSON.stringify(P)); } catch (e) { alert("El navegador no dejó guardar el preset. Exporta el proyecto (.json) como respaldo."); } }
 function lp() {
  var k = Object.keys(P).filter(function (n) { return !P[n].del; }).sort(), h = k.length ? "" : '<p class="d">Aún no hay presets guardados.</p>';
- k.forEach(function (n) { h += '<div class="row" style="align-items:center"><span style="flex:1">' + esc(n) + '</span><button data-pl="' + esc(n) + '">Cargar</button><button data-px="' + esc(n) + '">Borrar</button></div>'; });
+ k.forEach(function (n) { h += '<div class="row" style="align-items:center"><span style="flex:1">' + esc(n) + '</span><button data-pl="' + esc(n) + '">Cargar</button><button class="rw" data-px="' + esc(n) + '">Borrar</button></div>'; });
  $("pl").innerHTML = h;
 }
 $("ps").onclick = function () {
+ if (RO) return;
  var n = $("pn2").value.trim();
  if (!n) { alert("Escribe un nombre para el preset."); return; }
  if (n.indexOf("__") === 0) { alert("Ese nombre no está permitido."); return; }
@@ -603,17 +625,17 @@ $("ps").onclick = function () {
 $("pl").onclick = function (e) {
  var b = e.target, n;
  if ((n = b.getAttribute("data-pl"))) { if (P[n] && !P[n].del && confirm("Esto reemplaza el escenario actual. ¿Continuar?")) loadSnap(CL(P[n].d)); }
- else if ((n = b.getAttribute("data-px"))) { if (P[n] && confirm("¿Borrar «" + n + "»?")) { P[n].del = true; P[n].dirty = true; sp(); lp(); schedulePush(); } }
+ else if (!RO && (n = b.getAttribute("data-px"))) { if (P[n] && confirm("¿Borrar «" + n + "»?")) { P[n].del = true; P[n].dirty = true; sp(); lp(); schedulePush(); } }
 };
 
 // ---------- Nube: Supabase (mismo proyecto y mismo estudio que SongDraft) ----------
 var SB_URL = "https://mrxgujweqbfaluxiwlcc.supabase.co", SB_KEY = "sb_publishable_LAGMYm2V3vFUe5LW6EJ98g_2BBcmFe7";
 try { sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { sb = null; }
-STT = { ok: ["☁ Sincronizado", "var(--acc)"], sync: ["☁ Sincronizando…", "var(--acc)"], pend: ["☁ Guardando…", "var(--acc)"], offline: ["⚠ Sin conexión · se guardará al volver", "#ff6b6b"], err: ["⚠ No se pudo sincronizar · reintentando", "#ff6b6b"], loc: ["Solo en este equipo · toca aquí para entrar con el código del estudio", ""] };
+STT = { ok: ["☁ Sincronizado", "var(--acc)"], sync: ["☁ Sincronizando…", "var(--acc)"], pend: ["☁ Guardando…", "var(--acc)"], offline: ["⚠ Sin conexión · se guardará al volver", "#ff6b6b"], err: ["⚠ No se pudo sincronizar · reintentando", "#ff6b6b"], loc: ["Solo en este equipo · toca aquí para entrar con el código del estudio", ""], ro: ["☁ Solo lectura · conectado al estudio", "var(--acc)"] };
 function setSt(k) { var x = STT[k] || STT.loc, e = $("cst"); e.textContent = x[0] + (k === "err" && lastErr ? " — " + lastErr.slice(0, 70) : ""); e.style.color = x[1]; e.style.cursor = k === "loc" ? "pointer" : ""; }
-function schedulePush() { clearTimeout(pushT); if (!member) { setSt("loc"); return; } setSt("pend"); pushT = setTimeout(pushAll, 1000); }
+function schedulePush() { clearTimeout(pushT); if (!member) { setSt("loc"); return; } if (RO) { setSt("ro"); return; } setSt("pend"); pushT = setTimeout(pushAll, 1000); }
 async function pushAll() {
- if (!member || !sb) return;
+ if (!member || !sb || RO) return;
  if (pushing) { again = true; return; }
  if (!navigator.onLine) { setSt("offline"); return; }
  pushing = true; setSt("sync"); var ok = true;
@@ -644,30 +666,62 @@ async function pullAll() {
    var ts = Date.parse(x.updated_at);
    if (x.name === "__actual__") { cur = { d: x.data, t: ts }; return; }
    seen[x.name] = 1; var p = P[x.name];
-   if (p && p.dirty) return;
+   if (p && p.dirty && !RO) return;
    if (x.deleted) { delete P[x.name]; return; }
    if (!p || ts > p.t + 1000) P[x.name] = { d: x.data, t: ts, dirty: false };
   });
-  Object.keys(P).forEach(function (n) { if (!seen[n] && !P[n].dirty && !P[n].del) P[n].dirty = true; });
-  if (cur && cur.t > curTs + 1000 && !curDirty) {
+  if (RO) Object.keys(P).forEach(function (n) { if (!seen[n]) delete P[n]; });
+  else Object.keys(P).forEach(function (n) { if (!seen[n] && !P[n].dirty && !P[n].del) P[n].dirty = true; });
+  if (cur && RO && (firstPull || cur.t > curTs + 1000)) {
+   loadSnap(CL(cur.d)); curTs = cur.t; try { localStorage.setItem(KT, curTs); } catch (e) { }
+  } else if (RO) { }
+  else if (cur && cur.t > curTs + 1000 && !curDirty) {
    if (!curTs && D && !P["Copia de este equipo"]) P["Copia de este equipo"] = { d: CL(snap()), t: Date.now(), dirty: true };
    loadSnap(CL(cur.d)); clearTimeout(pushT); curDirty = false; curTs = cur.t; try { localStorage.setItem(KT, curTs); } catch (e) { }
   } else if ((!cur && (D || curTs)) || (cur && curTs > cur.t + 1000)) curDirty = true;
-  sp(); lp(); await pushAll(); if (!pushing) setSt("ok");
+  firstPull = false; sp(); lp(); await pushAll(); if (!pushing) setSt(RO ? "ro" : "ok");
  } catch (e) { lastErr = (e && e.message) || String(e); setSt(navigator.onLine ? "err" : "offline"); }
 }
 var CODE0 = (function () { try { var m = location.hash.match(/[#&]k=([^&]+)/); if (m) { history.replaceState(null, "", location.pathname + location.search); return decodeURIComponent(m[1]); } } catch (e) { } return ""; })();
+// Rol en el estudio: "editor" (cambia todo) o "lector" (solo ve). Devuelve el rol, false si no es miembro, null si no se pudo saber.
 function wasMember() { try { return localStorage.getItem("sp_member") === "1"; } catch (e) { return false; } }
-async function isMember() { try { var r = await sb.from("studio_members").select("user_id").maybeSingle(); if (r.error) return null; return !!r.data; } catch (e) { return null; } }
-async function tryJoin(code) { try { var r = await sb.rpc("join_studio", { code: code }); return !r.error && r.data === true; } catch (e) { return false; } }
-async function enter() { member = true; try { localStorage.setItem("sp_member", "1"); } catch (e) { } subscribe(); await pullAll(); }
+function lastRole() { try { return localStorage.getItem("sp_role") || "editor"; } catch (e) { return "editor"; } }
+async function isMember() {
+ try {
+  var r = await sb.from("studio_members").select("*").maybeSingle();
+  if (r.error) return null;
+  return r.data ? (r.data.role || "editor") : false;
+ } catch (e) { return null; }
+}
+async function tryJoin(code) {
+ var who = "";
+ try { who = ($("lnm").value || "").trim(); if (who) localStorage.setItem("neo_nombre", who); } catch (e) { }
+ try {
+  var r = await sb.rpc("join_studio_v2", { code: code, who: who || null });
+  if (!r.error) return r.data || false;
+  var o = await sb.rpc("join_studio", { code: code }); // por si el SQL nuevo aún no está en Supabase
+  return !o.error && o.data === true ? "editor" : false;
+ } catch (e) { return false; }
+}
+function setRole(role) {
+ RO = role === "lector";
+ document.body.classList.toggle("ro", RO);
+ if (RO) { curDirty = false; clearTimeout(pushT); }
+}
+async function enter(role) {
+ member = true; setRole(role);
+ try { localStorage.setItem("sp_member", "1"); localStorage.setItem("sp_role", role); } catch (e) { }
+ $("lg").classList.remove("on");
+ subscribe(); await pullAll();
+}
+function showLogin() { try { $("lnm").value = localStorage.getItem("neo_nombre") || ""; } catch (e) { } $("lmsg").textContent = ""; $("lg").classList.add("on"); }
 async function startStudio() {
  var m = await isMember();
- if (m === true) { await enter(); return; }
- if (m === null) { if (wasMember()) { await enter(); return; } setSt(navigator.onLine ? "err" : "offline"); return; }
- if (CODE0 && await tryJoin(CODE0)) { await enter(); return; }
- try { localStorage.removeItem("sp_member"); } catch (e) { }
- setSt("loc");
+ if (m) { await enter(m); return; }
+ if (m === null) { if (wasMember()) { await enter(lastRole()); return; } setSt(navigator.onLine ? "err" : "offline"); return; }
+ if (CODE0) { var j = await tryJoin(CODE0); if (j) { await enter(j); return; } }
+ try { localStorage.removeItem("sp_member"); localStorage.removeItem("sp_role"); } catch (e) { }
+ setSt("loc"); showLogin();
 }
 async function initAuth() {
  if (!sb) { setSt("loc"); return; }
@@ -679,17 +733,27 @@ var rtc = null, pullT = null;
 function debPull() { clearTimeout(pullT); pullT = setTimeout(function () { if (member && !pending()) pullAll(); }, 700); }
 function subscribe() { if (rtc || !sb) return; try { rtc = sb.channel("sp-plots").on("postgres_changes", { event: "*", schema: "public", table: "stage_plots" }, debPull).subscribe(); } catch (e) { } }
 setInterval(function () { if (member && !document.hidden && !pending()) pullAll(); }, 30000);
-$("cst").onclick = async function () {
+$("cst").onclick = function () {
  if (member || !sb) return;
  if (!user) { alert("Sin conexión con la nube. Revisa tu internet y recarga la página."); return; }
- var c = prompt("Código del estudio"); if (!c || !c.trim()) return;
- setSt("sync");
- if (await tryJoin(c.trim())) await enter(); else { setSt("loc"); alert("Código incorrecto, o demasiados intentos. Espera unos minutos."); }
+ showLogin();
 };
+$("lsend").onclick = async function () {
+ var c = $("lcod").value.trim();
+ if (!c) { $("lmsg").textContent = "Escribe el código."; return; }
+ if (!user) { $("lmsg").textContent = "Sin conexión con la nube. Revisa tu internet y recarga la página."; return; }
+ $("lsend").disabled = true; $("lmsg").textContent = "Verificando…";
+ var role = await tryJoin(c);
+ $("lsend").disabled = false;
+ if (role) { $("lcod").value = ""; await enter(role); }
+ else $("lmsg").textContent = "Código incorrecto, o demasiados intentos. Espera unos minutos.";
+};
+$("lcod").onkeydown = function (e) { if (e.key === "Enter") $("lsend").click(); };
+$("lskip").onclick = function () { $("lg").classList.remove("on"); };
 window.addEventListener("online", function () { schedulePush(); debPull(); });
 window.addEventListener("offline", function () { if (member) setSt("offline"); });
 document.addEventListener("visibilitychange", function () { if (!document.hidden && member && !pending()) pullAll(); });
-function pending() { return curDirty || Object.keys(P).some(function (n) { return P[n].dirty; }); }
+function pending() { if (RO) return false; return curDirty || Object.keys(P).some(function (n) { return P[n].dirty; }); }
 
 // ---------- Ayudas ----------
 document.querySelectorAll("[data-h]").forEach(function (b) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rutina de escucha</title>
+<title>Mis playlists</title>
 <style>
 :root{--bg:#F2F3EF;--surface:#FFFFFF;--ink:#18262E;--muted:#68777D;--line:#E0E4DF;--accent:#2D6A86;--accent-soft:#E3EEF3;--warm:#C8923A;--warm-soft:#F7EBD4;--on-accent:#FFFFFF;color-scheme:light dark;--card:var(--surface);--mute:var(--muted);--ok:var(--accent);--okbg:var(--accent-soft)}
 @media (prefers-color-scheme:dark){:root{--bg:#0F191E;--surface:#16232A;--ink:#E8EDEA;--muted:#8FA0A6;--line:#25353D;--accent:#7BBAD6;--accent-soft:#1D3641;--warm:#E0AE5C;--warm-soft:#33291A;--on-accent:#0F191E}}
@@ -52,10 +52,17 @@ body,.big,.big small,.streak b,.timer output{font-family:"Helvetica Neue",Arial,
 button,a.btn{border-radius:8px}
 .card,.timer{border-radius:14px}
 input[type=url]{border-radius:8px;background:#0e0e11}
+
+/* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
+.neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
+.neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
+.neo-titulo{margin:0 0 18px;font:800 clamp(30px,7vw,52px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.04em;color:var(--ink,#f3efe6)}
 </style>
 </head>
 <body>
+<a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <main>
+<h2 class="neo-titulo">Mis playlists</h2>
 <header>
   <div>
     <h1 id="fecha"></h1>

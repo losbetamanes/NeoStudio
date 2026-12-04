@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Neo Calendar">
+<meta name="apple-mobile-web-app-title" content="Calendario">
 <meta name="theme-color" content="#0a0a0c">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
-<title>Neo Calendar</title>
+<title>Calendario de conciertos</title>
 <style>
 :root{--bg:#0a0a0c;--card:#141417;--line:#2b2b31;--txt:#f3efe6;--mut:#9b978d;--acc:#d9a441;--bad:#ff6b6b;--ok:#6bd38a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -58,11 +58,16 @@ button:hover{border-color:var(--acc)}
 .sh b{font-size:1.1rem}
 textarea{height:110px;font-size:12px}
 .note{color:var(--mut);font-size:.82rem;margin:10px 0 0}
+
+/* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
+.neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
+.neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
 </style>
 </head>
 <body>
+<a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <main>
-<h1><span>Agenda de conciertos</span>Neo Calendar</h1>
+<h1><span>Agenda de conciertos</span>Calendario de conciertos</h1>
 <p class="s">Tus conciertos, tus pagos y tu historial, siempre a la mano.</p>
 <div class="tools"><button class="ib" id="bf">Filtros</button><button class="ib" id="bm">Respaldo</button></div>
 

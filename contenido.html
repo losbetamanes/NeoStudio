@@ -126,7 +126,18 @@ button.ia:disabled{opacity:.6;cursor:wait}
 dialog{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:22px;width:min(540px,94vw)}
 .dfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){.hd .ch,.tip::after{transition:none}}
+
+/* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
+.neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
+.neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
+
+/* ===== Celular: las ayudas (?) ocultas ya no ensanchan la página ===== */
+.tip::after{display:none}
+.tip:hover::after,.tip:focus-visible::after,.tip.open::after{display:block}
+#v-c>*,.g>*,.lrow>*{min-width:0}
+.g select,.g input,.lrow select,.lrow input{max-width:100%}
 </style></head><body>
+<a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <header><div><h1>Mi sistema de contenido</h1><p>Reels, productos, ventas y metas en un solo lugar.</p></div><div class="stats" id="stats"></div></header>
 <div id="aviso">Este navegador no deja guardar datos aquí. Usa «Exportar a Excel» después de cada cambio.</div>
 <div class="bar" id="tb">

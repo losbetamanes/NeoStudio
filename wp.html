@@ -160,9 +160,18 @@ textarea{min-height:84px}
 .grid2>.card:first-child textarea:focus{outline:none;border-color:#d9a441;box-shadow:0 0 0 3px rgba(217,164,65,.18)}
 .grid2>.card:last-child{background:var(--card)}
 .filters #q::placeholder{font-size:.84rem}
+
+/* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
+.neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
+.neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
+
+/* ===== Celular: las ayudas (?) ocultas ya no ensanchan la página ===== */
+.tip::after{display:none}
+.tip:hover::after,.tip:focus-visible::after,.tip.open::after{display:block}
 </style>
 </head>
 <body>
+<a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <div class="wrap">
 <header class="top">
   <div><h1>Gestor de WhatsApp</h1><p class="sub">Tu lista, tu mensaje y el control de quién respondió.</p></div>

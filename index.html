@@ -8,6 +8,7 @@
 :root{--bg:#F2F3EF;--surface:#FFFFFF;--ink:#18262E;--muted:#68777D;--line:#E0E4DF;--accent:#2D6A86;--accent-soft:#E3EEF3;--warm:#C8923A;--warm-soft:#F7EBD4}
 @media (prefers-color-scheme:dark){:root{--bg:#0F191E;--surface:#16232A;--ink:#E8EDEA;--muted:#8FA0A6;--line:#25353D;--accent:#7BBAD6;--accent-soft:#1D3641;--warm:#E0AE5C;--warm-soft:#33291A}}
 *{box-sizing:border-box;margin:0}
+dialog{margin:auto}
 html{background:var(--bg)}
 body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;padding:0 24px 80px}
 .wrap{max-width:1080px;margin:0 auto}
@@ -208,7 +209,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     </div>
   </section>
 
-  <footer>Para añadir una aplicación nueva, agrega una línea a la lista MODULOS dentro de este archivo. &nbsp;·&nbsp; <button class="linkbtn" id="cambNom">Cambiar mi nombre</button></footer>
+  <footer><button class="linkbtn" id="cambNom">Cambiar mi nombre</button></footer>
 </div>
 
 <dialog id="dlgRes" aria-labelledby="tRes">
@@ -233,20 +234,22 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 <script>
 /* ===== Tus módulos: nombre, descripción, carpeta/archivo y icono ===== */
 const MODULOS = [
-  {n:"Calendario de Conciertos", d:"Tus conciertos, pagos y fechas.", h:"calendar.html", i:"cal"},
-  {n:"Construir Página", d:"Crea tu pagina para artista en segundos", h:"web.html", i:"paginas"},
-  {n:"Acceder a mis Artistas", d:"Elige un artista de tu lista.", h:"Artistas", i:"artista", lista:true},
-  {n:"Acortar Enlaces", d:"Enlaces cortos para tus historias y redes.", h:"links.html", i:"link"},
-  {n:"Administrar Mis Obras", d:"Repertorio, obras y SAYCO.", h:"obras.html", i:"obra"},
-  {n:"Splits y Contratos", d:"Splits, contratos de servicio e interpretación en PDF.", h:"contratos.html", i:"contrato"},
-  {n:"Stage Splot", d:"Haz riders y stage splot para tus artistas.", h:"stagesplot.html", i:"instrumento"},
-  {n:"Crear Contenido", d:"Guiones, reels y videoclips.", h:"contenido.html", i:"video"},
-  {n:"Crear Canción", d:"Escribe letras, ideas y borradores de tus canciones.", h:"songs.html", i:"cancion"},
+  {n:"Calendario de conciertos", d:"Tus conciertos, pagos y fechas.", h:"calendar.html", i:"cal"},
+  {n:"Construir página", d:"Crea tu página de artista en segundos.", h:"web.html", i:"paginas"},
+  {n:"Mis artistas", d:"Elige un artista de tu lista.", h:"Artistas", i:"artista", lista:true},
+  {n:"Acortar enlaces", d:"Enlaces cortos para tus historias y redes.", h:"links.html", i:"link"},
+  {n:"Mis obras", d:"Repertorio, obras y SAYCO.", h:"obras.html", i:"obra"},
+  {n:"Splits y contratos", d:"Splits, contratos de servicio e interpretación en PDF.", h:"contratos.html", i:"contrato"},
+  {n:"Stage plot y rider", d:"Haz el stage plot y el rider de tus artistas.", h:"stagesplot.html", i:"instrumento"},
+  {n:"Crear contenido", d:"Guiones, reels y videoclips.", h:"contenido.html", i:"video"},
+  {n:"Crear canción", d:"Escribe letras, ideas y borradores de tus canciones.", h:"songs.html", i:"cancion"},
   {n:"Grabadora", d:"Graba ideas, ensayos y melodías.", h:"grabadora.html", i:"mic"},
-  {n:"Reproducir Mis PlayList", d:"Tu música en un solo reproductor.", h:"playlist.html", i:"play"},
-  {n:"Gestor de Mensajes", d:"Escribe por WhatsApp a tus contactos, por grupos.", h:"wp.html", i:"mensaje"}
+  {n:"Afinador y metrónomo", d:"Afina tu instrumento y practica con el tempo.", h:"neotune.html", i:"afinador"},
+  {n:"Mis playlists", d:"Tu música en un solo reproductor.", h:"playlist.html", i:"play"},
+  {n:"Gestor de mensajes", d:"Escribe por WhatsApp a tus contactos, por grupos.", h:"wp.html", i:"mensaje"}
 ];
 const ICONOS = {
+  afinador:'<path d="M9 3v8a3 3 0 0 0 6 0V3M12 14v7M8 21h8"/>',
   cancion:'<path d="M3 21l1.3-4.6 9.9-9.9a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8l-9.9 9.9zM12.5 8.5l3 3M19.5 2v4M17.5 4h4M14.5 20v1M17.5 18v5M20.5 19.5v2"/>',
   sample:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM10 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10 12.01h.01M18 8v4a8 8 0 0 1-1.07 4"/>',
   libros:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5l3 .8-3.5 14.7-3-.8z"/>',
@@ -311,7 +314,7 @@ function pintarModulos(){
     const a=document.createElement("a");
     a.draggable=false;
     if(m.lista){a.href="#";a.onclick=e=>{e.preventDefault();abrirArtistas()}}
-    else{a.href=encodeURI(m.h);a.target="_blank";a.rel="noopener"}
+    else{a.href=encodeURI(m.h)}
     a.innerHTML='<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONOS[m.i]+'</svg></div><h3></h3><p></p>'+(m.wip?'<span class="tag">En construcción</span>':'');
     a.querySelector("h3").textContent=m.n;
     a.querySelector("p").textContent=m.d;

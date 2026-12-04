@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SongDraft">
+<meta name="apple-mobile-web-app-title" content="Crear canción">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>SongDraft</title>
+<title>Crear canción</title>
 <style>
 :root{--bg:#0a0a0c;--panel:#141417;--panel2:#1c1c20;--line:#2b2b31;--ink:#f3efe6;--muted:#9b978d;--wave:#d9a441;--sel:#6bd38a;--danger:#ff6b6b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -151,14 +151,19 @@ aside>section:nth-child(1){order:0}
 aside>section:nth-child(2){order:2}
 aside>section:nth-child(3){order:3}
 }
+
+/* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
+.neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
+.neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
 </style>
 <script>/* Aviso claro si no cargó una herramienta de internet (PDF, Excel o ZIP) */(function(){var N={JSZip:"la herramienta de archivos ZIP",XLSX:"la herramienta de Excel",jspdf:"la herramienta de PDF"},y=0;function f(m){m=String(m||"");for(var k in N){if(m.indexOf(k+" is not defined")>-1||m.indexOf("Can't find variable: "+k)>-1){if(Date.now()-y>3000){y=Date.now();alert("No pude cargar "+N[k]+". Revisa tu conexión a internet y recarga la página.")}return}}}addEventListener("error",function(e){f(e.message)});addEventListener("unhandledrejection",function(e){var r=e.reason;f(r&&(r.message||r))})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
 <body>
+<a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <main>
-<h1>Song<span>Draft</span></h1>
+<h1>Crear <span>canción</span></h1>
 <p class="sub">Escribe por secciones, marca el tempo y graba tomas.</p>
 <div class="row top"><span class="stp" id="st">Conectando…</span><span class="hint" id="who" style="margin:0"></span><button class="sm" id="exp">Exportar respaldo</button><button class="sm" id="imp">Importar</button><input type="file" id="impf" accept=".json,application/json" hidden><button class="sm" id="out" hidden>Salir de este equipo</button></div>
 <div class="wrap">

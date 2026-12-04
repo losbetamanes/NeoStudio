@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NeoWebs · Generador de sitios</title>
+<title>Construir página</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23d9a441%27/%3E%3Cpath d=%27M9 24V8h3l8 11V8h3v16h-3l-8-11v11z%27 fill=%27%2314110a%27/%3E%3C/svg%3E">
 <script>/* Aviso claro si no cargó una herramienta de internet (PDF, Excel o ZIP) */(function(){var N={JSZip:"la herramienta de archivos ZIP",XLSX:"la herramienta de Excel",jspdf:"la herramienta de PDF"},y=0;function f(m){m=String(m||"");for(var k in N){if(m.indexOf(k+" is not defined")>-1||m.indexOf("Can't find variable: "+k)>-1){if(Date.now()-y>3000){y=Date.now();alert("No pude cargar "+N[k]+". Revisa tu conexión a internet y recarga la página.")}return}}}addEventListener("error",function(e){f(e.message)});addEventListener("unhandledrejection",function(e){var r=e.reason;f(r&&(r.message||r))})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -127,11 +127,16 @@ input[type=file]:hover::file-selector-button{border-color:var(--a)}
 .mi{background:var(--in);border:1px solid var(--bd);border-radius:10px}
 .tg{background:#2b2b31}.sw2 input:checked+.tg{background:var(--a)}.tg::after{background:#f3efe6}.sw2 input:checked+.tg::before{color:#14110a}
 .dock{background:linear-gradient(transparent,var(--bg) 60%)}
+
+/* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
+.neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
+.neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
 </style>
 </head>
 <body>
+<a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <div class="w">
-<header class="top"><h1><span>Generador de sitios</span>NeoWebs</h1><p class="s">Crea páginas completas en un ZIP listo para subir a tu hosting.</p></header>
+<header class="top"><h1><span>Generador de sitios</span>Construir página</h1><p class="s">Crea páginas completas en un ZIP listo para subir a tu hosting.</p></header>
 
 <section id="inicio">
 <div class="steps"><span><b>1</b>Elige el tipo</span><span><b>2</b>Llena el formulario</span><span><b>3</b>Descarga tu ZIP</span></div>
@@ -152,7 +157,7 @@ input[type=file]:hover::file-selector-button{border-color:var(--a)}
 <div id="form"></div>
 <div class="dock"><button id="go">Generar y descargar ZIP ✨</button><p id="estado"></p></div>
 </section>
-<p class="foot">NeoWebs · hecho para artistas y creadores</p>
+<p class="foot">NEOstudio · hecho para artistas y creadores</p>
 </div>
 
 <script>

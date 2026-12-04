@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NeoTune">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0e1220">
-<title>NeoTune · Afinador y Metrónomo</title>
+<meta name="theme-color" content="#0a0a0c">
+<title>Afinador y metrónomo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
 <style>
 :root{--bg:#eceef5;--panel:#fff;--fg:#131826;--mut:#5d6580;--line:#d5d9e6;--ok:#0f9d78;--sharp:#d9770b;--flat:#4a5fd6;--acc:#131826;--accfg:#fff;
@@ -98,11 +98,24 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .big-btn.alt{background:transparent;color:var(--fg);border:2px solid var(--line)}
 .cap{color:var(--mut);font-size:13px;text-align:center;margin-top:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Botón para volver al inicio (igual en todas las herramientas) ===== */
+.neo-inicio{display:inline-flex;align-items:center;gap:6px;margin:14px 0 0 16px;padding:7px 14px;border:1px solid #2b2b31;border-radius:999px;background:#141417;color:#f3efe6;font:600 14px/1.2 "Helvetica Neue",Arial,sans-serif;text-decoration:none;position:relative;z-index:40}
+.neo-inicio:hover,.neo-inicio:focus-visible{border-color:#d9a441;color:#d9a441}
+
+/* ===== Tema NEOstudio: oscuro con dorado, igual que las demás herramientas ===== */
+html:root:not(#neo){--bg:#0a0a0c;--panel:#141417;--fg:#f3efe6;--mut:#9b978d;--line:#2b2b31;--acc:#d9a441;--accfg:#14110a;--flat:#d9a441;--sharp:#f0c36a;--ok:#3ddc84;--bad:#ff5a6b;color-scheme:dark}
+body,button,input,select{font-family:"Helvetica Neue",Arial,sans-serif}
+.piano .b{background:#0a0a0c;color:#f3efe6;border-color:#3a3a42}
+.piano button.act{color:#14110a}
+body{flex-direction:column;align-items:center}
+body>.neo-inicio{align-self:flex-start}
 </style>
 </head>
 <body>
+<a href="index.html" class="neo-inicio" aria-label="Volver al inicio de NEOstudio"><span aria-hidden="true">←</span> Inicio</a>
 <main>
-<header class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3v10a5 5 0 0 0 10 0V3M16 18v11"/></svg><h1>NeoTune</h1></header>
+<header class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3v10a5 5 0 0 0 10 0V3M16 18v11"/></svg><h1>Afinador y metrónomo</h1></header>
 <div class="tabs" role="tablist">
   <button role="tab" id="tabT" aria-selected="true">Afinador</button>
   <button role="tab" id="tabM" aria-selected="false">Metrónomo</button>

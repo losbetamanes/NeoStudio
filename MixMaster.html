@@ -67,6 +67,11 @@ li[data-r]{cursor:pointer}li[data-r]:hover b,li[data-r]:focus-visible b{color:va
 li[data-r] b::after{content:" ›";color:var(--mut);font-weight:400}
 .cerrar{float:right;margin:-8px -8px 0 12px;padding:6px 14px}
 .nota{font-size:.9rem;color:var(--mut);margin:.6em 0 0}
+.oir{margin:16px 0;padding:14px 16px;border:1px solid var(--ac);border-radius:12px;background:rgba(217,164,65,.06)}
+.oir .row{margin:8px 0}.oir label{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.oir input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--ac)}
+.oir canvas{width:100%;height:80px;display:block;margin-top:8px;background:#0e0e11;border-radius:8px}
+.grm{display:inline-block;width:120px;height:8px;border-radius:99px;background:var(--bd);vertical-align:middle;overflow:hidden}.grm i{display:block;height:100%;background:var(--warm);margin-left:auto}
 .grab{display:inline-block;margin-top:10px;padding:9px 18px;border-radius:8px;background:var(--ac);color:#14110a;font-weight:700;text-decoration:none}
 </style>
 <!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
@@ -96,7 +101,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v5M5 12v9M12 3v11M12 18v3M19 3v3M19 10v11M3 10h4M10 16h4M17 8h4"/></svg>
 <div><h1>MixMasters</h1><p class="s tag">Aprende cadena de efectos, mezcla, mastering y captura</p></div>
 </div>
-<p class="s">Elige una etapa (captura, mezcla o mastering). Toca cualquier paso marcado con › para ver sus valores (en Ableton, Waves o FabFilter), qué hace, un comentario de ingenieros y un tutorial en español.</p>
+<p class="s">Elige una etapa (captura, mezcla o mastering). Toca cualquier paso marcado con › para ver sus valores (en Ableton, Waves o FabFilter), qué hace, un comentario de ingenieros y un tutorial en español. Los pasos con 🎧 se pueden escuchar con y sin efecto.</p>
 <h2>1. Etapa</h2><div class="row" id="stg"></div>
 <div id="app"></div>
 <h2>Presets</h2>
@@ -273,7 +278,7 @@ if(pl=="CLA-76")return [[P("Input","sube hasta ver "+g+" dB en el medidor GR"),P
 if(pl=="CLA-2A"||pl=="CLA-3A")return [[P("Peak Reduction","ajusta hasta ver "+g+" dB en el medidor"),P("Gain","compensa la pérdida de nivel"),P("Modo","Compress")],"Es un compresor óptico: no tiene ratio, attack ni release ajustables; su comportamiento es fijo."];
 if(pl=="Renaissance Compressor")return [[P("Threshold","hasta "+g+" dB de reducción"),P("Ratio",r+":1",r,10),P("Attack",a+" ms",a,50),P("Release",l+" ms",l,300),P("Gain","compensa"),P("Modo","Electro")],""];
 return [[P("Threshold","hasta "+g+" dB de reducción"),P("Ratio",r+":1",r,10),P("Attack",a+" ms",a,50),P("Release",l+" ms",l,300),P("Knee","30–50 %"),P("Makeup","compensa")],""]}
-function steps(k,m){var s=I[k],o=[],a=s[7].split("–"),av=(parseFloat(a[0])+parseFloat(a[1]||a[0]))/2;
+function steps(k,m){var s=I[k],o=[],sc=srcDe(k),a=s[7].split("–"),av=(parseFloat(a[0])+parseFloat(a[1]||a[0]))/2;
 var hl=m=="a"?["Banda 1 · Low Cut",s[2]+" Hz · 12 dB/oct"]:m=="w"?["Banda 1 · tipo HP",s[2]+" Hz · pendiente 12 dB/oct"]:["Banda 1 · Shape Low Cut","Frequency "+s[2]+" Hz · Slope 12 dB/oct"];
 var eqv=[P(hl[0],hl[1],s[2],400)].concat(s[3].split(", ").map(function(b,i){return P("Banda "+(i+2)+" · Bell",b)}));
 var pn=m=="a"?"Compressor":m=="w"?s[8]:"Pro-C 2",pc=m=="f"?cmp("Pro-C 2",s):cmp(m=="a"?"Compressor":s[8],s);
@@ -285,32 +290,33 @@ o.push([m=="a"?"EQ Eight":m=="w"?"Q10":"Pro-Q 3","eq",eqv,"Pasa-altos "+s[2]+" H
 o.push([pn,"cp",cv,cv.slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),pc[1]]);
 if(s[12])o.push([ds[0],"ds",ds[1],ds[1].map(function(p){return p[0]+" "+p[1]}).join(" · "),""]);
 if(s[10])o.push([sa[0],"sa",sa[1],sa[1].map(function(p){return p[0]+" "+p[1]}).join(" · "),""]);
-return o.map(function(x){return {title:x[0]+" · "+s[0],n:x[0],q:x[1],v:x[2],t:x[3],x:ex(x[1],s)+(x[4]?" "+x[4]:""),y:(m=="a"?"Ableton Live ":"")+x[0]}})}
+var AUS={g:{t:"g"},eq:{t:"eq",hp:s[2],txt:s[3]},cp:{t:"cp",r:s[4],a:s[5],l:s[6],gr:av},ds:{t:"ds"},sa:{t:"sa",txt:s[10]}};
+return o.map(function(x){var au=AUS[x[1]];if(au)au.src=sc;return {title:x[0]+" · "+s[0],n:x[0],q:x[1],v:x[2],t:x[3],x:ex(x[1],s)+(x[4]?" "+x[4]:""),y:(m=="a"?"Ableton Live ":"")+x[0],au:au}})}
 function bus(k,m,n){var s=I[k],w=s[0],nm=n>1?"Grupo "+w+" ("+n+" pistas)":"Grupo "+w;
 var ex1="Une las pistas de "+w+" para que suenen como una sola sección y se mantengan estables al subir o bajar el conjunto; el compresor solo debe 'pegar' (1–2 dB), no aplastar.";
 var cs=m=="a"?["Glue Compressor",[P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2:1",2,10),P("Attack","10 ms",10,50),P("Release","Auto"),P("Makeup","0–1 dB")]]:m=="w"?["SSL G-Master Buss Compressor",[P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2 (opciones 2 / 4 / 10)"),P("Attack","10 ms (0.1 / 0.3 / 1 / 3 / 10 / 30)"),P("Release","Auto (0.1 / 0.3 / 0.6 / 1.2 / Auto)"),P("Make-up","0 dB")]]:["Pro-C 2",[P("Style","Bus"),P("Threshold","hasta 1–2 dB de reducción"),P("Ratio","2:1",2,10),P("Attack","10–20 ms"),P("Release","Auto")]];
 var eq=m=="a"?"EQ Eight":m=="w"?"Q10":"Pro-Q 3";
 return [{title:nm+" · Group",n:"Group / Bus",q:"bus",v:[P("Crear","selecciona las pistas y agrúpalas (Ctrl/Cmd + G)"),P("Nivel del grupo","picos −12 a −6 dBFS, fader 0 dB")],t:"Selecciona las "+n+" pistas y agrúpalas; picos del grupo −12 a −6 dBFS.",x:"Crea un solo punto de control para "+w+". Si el grupo se acerca a −6 dBFS, baja cada pista 1–2 dB en lugar de solo el fader del grupo.",y:"Ableton Live agrupar pistas"},
-{title:cs[0]+" · "+nm,n:cs[0],q:"bus",v:cs[1],t:cs[1].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:ex1,y:(m=="a"?"Ableton Live ":"")+cs[0]},
-{title:eq+" · "+nm,n:eq,q:"eq",v:[P("Cuando se acumulan graves","−1 a −2 dB en 250–300 Hz"),P("Si falta aire","+1 dB en shelf desde 10 kHz")],t:"−1 a −2 dB en 250–300 Hz si se acumulan graves del grupo.",x:"Corrige lo que se acumula al sumar varias pistas de "+w+", sin tocar cada pista por separado.",y:(m=="a"?"Ableton Live ":"")+eq}]}
+{title:cs[0]+" · "+nm,n:cs[0],q:"bus",v:cs[1],t:cs[1].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:ex1,au:{t:"cp",r:2,a:10,l:150,gr:1.5,src:srcDe(k)},y:(m=="a"?"Ableton Live ":"")+cs[0]},
+{title:eq+" · "+nm,n:eq,q:"eq",v:[P("Cuando se acumulan graves","−1 a −2 dB en 250–300 Hz"),P("Si falta aire","+1 dB en shelf desde 10 kHz")],t:"−1 a −2 dB en 250–300 Hz si se acumulan graves del grupo.",x:"Corrige lo que se acumula al sumar varias pistas de "+w+", sin tocar cada pista por separado.",au:{t:"eq",hp:0,txt:"−1.5 dB en 275 Hz",src:srcDe(k)},y:(m=="a"?"Ableton Live ":"")+eq}]}
 function mast(m,g){var t=MG[g],o=[];
 var eq=m=="a"?"EQ Eight":m=="w"?"Renaissance EQ / Q10":"Pro-Q 3";
-o.push([eq,"eq",[P("Low Cut","25 Hz · 12 dB/oct",25,400),P("Ajuste fino","±1 dB máximo"),P("Según el género",t[0])],"Correcciones mínimas: "+t[0]+"."]);
+o.push([eq,"eq",[P("Low Cut","25 Hz · 12 dB/oct",25,400),P("Ajuste fino","±1 dB máximo"),P("Según el género",t[0])],"Correcciones mínimas: "+t[0]+".",{t:"eq",hp:25,txt:t[0]}]);
 var cp=m=="a"?["Glue Compressor",[P("Ratio","1.5:1"),P("Attack","30 ms",30,50),P("Release","Auto"),P("Reducción",t[1])]]:m=="w"?["SSL G-Master Buss Compressor",[P("Ratio","2 (la opción más baja)"),P("Attack","30 ms"),P("Release","Auto"),P("Threshold","hasta "+t[1]+" de reducción")]]:["Pro-C 2",[P("Style","Bus"),P("Ratio","1.5:1"),P("Attack","30 ms"),P("Reducción",t[1])]];
-o.push([cp[0],"bus",cp[1],"Pegamento suave: "+t[1]+" de reducción."]);
+o.push([cp[0],"bus",cp[1],"Pegamento suave: "+t[1]+" de reducción.",{t:"cp",r:1.5,a:30,l:200,gr:rng(t[1])}]);
 var lm=m=="a"?["Limiter",[P("Gain","sube hasta el LUFS objetivo"),P("Ceiling","−1.0 dB"),P("Release","Auto")]]:m=="w"?["L2",[P("Threshold","baja hasta "+t[2]+" de reducción"),P("Out Ceiling","−1.0 dB"),P("Release","Auto")]]:["Pro-L 2",[P("Gain","sube hasta el LUFS objetivo"),P("Style","Transparent o Modern"),P("Output level","−1.0 dBTP"),P("True Peak Limiting","activado")]];
 if(m=="a")o.splice(2,0,["Utility","g",[P("Bass Mono","activado bajo 120 Hz")],"Graves en mono bajo 120 Hz para que se traduzcan bien."]);
-o.push([lm[0],"ms",lm[1],"Limitación de "+t[2]+": "+t[3]]);
-return o.map(function(x){return {title:x[0]+" · Mastering "+G[g][0],n:x[0],q:x[1],v:x[2],t:x[2].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:x[3],y:(m=="a"?"Ableton Live ":"")+x[0]}})}
+o.push([lm[0],"ms",lm[1],"Limitación de "+t[2]+": "+t[3],{t:"lim",gr:rng(t[2])}]);
+return o.map(function(x){return {title:x[0]+" · Mastering "+G[g][0],n:x[0],q:x[1],v:x[2],t:x[2].slice(0,3).map(function(p){return p[0]+": "+p[1]}).join(" · "),x:x[3],y:(m=="a"?"Ableton Live ":"")+x[0],au:x[4]?(x[4].src="banda",x[4]):null}})}
 function reg1(o){reg.push(o);return reg.length-1}
-function li(p){return '<li data-r="'+reg1(p)+'" tabindex="0" role="button"><b>'+p.n+'</b><span>'+p.t+'</span></li>'}
+function li(p){return '<li data-r="'+reg1(p)+'" tabindex="0" role="button"><b>'+p.n+(p.au?' <small>🎧</small>':'')+'</b><span>'+p.t+'</span></li>'}
 function sends(k){var a=I[k][11],r=[];for(var i=0;i<4;i++)if(a[i])r.push('<span class="sd">'+LAB[i]+' '+String(a[i]).replace("-","−")+' dB</span>');return r.length?r.join(""):'<span class="sd">Sin envíos</span>'}
-function open(i){var o=reg[i],h='<button class="cerrar" data-close="1" aria-label="Cerrar">Cerrar ✕</button><h3 id="mdT">'+o.title+'</h3><strong>Valores</strong>'+o.v.map(function(p){return '<div class="pr"><span>'+p[0]+'</span><span>'+p[1]+(p[2]!=null?'<div class="bar"><i style="width:'+Math.min(100,p[2]/p[3]*100)+'%"></i></div>':'')+'</span></div>'}).join('')+'<strong>Qué hace aquí</strong><p>'+o.x+'</p>';
+function open(i){var o=reg[i],h='<button class="cerrar" data-close="1" aria-label="Cerrar">Cerrar ✕</button><h3 id="mdT">'+o.title+'</h3><strong>Valores</strong>'+o.v.map(function(p){return '<div class="pr"><span>'+p[0]+'</span><span>'+p[1]+(p[2]!=null?'<div class="bar"><i style="width:'+Math.min(100,p[2]/p[3]*100)+'%"></i></div>':'')+'</span></div>'}).join('')+'<strong>Qué hace aquí</strong><p>'+o.x+'</p>'+(o.au?oirHTML(o):'');
 var q=Q[o.q];if(q)h+='<div class="q"><strong>'+q[0]+'</strong><br>'+q[1]+'<small><a href="'+q[2]+'" target="_blank" rel="noopener">Ver fuente</a></small></div>';
 if(o.y)h+='<p><a href="'+yt(o.y)+'" target="_blank" rel="noopener">▶ Buscar tutorial en español de '+o.n+' en YouTube</a></p>';
 var nk="pm_note_"+o.title;h+='<strong>Mis notas</strong><textarea id="nt" placeholder="Anota tus ajustes finales...">'+esc(ld(nk,"")||"")+'</textarea>';
-$("bx").innerHTML=h;$("md").classList.add("open");$("nt").oninput=function(){sv(nk,this.value)};$("bx").querySelector(".cerrar").focus()}
-var vuelta=null;function cerrar(){$("md").classList.remove("open");if(vuelta&&vuelta.focus)vuelta.focus()}
+$("bx").innerHTML=h;$("md").classList.add("open");$("nt").oninput=function(){sv(nk,this.value)};if(o.au)oirInit(o);$("bx").querySelector(".cerrar").focus()}
+var vuelta=null;function cerrar(){oirStop();$("md").classList.remove("open");if(vuelta&&vuelta.focus)vuelta.focus()}
 function bt(a,v,l,on){return '<button data-'+a+'="'+v+'" class="'+(on?'on':'')+'">'+l+'</button>'}
 function tabs(){return '<div class="row">'+[["a","Ableton nativo"],["w","Waves"],["f","FabFilter"]].map(function(t){return bt("m",t[0],t[1],st.m==t[0])}).join("")+'</div>'}
 function render(){reg=[];var h="",s=st.s;
@@ -331,7 +337,7 @@ var ex2=n>1?'<p class="s">Con '+n+' pistas: cada copia baja 2 dB respecto a la a
 var g2=(n>1||k=="coros")?'<p><strong>Grupo / bus de '+d[0]+'</strong></p><ol>'+bus(k,st.m,Math.max(n,2)).map(li).join("")+'</ol>':'';
 return '<div class="card"><strong>'+d[0]+'</strong>'+c+'<br><span class="lv">Pico '+d[1]+' dBFS · promedio ≈ −18 dBFS RMS</span>'+sends(k)+ex2+'<ol>'+steps(k,st.m).map(li).join("")+'</ol>'+g2+'</div>'}).join(""):'<div class="empty">Selecciona instrumentos.</div>';
 var i=st.m=="a"?1:st.m=="w"?2:3;
-h+='<h2>Envíos (returns)</h2>'+S.map(function(x,j){return '<div class="card clk" data-r="'+reg1({title:x[0],q:j==3?"pa":"rv",v:[P("Ajuste",x[i])],x:EXS[j],n:x[0],y:""})+'"><strong>'+x[0]+'</strong><br><span>'+x[i]+'</span></div>'}).join("")}
+h+='<h2>Envíos (returns)</h2>'+S.map(function(x,j){return '<div class="card clk" data-r="'+reg1({title:x[0],q:j==3?"pa":"rv",v:[P("Ajuste",x[i])],x:EXS[j],n:x[0],y:"",au:[{t:"rv",dec:1.2,pre:25,hp:400,lp:8000,ret:-6},{t:"rv",dec:2.5,pre:40,hp:500,lp:7000,ret:-8},{t:"dl",b:st.m=="w"?1:.75,fb:st.m=="w"?.2:.25,hp:300,lp:4000,ret:-10},{t:"pa",ret:-12}][j]})+'"><strong>'+x[0]+' <small>🎧</small></strong><br><span>'+x[i]+'</span></div>'}).join("")}
 else{h+='<h2>Captura por instrumento</h2>';
 h+=act.length?act.map(function(k){var c=CP[k],ct=CT[CAT[k]];
 var fx=["sm58","ksm44a","at2050"].map(function(id,j){return '<li><b>'+MI[id][0]+'</b><span>'+MI[id][1]+' · '+ct[j]+'</span></li>'}).join("");
@@ -365,6 +371,101 @@ if(b.id=="dl"){var r=ld("pm_presets",{});delete r[$("ps").value];sv("pm_presets"
 render()});
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&$("md").classList.contains("open")){cerrar();return}
 var el=e.target.closest&&e.target.closest("li[data-r]");if(el&&(e.key=="Enter"||e.key==" ")){e.preventDefault();vuelta=el;open(+el.dataset.r)}});
+/* ===== FASE 2: ESCUCHAR CADA EFECTO (Web Audio, todo dentro del navegador) =====
+ Cada paso marcado con 🎧 trae un panel para oírlo "sin efecto" y "con efecto" con los mismos valores de la receta.
+ Los sonidos de ejemplo se fabrican aquí mismo (no son grabaciones), así que no hay derechos de autor ni descargas. */
+var AU={ctx:null,src:null,buf:{},user:null,userName:"",g:null,o:null,con:false,exa:false,ig:true,play:false,tm:0,raf:0,rd:0,rw:0};
+var SRCN={banda:"Banda completa",bateria:"Batería",bajo:"Bajo",guitarra:"Guitarra / charango",teclado:"Teclado / acordes",quena:"Quena",voz:"Voz (con eses)"};
+var CSRC={v:"voz",cu:"guitarra",am:"guitarra",ba:"bajo",vi:"quena",pe:"bateria",pm:"bateria",pi:"teclado",dl:"teclado"};
+function srcDe(k){return k&&CSRC[CAT[k]]||"banda"}
+function dbg(d){return Math.pow(10,d/20)}
+function rng(t){var m=String(t).replace(/−/g,"-").match(/(\d+(?:\.\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?/);return m?(parseFloat(m[1])+parseFloat(m[2]||m[1]))/2:2}
+function actx(){if(!AU.ctx){var C=window.AudioContext||window.webkitAudioContext;AU.ctx=new C();try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}}if(AU.ctx.state!="running")AU.ctx.resume();return AU.ctx}
+/* --- Fabrica los sonidos de ejemplo: 4 compases a 96 BPM, en La menor (Am F C G) --- */
+function synth(name){var c=actx();if(AU.buf[name])return AU.buf[name];
+var sr=c.sampleRate,bt=60/96,N=Math.round(bt*16*sr),L=new Float32Array(N),R=new Float32Array(N),PI2=Math.PI*2,s0=12345;
+function rnd(){s0=(s0*16807)%2147483647;return s0/2147483647*2-1}
+function add(t0,dur,fn,pan,vol){var i0=Math.round(t0*sr),n=Math.round(dur*sr),p=((pan||0)+1)*Math.PI/4,gl=Math.cos(p)*(vol||1),gr=Math.sin(p)*(vol||1);for(var i=0;i<n;i++){var v=fn(i/sr),j=(i0+i)%N;L[j]+=v*gl;R[j]+=v*gr}}
+function res(f,bw){var w=PI2*f/sr,al=Math.sin(w)/(2*(f/bw)),a0=1+al,b0=al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0,x1=0,x2=0,y1=0,y2=0;return function(x){var y=b0*x-b0*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;return y}}
+var ROOT=[55,43.65,65.41,49],CH=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]];
+if(name=="bateria"){for(var b=0;b<4;b++){var t=b*4*bt;
+ [0,1.75,2.5].forEach(function(x){add(t+x*bt,.5,function(u){return Math.sin(PI2*(45*u+75*.04*(1-Math.exp(-u/.04))))*Math.exp(-u/.28)*.9})});
+ [1,3].forEach(function(x){add(t+x*bt,.4,function(u){return rnd()*.5*Math.exp(-u/.13)+Math.sin(PI2*185*u)*.45*Math.exp(-u/.07)},0)});
+ for(var h=0;h<8;h++)(function(h){var p=0;add(t+h*bt/2,.15,function(u){var n=rnd(),y=n-p;p=n;return y*(h%2?.12:.2)*Math.exp(-u/.035)},.3)})(h);
+ [3.5].forEach(function(x){var p=0;add(t+x*bt+bt/4,.12,function(u){var n=rnd(),y=n-p;p=n;return y*.1*Math.exp(-u/.05)},-.4)})}}
+if(name=="bajo"){for(var b=0;b<4;b++)[0,.75,1.5,2,2.75,3.5].forEach(function(x,i){var f=ROOT[b]*(i==4?1.5:1);add(b*4*bt+x*bt,bt*.7,function(u){var v=0;for(var k=1;k<9;k++)v+=Math.sin(PI2*f*k*u)/k;return Math.tanh(v*.6)*Math.min(1,u/.005)*Math.exp(-u/.35)*.8})})}
+if(name=="teclado"){for(var b=0;b<4;b++)[0,2].forEach(function(x){CH[b].forEach(function(f,i){add(b*4*bt+x*bt,bt*2.2,function(u){return (Math.sin(PI2*f*u)+.5*Math.sin(PI2*2*f*u)+.25*Math.sin(PI2*3*f*u))*Math.min(1,u/.01)*Math.exp(-u/.9)*.35},(i-1)*.4)})})}
+if(name=="guitarra"){for(var b=0;b<4;b++)[0,1,1.5,2.5,3,3.5].forEach(function(x,k){var ns=[CH[b][0]/2].concat(CH[b],[CH[b][0]*2]);if(k%2)ns.reverse();ns.forEach(function(f,i){var P=Math.max(2,Math.round(sr/f)),y=new Float32Array(Math.round(sr*1.1));for(var j=0;j<P;j++)y[j]=rnd()*.5;for(j=P;j<y.length;j++)y[j]=.5*(y[j-P]+y[j-P+1>j-1?j-P:j-P+1])*.996;
+ add(b*4*bt+x*bt+i*.012,1.1,function(u){return y[Math.min(y.length-1,Math.round(u*sr))]*(k%2?.6:1)},(i-2)*.2)})})}
+if(name=="quena"){var Q=[[440,0,1],[523.3,1,.5],[587.3,1.5,.5],[659.3,2,2],[784,4,1],[659.3,5,1],[587.3,6,2],[523.3,8,1],[587.3,9,.5],[523.3,9.5,.5],[440,10,2],[392,12,1],[440,13,3]];
+ Q.forEach(function(q){var f=q[0],d=q[2]*bt,ph=0;add(q[1]*bt,d,function(u){ph+=f*(1+(u>.2?.006*Math.sin(PI2*5.5*u):0))/sr;var e=Math.min(1,u/.06)*Math.min(1,(d-u)/.08);return (Math.sin(PI2*ph)+.3*Math.sin(PI2*2*ph)+.12*Math.sin(PI2*3*ph)+rnd()*.06)*e*.5})})}
+if(name=="voz"){var F={a:[800,1150,2900],e:[400,1600,2700],o:[450,800,2830],i:[350,2000,2800]},M=[[220,"a"],[246.9,"e"],[261.6,"o"],[246.9,"a"],[220,"i"],[196,"e"],[220,"a"],[0,""],[261.6,"o"],[293.7,"e"],[329.6,"a"],[293.7,"i"],[261.6,"e"],[246.9,"o"],[220,"a"],[0,""]];
+ M.forEach(function(m,i){if(!m[0])return;var t=i*bt;if(i%2==0){var p=0,q=0;add(t,.09,function(u){var n=rnd(),y=n-p;p=n;var z=y-q;q=y;return z*.35*Math.sin(Math.PI*u/.09)},0)}
+ var f=m[0],d=bt*.85,ph=0,r=F[m[1]].map(function(x,k){return res(x,[80,90,120][k])});
+ add(t+.08,d,function(u){ph+=f*(1+.008*Math.sin(PI2*5*u))/sr;var g=2*(ph%1)-1,e=Math.min(1,u/.04)*Math.min(1,(d-u)/.06);return (r[0](g)+.5*r[1](g)+.25*r[2](g))*e*.9},0)})}
+if(name=="banda"){["bateria","bajo","guitarra","teclado","quena"].forEach(function(n,i){var B=synth(n),v=[1,.9,.55,.4,.5][i],l=B.getChannelData(0),r=B.getChannelData(1);for(var j=0;j<N;j++){L[j]+=l[j]*v;R[j]+=r[j]*v}})}
+var pk=1e-9;for(var j=0;j<N;j++)pk=Math.max(pk,Math.abs(L[j]),Math.abs(R[j]));var gn=.4/pk;for(j=0;j<N;j++){L[j]*=gn;R[j]*=gn}
+var B=c.createBuffer(2,N,sr);B.getChannelData(0).set(L);B.getChannelData(1).set(R);return AU.buf[name]=B}
+/* --- Lee los valores de EQ escritos en la receta (por ejemplo "−2 dB en 300 Hz, +2 dB en 3 kHz") --- */
+function parseEQ(txt){var out=[];String(txt||"").replace(/−/g,"-").split(/[,;]/).forEach(function(p){
+ var fm=p.match(/(\d+(?:\.\d+)?)\s*(?:[–-]\s*(\d+(?:\.\d+)?))?\s*(k?)Hz/);if(!fm)return;var f=Math.sqrt(parseFloat(fm[1])*parseFloat(fm[2]||fm[1]))*(fm[3]?1000:1);
+ if(/pasa-bajos/.test(p))return out.push({t:"lowpass",f:f});if(/pasa-altos/.test(p))return out.push({t:"highpass",f:f});
+ var gm=p.match(/([+-]\s?\d+(?:\.\d+)?)(?:\s*a\s*([+-]?\d+(?:\.\d+)?))?\s*dB/);if(!gm)return;var g=(parseFloat(gm[1].replace(/\s/g,""))+parseFloat(gm[2]||gm[1].replace(/\s/g,"")))/2;
+ var qm=p.match(/Q\s*(\d+(?:\.\d+)?)/);out.push({t:/desde|shelf/.test(p)?(f>=2000?"highshelf":"lowshelf"):"peaking",f:f,g:g,q:qm?parseFloat(qm[1]):(/estrech/.test(p)?4:1)})});return out}
+function bq(c,t,f,g,q){var b=c.createBiquadFilter();b.type=t;b.frequency.value=Math.min(f,c.sampleRate/2-100);if(g!=null)b.gain.value=g;b.Q.value=q||.707;return b}
+function comp(c,thr,r,a,l,k){var x=c.createDynamicsCompressor();x.threshold.value=Math.max(-100,Math.min(0,thr));x.ratio.value=Math.max(1,Math.min(20,r));x.attack.value=a;x.release.value=l;x.knee.value=k==null?6:k;return x}
+function line(ns){for(var i=0;i<ns.length-1;i++)ns[i].connect(ns[i+1]);return ns}
+function thrPara(gr,r){return -8-1.5*gr/(1-1/Math.max(1.2,r))}
+/* --- Arma la cadena "con efecto" según el tipo de paso.
+ Ojo: el compresor de Web Audio ya sube solo el volumen (makeup automático); por eso "Igualar volumen" viene activado. --- */
+function cadena(c,au,x){var i=c.createGain(),o=c.createGain(),cs=[];
+ if(au.t=="g"){line([i,o])}
+ else if(au.t=="eq"){var ns=[i];if(au.hp)ns.push(bq(c,"highpass",au.hp));parseEQ(au.txt).forEach(function(e){ns.push(e.t=="peaking"||/shelf/.test(e.t)?bq(c,e.t,e.f,e.g*x,e.t=="peaking"?e.q:.707):bq(c,e.t,e.f))});ns.push(o);line(ns)}
+ else if(au.t=="cp"||au.t=="lim"){var gr=au.gr*(x>1?2.5:1),cp=au.t=="lim"?comp(c,-8-gr-(x>1?4:0),20,.001,.08,0):comp(c,thrPara(gr,au.r),au.r,au.a/1000,au.l/1000);cs.push(cp);var mk=c.createGain();mk.gain.value=au.t=="lim"?dbg(6+gr+(x>1?4:0)-.57*(8+gr+(x>1?4:0))):1;line([i,cp,mk,o])}
+ else if(au.t=="ds"){var f=6000,lo=line([bq(c,"lowpass",f),bq(c,"lowpass",f),comp(c,0,1,.003,.1)]),hi=line([bq(c,"highpass",f),bq(c,"highpass",f),comp(c,x>1?-40:-26,x>1?20:6,.001,.05,0)]);cs.push(hi[2]);i.connect(lo[0]);i.connect(hi[0]);lo[2].connect(o);hi[2].connect(o)}
+ else if(au.t=="sa"){var t=String(au.txt).replace(/−/g,"-"),dm=t.match(/(\d+(?:\.\d+)?)\s*(?:[–-]\s*\d+(?:\.\d+)?)?\s*dB/),mm=t.match(/(\d+)\s*%/),dr=(dm?parseFloat(dm[1]):6)*(x>1?3:1),mx=Math.min(1,(mm?parseInt(mm[1])/100:.5)*(x>1?3:1));
+  var pre=c.createGain(),ws=c.createWaveShaper(),post=c.createGain(),cv=new Float32Array(2048),k=dbg(dr);for(var j=0;j<2048;j++){var v=j/1023.5-1;cv[j]=Math.tanh(k*v)/Math.tanh(k)}ws.curve=cv;ws.oversample="none";pre.gain.value=1;post.gain.value=mx;var dg=c.createGain();dg.gain.value=1-mx;line([i,pre,ws,post,o]);line([i,dg,o])}
+ else if(au.t=="rv"){var sd=c.createGain(),pd=c.createDelay(1),cv2=c.createConvolver(),rt=c.createGain(),n=Math.round(au.dec*c.sampleRate),ir=c.createBuffer(2,n,c.sampleRate);for(var ch=0;ch<2;ch++){var d=ir.getChannelData(ch);for(var j2=0;j2<n;j2++)d[j2]=(Math.random()*2-1)*Math.exp(-6.9*j2/n)}cv2.buffer=ir;pd.delayTime.value=au.pre/1000;sd.gain.value=dbg(-10+(x>1?8:0));rt.gain.value=dbg(au.ret);line([i,sd,pd,cv2,bq(c,"highpass",au.hp),bq(c,"lowpass",au.lp),rt,o]);i.connect(o)}
+ else if(au.t=="dl"){var s2=c.createGain(),dl=c.createDelay(2),h=bq(c,"highpass",au.hp),lp=bq(c,"lowpass",au.lp),fb=c.createGain(),rt2=c.createGain();s2.gain.value=dbg(-6+(x>1?6:0));dl.delayTime.value=au.b*60/96;fb.gain.value=au.fb;rt2.gain.value=dbg(au.ret);line([i,s2,dl,h,lp,fb,dl]);lp.connect(rt2);rt2.connect(o);i.connect(o)}
+ else if(au.t=="pa"){var dry=comp(c,0,1,.001,.05),pc=comp(c,thrPara(9,8),8,.001,.05,0),mk2=c.createGain();cs.push(pc);mk2.gain.value=dbg(9+au.ret+(x>1?8:0));line([i,dry,o]);line([i,pc,mk2,o])}
+ return {i:i,o:o,cs:cs}}
+function tipDe(au){return {g:"«Sin efecto» es la pista llegando demasiado fuerte: se satura y se rompe. «Con efecto» es el nivel sano de −18 dBFS RMS. Aquí no igualamos el volumen, porque la lección es justamente el nivel.",
+ eq:"La EQ cambia el color. Alterna varias veces: los cambios de 1–3 dB son sutiles, así suena la realidad. Si no lo notas, activa «Exagerar».",
+ cp:"Mira el medidor de reducción y escucha cómo los golpes fuertes se emparejan con los suaves. Con «Igualar volumen» juzgas el control, no que suene más fuerte.",
+ ds:"Fíjate en las «s»: con efecto se vuelven menos punzantes, pero la voz no pierde brillo.",
+ sa:"La saturación añade armónicos: el sonido gana cuerpo y presencia, sobre todo en parlantes pequeños.",
+ rv:"La reverb pone el sonido en un espacio. Escucha la cola después de cada golpe y cómo el pre-delay deja el ataque limpio.",
+ dl:"El delay repite el sonido a tempo. Los filtros quitan graves y brillo a las repeticiones para que no ensucien.",
+ pa:"Se mezcla una copia muy comprimida debajo: gana cuerpo y energía sin aplastar los golpes del original.",
+ lim:"El limitador sube el volumen sin pasar el techo de −1 dB. Desactiva «Igualar volumen» para oír cuánto más fuerte suena; actívalo para oír lo que cuesta en dinámica."}[au.t]}
+function oirHTML(o){var au=o.au,s=au.src||"banda";
+ return '<div class="oir"><strong>🎧 Escúchalo</strong><p class="nota">'+tipDe(au)+'</p><div class="row"><button id="aPl">▶ Reproducir</button><button id="aSin" class="on">Sin efecto</button><button id="aCon">Con efecto</button></div>'+
+ '<div class="row"><select id="aSrc" aria-label="Sonido de ejemplo">'+Object.keys(SRCN).map(function(k){return '<option value="'+k+'"'+(k==s?' selected':'')+'>'+SRCN[k]+'</option>'}).join("")+'<option value="user">'+(AU.user?"Tu canción: "+esc(AU.userName):"Tu canción… (elegir archivo)")+'</option></select>'+
+ '<label><input type="checkbox" id="aExa"'+(AU.exa?' checked':'')+'> Exagerar</label>'+(au.t=="g"?'':'<label><input type="checkbox" id="aIg"'+(AU.ig?' checked':'')+'> Igualar volumen</label>')+'</div>'+
+ '<input type="file" id="aFile" accept="audio/*" hidden><canvas id="aCv" height="80" aria-hidden="true"></canvas><div id="aGr" class="nota"></div><p class="nota">En iPhone: si no suena, quita el modo silencio y sube el volumen.</p></div>'}
+function oirStop(){if(AU.src){try{AU.src.stop()}catch(e){}AU.src=null}AU.play=false;clearInterval(AU.tm);cancelAnimationFrame(AU.raf);if(AU.g){try{AU.g.out.disconnect()}catch(e){}}AU.g=null;var b=$("aPl");if(b)b.textContent="▶ Reproducir"}
+function oirBuild(){var c=actx(),au=AU.o.au,x=AU.exa?3:1,inp=c.createGain(),dp=c.createGain(),wg=c.createGain(),dg=c.createGain(),wm=c.createGain(),out=c.createGain(),ad=c.createAnalyser(),aw=c.createAnalyser(),an=c.createAnalyser(),ch=cadena(c,au,x);
+ ad.fftSize=aw.fftSize=2048;an.fftSize=4096;an.smoothingTimeConstant=.8;
+ if(au.t=="g"){dp.gain.value=dbg(14);var cl=c.createWaveShaper(),cv=new Float32Array(1024);for(var j=0;j<1024;j++)cv[j]=Math.max(-.35,Math.min(.35,(j/511.5-1)*2));cl.curve=cv;line([inp,dp,cl,dg])}else line([inp,dp,dg]);
+ dp.connect(ad);inp.connect(ch.i);ch.o.connect(aw);ch.o.connect(wm);wm.connect(wg);dg.connect(out);wg.connect(out);out.connect(an);an.connect(c.destination);
+ dg.gain.value=AU.con?0:1;wg.gain.value=AU.con?1:0;AU.g={inp:inp,dg:dg,wg:wg,wm:wm,out:out,ad:ad,aw:aw,an:an,cs:ch.cs};AU.rd=AU.rw=0}
+function oirSrc(){var v=$("aSrc").value;return v=="user"?AU.user:synth(v)}
+function oirPlay(){var c=actx(),b=oirSrc();if(!b){$("aFile").click();return}oirStop();oirBuild();var s=c.createBufferSource();s.buffer=b;s.loop=true;s.connect(AU.g.inp);s.start();AU.src=s;AU.play=true;$("aPl").textContent="■ Detener";AU.tm=setInterval(oirMide,100);oirDibuja()}
+function rms(a){var d=new Float32Array(a.fftSize);a.getFloatTimeDomainData(d);var s=0;for(var i=0;i<d.length;i++)s+=d[i]*d[i];return Math.sqrt(s/d.length)}
+function oirMide(){var g=AU.g;if(!g)return;AU.rd=AU.rd*.9+rms(g.ad)*.1;AU.rw=AU.rw*.9+rms(g.aw)*.1;var au=AU.o.au,t="",c=AU.ctx;
+ if(au.t!="g"&&AU.rd>1e-4&&AU.rw>1e-4){var dif=20*Math.log10(AU.rw/AU.rd);g.wm.gain.setTargetAtTime(AU.ig?Math.max(.25,Math.min(4,AU.rd/AU.rw)):1,c.currentTime,.3);if(Math.abs(dif)>=.5)t+="El efecto "+(dif>0?"sube":"baja")+" el volumen "+Math.abs(dif).toFixed(1)+" dB"+(AU.ig?" (igualado para que compares el sonido). ":". ")}
+ if(g.cs.length){var r=0;g.cs.forEach(function(x){var v=typeof x.reduction=="number"?x.reduction:(x.reduction&&x.reduction.value)||0;r=Math.min(r,v)});t='<span class="grm"><i style="width:'+Math.min(100,-r*8)+'%"></i></span> Reducción: '+(-r).toFixed(1)+' dB'+(AU.con?'':' (se aplica al tocar «Con efecto»)')+'<br>'+t}
+ var e=$("aGr");if(e)e.innerHTML=t}
+function oirDibuja(){var cv=$("aCv"),g=AU.g;if(!cv||!g)return;var dpr=window.devicePixelRatio||1,w=cv.clientWidth*dpr,h=80*dpr;if(cv.width!=w){cv.width=w;cv.height=h}var x=cv.getContext("2d"),d=new Uint8Array(g.an.frequencyBinCount),sr=AU.ctx.sampleRate,n=48;g.an.getByteFrequencyData(d);x.clearRect(0,0,w,h);
+ x.fillStyle="#d9a441";for(var i=0;i<n;i++){var f0=30*Math.pow(16000/30,i/n),f1=30*Math.pow(16000/30,(i+1)/n),a=Math.floor(f0/sr*2*d.length),b=Math.max(a+1,Math.floor(f1/sr*2*d.length)),m=0;for(var j=a;j<b&&j<d.length;j++)m=Math.max(m,d[j]);var bh=m/255*h;x.fillRect(i*w/n+1,h-bh,w/n-2,bh)}
+ x.fillStyle="#9b978d";x.font=(10*dpr)+"px sans-serif";[[100,"100 Hz"],[1000,"1 kHz"],[10000,"10 kHz"]].forEach(function(p){x.fillText(p[1],Math.log(p[0]/30)/Math.log(16000/30)*w+2,12*dpr)});AU.raf=requestAnimationFrame(oirDibuja)}
+function oirAB(con){AU.con=con;$("aSin").className=con?"":"on";$("aCon").className=con?"on":"";var g=AU.g;if(g){var t=AU.ctx.currentTime;g.dg.gain.setTargetAtTime(con?0:1,t,.015);g.wg.gain.setTargetAtTime(con?1:0,t,.015)}}
+function oirInit(o){oirStop();AU.o=o;AU.con=false;
+ $("aPl").onclick=function(){AU.play?oirStop():oirPlay()};$("aSin").onclick=function(){oirAB(false)};$("aCon").onclick=function(){oirAB(true)};
+ $("aSrc").onchange=function(){if(this.value=="user"&&!AU.user){$("aFile").click();return}if(AU.play)oirPlay()};
+ $("aExa").onchange=function(){AU.exa=this.checked;if(AU.play)oirPlay()};if($("aIg"))$("aIg").onchange=function(){AU.ig=this.checked};
+ $("aFile").onchange=function(){var f=this.files[0];if(!f)return;var c=actx(),e=$("aGr");e.textContent="Cargando "+f.name+"…";var rd=new FileReader();rd.onload=function(){c.decodeAudioData(rd.result,function(b){AU.user=b;AU.userName=f.name;var op=$("aSrc").querySelector('[value=user]');op.textContent="Tu canción: "+f.name;$("aSrc").value="user";e.textContent="Listo: toca Reproducir.";if(AU.play)oirPlay()},function(){e.textContent="No pude leer ese archivo. Prueba con un MP3, M4A o WAV."})};rd.readAsArrayBuffer(f)}}
+
 var old=ld("pm_state",null);if(old&&old.s!==undefined&&(!old.g||G[old.g])&&(!old.sg||(old.g&&G[old.g][1][old.sg])))st=old;
 render();
 </script>

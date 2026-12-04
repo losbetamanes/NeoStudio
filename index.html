@@ -459,7 +459,8 @@ let notas=load("hub_notas",{});
 let año=hoy.getFullYear(),mes=hoy.getMonth(),sel=hoyClave;
 const DIAS=["L","M","X","J","V","S","D"];
 const $=id=>document.getElementById(id);
-const todosEv=()=>{const mp=new Map();[...load("neo_eventos",[]),...load("hub_eventos_resp",[])].forEach(e=>{if(e&&e.d)mp.set(e.id,e)});return [...mp.values()]};
+/* Eventos: los pegados a mano, los antiguos y los del Calendario de Conciertos (calendar.html guarda en "neo-calendar-v2"). Los del calendario van al final para que ganen si se repiten. */
+const todosEv=()=>{const mp=new Map();const cal=load("neo-calendar-v2",{});const calEv=(cal&&Array.isArray(cal.ev))?cal.ev:[];[...load("hub_eventos_resp",[]),...load("neo_eventos",[]),...calEv].forEach(e=>{if(e&&e.d)mp.set(e.id,e)});return [...mp.values()]};
 const evs=k=>todosEv().filter(e=>e.d===k).sort((a,b)=>(a.t||"").localeCompare(b.t||""));
 
 function pintarCalendario(){

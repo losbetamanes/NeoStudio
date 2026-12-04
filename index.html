@@ -768,14 +768,16 @@ if(!load("hub_nombre",""))pedirNombre();
 </script>
 <script>
 (function(){
-  const frases=["Cada canción empieza con una idea tonta.","El ensayo de hoy es el aplauso de mañana.","Afina, respira y toca.","Tu música ya merece escenario.","Grabar mal es el primer paso para grabar bien.","El silencio también es parte de la canción.","Hoy suena distinto: tú lo estás haciendo."];
+  const frases=["Cada canción empieza con una idea tonta.","El ensayo de hoy es el aplauso de mañana.","Afina, respira y toca.","Tu música ya merece escenario.","Grabar mal es el primer paso para grabar bien.","El silencio también es parte de la canción.","Hoy suena distinto: tú lo estás haciendo.","No esperes la inspiración: ponte a tocar y ella llega.","Una melodía guardada hoy es un tema mañana.","Tu sonido es único: no lo imites, afínalo.","Los grandes shows empiezan en un cuarto pequeño.","Un artista constante vale más que uno inspirado.","Toca como si alguien te escuchara desde la última fila."];
+  let ultima=-1;
   const notas=["♪","♫","♩","♬","𝄞"];
   let activo=false;
   document.getElementById("logoNS").addEventListener("click",function(){
     if(activo)return;activo=true;
     const d=document.createElement("div");d.id="show";d.setAttribute("aria-hidden","true");
     d.innerHTML='<svg class="cruz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><p class="frase"></p>';
-    d.querySelector(".frase").textContent=frases[new Date().getDate()%frases.length];
+    let k;do{k=Math.floor(Math.random()*frases.length)}while(k===ultima&&frases.length>1);ultima=k;
+    d.querySelector(".frase").textContent=frases[k];
     for(let i=0;i<22;i++){
       const n=document.createElement("span");n.className="nota";n.textContent=notas[i%notas.length];
       n.style.left=(4+Math.random()*92)+"%";n.style.fontSize=(20+Math.random()*26)+"px";

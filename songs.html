@@ -101,6 +101,12 @@ details.adv[open] summary{margin-bottom:10px}
 .chd{display:inline-flex;flex-direction:column;align-items:center;min-width:54px;padding:6px 10px;line-height:1.15;flex:0 0 auto}
 .chd small{font-weight:400;color:var(--muted);font-size:.7rem}
 .chd.t{border-color:var(--wave)}
+#chbub{position:absolute;z-index:60;display:flex;flex-wrap:wrap;gap:5px;max-width:min(560px,94vw);padding:7px;background:#1c1c20f2;border:1px solid var(--wave);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#chbub[hidden]{display:none}
+#chbub .chd{min-width:46px;padding:5px 8px;min-height:0}
+#chbub .bx{padding:4px 10px;min-height:0;background:transparent;border-color:transparent;color:var(--muted);font-size:1.1rem}
+#chbub .bh{min-height:0;font-size:.85rem}
+
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 @media (min-width:821px){.harm{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel)}}
 
@@ -818,24 +824,46 @@ function txMeta(l){return/^\s*(tono|tonalidad|capo|cejilla|afinaci[oó]n|transcr
 function txMerge(ch,ly){var a=ly;ch.slice().sort(function(x,y){return y.i-x.i}).forEach(function(c){if(a.length<c.i)a=a+" ".repeat(c.i-a.length);a=a.slice(0,c.i)+"["+c.c+"]"+a.slice(c.i)});return a.replace(/\s+$/,"")}
 function txOnly(ch){return ch.map(function(c){return"["+c.c+"]"}).join("   ")}
 function txSong(raw,title){var L=String(raw).replace(/\r\n?/g,"\n").replace(/\t/g,"    ").replace(/ /g," ").split("\n");
-var secs=[],cur=null,body=[],first=null;
-function close(){while(body.length&&!body[body.length-1].trim())body.pop();while(body.length&&!body[0].trim())body.shift();if(!body.length)return;secs.push({type:cur||"Verso",text:body.join("\n"),auto:!cur});body=[];cur=null}
+var body=[],first=null;
 for(var i=0;i<L.length;i++){var l=L[i];
-if(!l.trim()){close();continue}
-var h=txHead(l);if(h){close();cur=h.type;if(h.rest.trim()){var hc=txChordLine(h.rest);body.push(hc?txOnly(hc):h.rest.trim())}continue}
+if(!l.trim()){if(body.length&&body[body.length-1]!=="")body.push("");continue}
 var ch=txChordLine(l);
-if(ch){var nx=L[i+1];if(nx!=null&&nx.trim()&&!txChordLine(nx)&&!txHead(nx)&&!txMeta(nx)){body.push(txMerge(ch,nx));i++}else body.push(txOnly(ch));continue}
+if(ch){var nx=L[i+1];if(nx!=null&&nx.trim()&&!txChordLine(nx)&&!txMeta(nx)&&!txHead(nx)){body.push(txMerge(ch,nx));i++}else body.push(txOnly(ch));continue}
+var h=txHead(l);if(h&&h.rest.trim()){var hc=txChordLine(h.rest);if(hc){body.push(l.trim().slice(0,l.trim().length-h.rest.trim().length).trim()+" "+txOnly(hc));continue}}
 if(txMeta(l))continue;
-if(first==null&&!secs.length&&!body.length&&!title){first=l.trim();continue}
+if(first==null&&!body.length&&!title){first=l.trim();continue}
 body.push(l.replace(/\s+$/,""))}
-close();if(!secs.length)return null;
-/* sin títulos de sección: bloque solo de acordes al inicio = Intro, al final = Outro, bloques repetidos = Coro */
-var cnt={};secs.forEach(function(x){if(x.auto){var k=x.text.replace(/\[[^\]]*\]/g,"").replace(/\s+/g," ").trim();if(k)cnt[k]=(cnt[k]||0)+1}});
-secs.forEach(function(x,n){if(!x.auto)return;var k=x.text.replace(/\[[^\]]*\]/g,"").replace(/\s+/g," ").trim();
-if(!k)x.type=n===0?"Intro":(n===secs.length-1?"Outro":"Solo");else if(cnt[k]>1)x.type="Coro"});
-var key=null,fm=secs.map(function(x){return x.text}).join(" ").match(/\[([^\]]+)\]/);if(fm){var c=pch(fm[1]);if(c)key={r:c.r,m:isMin(c.q)?"m":"M"}}
+while(body.length&&body[body.length-1]==="")body.pop();if(!body.length)return null;
+var key=null,fm=body.join(" ").match(/\[([^\]]+)\]/);if(fm){var c=pch(fm[1]);if(c)key={r:c.r,m:isMin(c.q)?"m":"M"}}
 return{id:uuid(),title:String(title||first||"Canción pegada").slice(0,120),stage:"Idea",bpm:100,sig:"4/4",key:key,
-sections:secs.map(function(x){return{id:uid(),type:x.type,text:x.text}}),dirty:true,v:1,ts:Date.now()}}
+sections:[{id:uid(),type:"Verso",text:body.join("\n")}],dirty:true,v:1,ts:Date.now()}}
+/* Burbuja flotante de acordes junto al cursor (modo edición) */
+var bub=null,bubHide=null;
+function bubChords(){var s=sg(),k=s.key,out=[],seen={},f=firstCh(s),es=f?f.c.es:notn==="es";
+function add(n,g,t){var c=pch(n),id=c?((c.r%12+12)%12)+c.q+"/"+c.bass:n;if(seen[id])return;seen[id]=1;out.push({n:n,g:g||"",t:t})}
+if(k){var m=k.m==="m",fl=flatKey(k.r,k.m);(m?MIN:MAJ).concat(m?XMIN:XMAJ).forEach(function(g){add(chName(k.r+g[0],es,fl)+g[1],g[2],g[2]==="I"||g[2]==="i")})}
+s.sections.forEach(function(x){(x.text.match(/\[([^\]]+)\]/g)||[]).forEach(function(t){add(t.slice(1,-1),"",false)})});return out}
+function caretXY(ta){var cs=getComputedStyle(ta),d=document.createElement("div");
+["boxSizing","width","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","tabSize","whiteSpace","wordWrap","overflowWrap"].forEach(function(k){d.style[k]=cs[k]});
+d.style.position="absolute";d.style.visibility="hidden";d.style.top="0";d.style.left="-9999px";d.style.whiteSpace="pre-wrap";d.style.overflowWrap="break-word";
+d.textContent=ta.value.slice(0,ta.selectionStart||0);var sp=document.createElement("span");sp.textContent="​";d.appendChild(sp);document.body.appendChild(d);
+var r=ta.getBoundingClientRect(),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.3,x=r.left+sp.offsetLeft-ta.scrollLeft,y=r.top+sp.offsetTop-ta.scrollTop;d.remove();return{x:x,y:y,h:lh}}
+function bubShow(ta){if(RO||!editing)return;clearTimeout(bubHide);var L=bubChords();
+if(!bub){bub=document.createElement("div");bub.id="chbub";bub.addEventListener("pointerdown",function(e){e.preventDefault()});bub.addEventListener("mousedown",function(e){e.preventDefault()});document.body.appendChild(bub)}
+bub.innerHTML="";
+if(!L.length){var p=document.createElement("button");p.className="bh";p.textContent="Elige la tonalidad para ver acordes";p.onclick=function(){bub.hidden=true;$("hbtn").scrollIntoView({block:"center"});$("hbtn").click()};bub.appendChild(p)}
+L.forEach(function(c){var b=document.createElement("button");b.className="chd"+(c.t?" t":"");b.innerHTML="<b>"+esc(c.n)+"</b>"+(c.g?"<small>"+c.g+"</small>":"");b.onclick=function(){insCh(c.n);setTimeout(function(){bubShow(ta)},0)};bub.appendChild(b)});
+var x=document.createElement("button");x.className="bx";x.setAttribute("aria-label","Cerrar");x.textContent="×";x.onclick=function(){bub.hidden=true};bub.appendChild(x);
+bub.hidden=false;var c=caretXY(ta),vv=window.visualViewport,vh=vv?vv.height+vv.offsetTop:innerHeight,vw=vv?vv.width:innerWidth,bw=bub.offsetWidth,bh=bub.offsetHeight;
+var top=c.y+c.h+8;if(top+bh>vh-6)top=c.y-bh-8;var left=Math.max(6,Math.min(c.x-24,vw-bw-6));
+bub.style.top=(top+scrollY)+"px";bub.style.left=(left+scrollX)+"px"}
+function bubOff(){clearTimeout(bubHide);bubHide=setTimeout(function(){if(bub)bub.hidden=true},150)}
+document.addEventListener("focusin",function(e){var t=e.target;if(t.tagName==="TEXTAREA"&&t.closest("#secs"))bubShow(t)});
+document.addEventListener("focusout",function(e){var t=e.target;if(t.tagName==="TEXTAREA"&&t.closest("#secs"))bubOff()});
+["click","keyup","input"].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;if(t.tagName==="TEXTAREA"&&t.closest("#secs")&&document.activeElement===t)bubShow(t)})});
+document.addEventListener("selectionchange",function(){var t=document.activeElement;if(t&&t.tagName==="TEXTAREA"&&t.closest("#secs")&&bub&&!bub.hidden)bubShow(t)});
+addEventListener("scroll",function(){var t=document.activeElement;if(bub&&!bub.hidden&&t&&t.tagName==="TEXTAREA")bubShow(t)},{passive:true});
+if(window.visualViewport)visualViewport.addEventListener("resize",function(){var t=document.activeElement;if(bub&&!bub.hidden&&t&&t.tagName==="TEXTAREA")bubShow(t)});
 function txDone(n){if(n){songs=songs.filter(function(s){return !s.ph});if(!songs.find(function(s){return s.id===cur}))cur=songs[songs.length-1].id;persist();schedulePush();fill()}}
 $("pgb").onclick=function(){if(RO)return;$("pgt").value="";$("pgx").value="";$("pgd").showModal();setTimeout(function(){$("pgx").focus()},50)};
 $("pgc").onclick=function(){$("pgd").close()};

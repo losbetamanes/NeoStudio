@@ -80,6 +80,26 @@ h2 .ico{margin-left:auto;width:36px;height:36px}
 .gch button[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
 .gitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--in)}
 .gitems button{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:.85rem;text-align:left;line-height:1.2}
+
+/* ===== Burbuja flotante para editar un elemento del escenario ===== */
+#pp{display:flex;gap:8px;align-items:center}
+#pop{position:fixed;z-index:45;left:0;top:0;width:min(330px,calc(100vw - 16px));background:#1d1d22;border:1px solid var(--acc);border-radius:14px;padding:0;box-shadow:0 14px 40px rgba(0,0,0,.6);display:none;font-size:15px}
+#pop.on{display:block}
+#pop .pin{max-height:inherit;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 14px 14px;border-radius:14px}
+#pop .ph{display:flex;align-items:center;gap:8px;font-weight:700}
+#pop .ph span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pop .px{width:36px;height:36px;padding:0;flex:none;border-radius:50%;font-size:1.1rem;line-height:1}
+#pop label{margin-top:10px}
+#pop .g2{gap:10px}
+@media(max-width:640px){#pop .g2{grid-template-columns:1fr 1fr}}
+#pop .row{margin-top:12px}
+#pop .row button{flex:1}
+#pop .ok{margin-top:8px;font-size:.78rem;color:var(--mut);min-height:1.2em}
+#pop input:disabled,#pop select:disabled{opacity:1;color:var(--txt);-webkit-text-fill-color:var(--txt)}
+#pop .ar{position:absolute;width:14px;height:14px;background:#1d1d22;border:1px solid var(--acc);transform:rotate(45deg);pointer-events:none}
+#pop.ab .ar{top:-8px;border-right:none;border-bottom:none}
+#pop.ar2 .ar{bottom:-8px;border-left:none;border-top:none}
+#pop.free .ar{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
@@ -136,7 +156,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 <h2><i>2</i>Elementos del escenario<button class="q" data-h="pal" aria-label="Ayuda">?</button></h2>
 <div class="row" id="vw" style="display:none;margin:0 0 8px"><button id="v1">Escenario</button><button id="v2">Iluminación</button></div>
 <div id="pal"></div>
-<div id="pp"></div>
+<div id="pp" class="d"></div>
 </section>
 
 <section class="paper" id="sheet">
@@ -170,6 +190,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 </section>
 </main>
 <div id="tip"><b id="tt"></b><div id="tb2"></div></div>
+<div id="pop" role="dialog" aria-label="Editar elemento"></div>
 <div id="lg" role="dialog" aria-modal="true" aria-labelledby="lgt"><div class="card">
 <h2 id="lgt">Entra al estudio</h2>
 <p class="d" style="margin:0 0 6px">Así ves los stage plots y presets del estudio en cualquier equipo. Solo se pide una vez en cada navegador.</p>
@@ -246,7 +267,7 @@ var BR = {
   "PreSonus": ["StudioLive 32SX", "StudioLive 24", "StudioLive 16"]
 };
 var HELP = {
-  pal: ["Elementos", "Toca un grupo (por ejemplo Ritmo) para ver sus elementos. Toca un elemento para añadirlo y arrástralo a su lugar en el escenario. Los amplis y la tarima no generan canal."],
+  pal: ["Elementos", "Toca un grupo (por ejemplo Ritmo) para ver sus elementos. Toca un elemento para añadirlo y arrástralo a su lugar en el escenario. Tócalo sin arrastrar y se abre una burbuja para poner quién lo toca y su monitor; se guarda al instante. Los amplis y la tarima no generan canal."],
   bak: ["Respaldo", "Descarga el escenario actual en un archivo .json. Para abrirlo después, usa el botón con la flecha hacia arriba en Presets de la banda."],
   pdf: ["Descargas", "El ZIP trae el plano (PNG), el rider (PDF) y el proyecto (.json) para reeditar. Con la iluminación activada suma el plano de luces (PNG) y su lista en el PDF."],
   sav: ["Presets de la banda", "Los presets se guardan en tu base de datos y aparecen en cualquier equipo donde entres con el código del estudio. Con el código de lector solo se pueden ver y cargar. También puedes exportar el .json como respaldo."]
@@ -368,14 +389,25 @@ $("st").onpointerdown = function (e) {
   var g = e.target.closest("[data-id]");
   if (!g) { sel = null; render(); panel(); return; }
   var it = find(+g.getAttribute("data-id")), p = pt(e);
-  sel = it.id; dr = { it: it, dx: p.x - it.x, dy: p.y - it.y };
-  $("st").setPointerCapture(e.pointerId); render(); panel();
+  if (popId && popId !== it.id) closePop();
+  sel = it.id; dr = { it: it, dx: p.x - it.x, dy: p.y - it.y, sx: e.clientX, sy: e.clientY, moved: false };
+  $("st").setPointerCapture(e.pointerId); render();
 };
 $("st").onpointermove = function (e) {
   if (!dr) return;
+  if (!dr.moved) {
+    // un toque con el dedo siempre se mueve un poquito: solo es "arrastrar" si pasa de 8 px
+    if (RO || Math.abs(e.clientX - dr.sx) + Math.abs(e.clientY - dr.sy) < 8) return;
+    dr.moved = true; closePop(true);
+  }
   var p = pt(e); dr.it.x = Math.round(clamp(p.x - dr.dx, 20, 880)); dr.it.y = Math.round(clamp(p.y - dr.dy, 20, 430)); render();
 };
-$("st").onpointerup = function () { if (dr) { dr = null; save(); } };
+$("st").onpointerup = function () {
+  if (!dr) return;
+  var d = dr; dr = null;
+  if (d.moved) save(); else openPop(d.it.id);
+};
+$("st").onpointercancel = function () { if (dr && dr.moved) save(); dr = null; };
 
 // ---------- Paleta y panel ----------
 var openG = "";
@@ -405,42 +437,102 @@ function buildPal() {
     };
   });
 }
+// ---------- Burbuja flotante: se abre junto al elemento, guarda al instante ----------
+var popId = null, popSide = "";
 function panel() {
-  var it = find(sel), p = $("pp");
-  if (!it) { p.innerHTML = '<div class="d">Toca un elemento del escenario para editarlo.</div>'; return; }
-  var c = CAT[it.k], h = '<b style="display:inline-flex;align-items:center;gap:8px">' + ic(it.k, 26, "currentColor") + esc(c[1]) + '</b>';
-  if (RS[it.k]) {
-    h += '<div class="g2"><label>Ancho<input type="range" id="pw" min="30" max="600" value="' + it.w + '"></label><label>Fondo<input type="range" id="ph2" min="10" max="360" value="' + it.h + '"></label></div>';
-  }
-  h += '<label>Nombre en el plano<input id="pn" value="' + esc(it.n || "") + '" placeholder="' + esc(lab(it)) + '"></label>';
+  $("pp").innerHTML = RO ? "Toca un elemento del escenario para ver quién lo toca y su monitor."
+    : "Toca un elemento del escenario para editarlo en una burbuja. Arrástralo para moverlo.";
+  if (popId && (sel !== popId || !find(popId))) closePop(true);
+}
+function openPop(id) {
+  var it = find(id); if (!it) return;
+  sel = id; popId = id; popSide = "";
+  var c = CAT[it.k], dis = RO ? " disabled" : "", pop = $("pop");
+  var h = '<div class="ph">' + ic(it.k, 24, "currentColor") + '<span>' + esc(c[1]) + '</span><button class="px" id="pcx" aria-label="Cerrar">✕</button></div>';
+  h += '<label>Nombre en el plano<input id="pn" value="' + esc(it.n || "") + '" placeholder="' + esc(lab(it)) + '"' + dis + ' enterkeyhint="done"></label>';
   if (chans(it).length) {
-    h += '<div class="g2"><label>Músico<input id="pm" value="' + esc(it.m || "") + '" placeholder="Quién lo toca"></label>' +
-      '<label>Mezcla que escucha<select id="px"><option value="">Sin monitor</option>' +
+    h += '<div class="g2"><label>Músico<input id="pm" value="' + esc(it.m || "") + '" placeholder="Quién lo toca"' + dis + ' enterkeyhint="done"></label>' +
+      '<label>Mezcla que escucha<select id="px"' + dis + '><option value="">Sin monitor</option>' +
       S.filter(isMix).map(function (m) { return '<option value="' + m.id + '"' + (it.mix === m.id ? " selected" : "") + '>' + esc(lab(m)) + '</option>'; }).join("") +
       '</select></label></div>';
+    if (!RO && !S.some(isMix)) h += '<p class="d" style="margin:6px 0 0;font-size:.8rem">Para elegir monitor, añade primero un monitor de piso o in-ear (grupo Monitores).</p>';
   }
-  if (c[2] === "Iluminación") h += '<label>Posición o nota<input id="pm" value="' + esc(it.m || "") + '" placeholder="Frente, contra, lateral…"></label>';
-  h += '<div class="row"><button id="pd">Duplicar</button><button id="pr">Eliminar</button></div>';
-  p.innerHTML = h;
-  var upd = function () { render(); draw(); save(); };
+  if (c[2] === "Iluminación") h += '<label>Posición o nota<input id="pm" value="' + esc(it.m || "") + '" placeholder="Frente, contra, lateral…"' + dis + ' enterkeyhint="done"></label>';
+  if (RS[it.k]) {
+    h += '<div class="g2"><label>Ancho<input type="range" id="pw" min="30" max="600" value="' + it.w + '"' + dis + '></label><label>Fondo<input type="range" id="ph2" min="10" max="360" value="' + it.h + '"' + dis + '></label></div>';
+  }
+  if (RO) h = h.replace(/ placeholder="[^"]*"/g, ' placeholder="—"');
+  if (RO) h += '<p class="ok">Modo lectura: solo un editor puede cambiarlo.</p>';
+  else h += '<div class="row"><button id="pd">Duplicar</button><button id="pr">Eliminar</button><button class="p" id="pok">Listo</button></div><p class="ok" id="pst">Se guarda solo mientras escribes.</p>';
+  pop.innerHTML = '<div class="ar"></div><div class="pin">' + h + '</div>'; pop.classList.add("on"); render(); placePop();
+  $("pcx").onclick = function () { closePop(); };
+  if (RO) return;
+  var upd = function () { render(); draw(); save(); $("pst").textContent = "✓ Guardado"; placePop(); };
   $("pn").oninput = function () { it.n = this.value; upd(); };
   if ($("pm")) $("pm").oninput = function () { it.m = this.value; upd(); };
   if ($("px")) $("px").onchange = function () { it.mix = this.value ? +this.value : 0; upd(); };
   if ($("pw")) { $("pw").oninput = function () { it.w = +this.value; upd(); }; $("ph2").oninput = function () { it.h = +this.value; upd(); }; }
+  pop.querySelectorAll("input:not([type=range])").forEach(function (x) { x.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); x.blur(); } }; });
+  $("pok").onclick = function () { closePop(); };
   $("pd").onclick = function () {
     var c2 = JSON.parse(JSON.stringify(it)); c2.id = nid++; c2.x = Math.min(880, it.x + 30); c2.y = Math.min(430, it.y + 30);
-    S.push(c2); sel = c2.id; render(); panel(); draw(); save();
+    S.push(c2); sel = c2.id; render(); draw(); save(); openPop(c2.id);
   };
   $("pr").onclick = function () { del(); };
 }
+function closePop(keepSel) {
+  var pop = $("pop"), had = !!popId;
+  if (pop.contains(document.activeElement)) document.activeElement.blur();
+  popId = null; pop.classList.remove("on"); pop.innerHTML = "";
+  if (!keepSel && had) { sel = null; render(); }
+}
+function placePop() {
+  if (!popId) return;
+  var g = $("st").querySelector('[data-id="' + popId + '"]'), pop = $("pop");
+  if (!g) { closePop(true); return; }
+  var r = g.getBoundingClientRect(), vv = window.visualViewport,
+    L = vv ? vv.offsetLeft : 0, T = vv ? vv.offsetTop : 0, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight,
+    m = 8, gap = 12;
+  pop.style.maxHeight = "none";
+  var pw = pop.offsetWidth, ph = pop.offsetHeight,
+    below = T + H - m - (r.bottom + gap), above = (r.top - gap) - (T + m), top, side;
+  // mantiene el lado elegido mientras la burbuja esté abierta (no salta al escribir)
+  if (popSide === "b" && below >= Math.min(ph, 160)) side = "b";
+  else if (popSide === "a" && above >= Math.min(ph, 160)) side = "a";
+  else if (below >= ph) side = "b";
+  else if (above >= ph) side = "a";
+  else side = below >= above ? "b" : "a";
+  var room = side === "b" ? below : above;
+  if (room < 140) { side = "f"; room = H - 2 * m; }
+  popSide = side;
+  if (ph > room) { pop.style.maxHeight = room + "px"; ph = room; }
+  top = side === "b" ? r.bottom + gap : side === "a" ? r.top - gap - ph : T + H - m - ph;
+  top = Math.max(T + m, Math.min(top, T + H - m - ph));
+  var cx = (r.left + r.right) / 2, left = Math.max(L + m, Math.min(cx - pw / 2, L + W - m - pw));
+  pop.style.left = Math.round(left) + "px"; pop.style.top = Math.round(top) + "px";
+  pop.classList.toggle("ab", side === "b"); pop.classList.toggle("ar2", side === "a"); pop.classList.toggle("free", side === "f");
+  var ar = pop.querySelector(".ar"); if (ar) ar.style.left = Math.round(Math.max(14, Math.min(pw - 28, cx - left - 7))) + "px";
+}
+var popRaf = 0;
+function rePop() { if (!popId || popRaf) return; popRaf = requestAnimationFrame(function () { popRaf = 0; placePop(); }); }
+window.addEventListener("scroll", rePop, { passive: true });
+window.addEventListener("resize", rePop);
+if (window.visualViewport) { visualViewport.addEventListener("resize", rePop); visualViewport.addEventListener("scroll", rePop); }
+// tocar fuera de la burbuja (y fuera de los elementos del escenario) la cierra
+document.addEventListener("pointerdown", function (e) {
+  if (!popId) return;
+  if ($("pop").contains(e.target) || e.target.closest("#st")) return;
+  closePop();
+}, true);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape" && popId) closePop(); });
 function del() {
   if (!sel) return;
   var id = sel; S = S.filter(function (x) { return x.id !== id; });
   S.forEach(function (x) { if (x.mix === id) x.mix = 0; });
-  sel = null; render(); panel(); draw(); save();
+  sel = null; closePop(true); render(); panel(); draw(); save();
 }
 document.addEventListener("keydown", function (e) {
-  if ((e.key === "Delete" || e.key === "Backspace") && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); del(); }
+  if ((e.key === "Delete" || e.key === "Backspace") && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); del(); }
 });
 
 // ---------- Hoja: mezclas y canales ----------
@@ -767,6 +859,7 @@ function setRole(role) {
  RO = role === "lector";
  document.body.classList.toggle("ro", RO);
  if (RO) { curDirty = false; clearTimeout(pushT); }
+ if (popId) closePop(); panel();
 }
 async function enter(role) {
  member = true; setRole(role);

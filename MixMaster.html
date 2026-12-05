@@ -187,7 +187,19 @@ svg.i{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}svg.i.ok{color:#
 .cs-scale{position:relative;width:22px;flex:none;height:190px}.cs-scale span{display:none}
 .cs-scale i{position:absolute;right:0;transform:translateY(-50%);font-style:normal;font-size:10px;color:var(--mut);font-variant-numeric:tabular-nums}
 .cs-info{display:none;margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--bd);font-size:14px;line-height:1.45}.cs-info.on{display:block}
-.recm{display:inline-block;width:18px;border-top:2px dashed #d9a441;vertical-align:middle}</style>
+.recm{display:inline-block;width:18px;border-top:2px dashed #d9a441;vertical-align:middle}.amp{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;margin:8px 0}
+.ampc{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--bd);background:var(--card,#141416);color:inherit;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.ampc.on{border-color:#d9a441;background:linear-gradient(180deg,rgba(217,164,65,.16),rgba(217,164,65,.04))}.ampc:disabled{opacity:.55}
+.ampi{width:44px;height:44px;border-radius:13px;background:rgba(217,164,65,.12);color:#d9a441;display:grid;place-items:center;flex:none}.ampi svg{width:26px;height:26px}
+.ampt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.ampt b{font-size:15.5px}.ampt small{color:var(--mut);font-size:12.5px;line-height:1.35}.ampt em{font-style:normal;font-size:11.5px;color:#d9a441;font-weight:600}
+.amlf{font-size:11.5px;color:var(--mut);white-space:nowrap;align-self:flex-start}
+.amwait{display:flex;align-items:center;gap:14px}.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(217,164,65,.25);border-top-color:#d9a441;animation:sp 1s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
+.ampos{display:block;width:100%;height:14px;padding:0;margin:14px 0 4px;border-radius:7px;border:0;background:#0a0a0c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);cursor:pointer;overflow:hidden}.ampos i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8d6a25,#d9a441)}
+.amtime{font-size:12px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;margin-bottom:8px}#amSp{width:100%;height:90px;display:block;margin:6px 0 10px}
+.amban{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 14px;border-radius:14px;margin-bottom:12px}.amban span{flex-basis:100%;font-size:13.5px;color:var(--mut)}.amban b{font-size:17px}
+.amban.ok{background:rgba(62,207,122,.1);border:1px solid rgba(62,207,122,.35)}.amban.mal{background:rgba(242,201,76,.08);border:1px solid rgba(242,201,76,.35)}
+.amh{margin-top:22px}.met.amm b{font-size:19px;white-space:nowrap}
+</style>
 <!-- NeoStudio: evita el zoom accidental (doble toque y pellizco) -->
 <style id="neo-sin-zoom">
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -683,6 +695,172 @@ function mtLoop(t){var C=document.querySelector(".consola");if(!C){MT.raf=0;retu
 IC.reverb='<path d="M4 12a8 8 0 0 1 16 0M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="12" r="1.3"/><path d="M4 16h16M7 19.5h10"/>';
 IC.eco='<circle cx="5" cy="12" r="2.4"/><circle cx="11.5" cy="12" r="1.8"/><circle cx="17" cy="12" r="1.2"/><circle cx="21" cy="12" r=".6"/>';
 IC.compresor='<path d="M4 4v16M20 4v16M8 12h8M10.5 9.5 8 12l2.5 2.5M13.5 9.5 16 12l-2.5 2.5"/>';
+/* ===== MASTER AUTOMÁTICO =====
+ Cadena (todo en JS, fuera de línea): pasa-altos → EQ del preset + ajuste de tono automático → graves en mono y ancho (M/S)
+ → compresor de pegado → ganancia al volumen objetivo → saturación suave → limitador con anticipación y True Peak.
+ Para agregar un preset: copia una línea de AMP. */
+IC.gota='<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>';
+IC.llama='<path d="M12 3c1 3.5 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.3 2.2-4.5.3 1.4 1 2.2 2 2.4C10.8 8.4 11.2 5.6 12 3z"/>';
+IC.rayo='<path d="M13 3 5.5 13H11l-1 8 7.5-10H12z"/>';
+IC.onda='<path d="M3 12h3l2-6 3.5 12 3-9 1.5 3H21"/>';
+var REC={andino:"dina",acus:"dina",jazz:"dina",rock:"calido",pop:"brillo",urb:"potente",elec:"potente",latina:"brillo",colombia:"calido"};
+var AMP=[
+ {id:"neutro",n:"Transparente",ic:"gota",d:"Respeta tu mezcla: la pega con suavidad y le sube el volumen.",tg:-14,hp:25,eq:[],adapt:.6,comp:{r:1.5,th:1,at:30,rl:200,kn:6},sat:null,width:0,bm:100,lim:120},
+ {id:"calido",n:"Cálido analógico",ic:"llama",d:"Más cuerpo y suavidad, como pasar por cinta: graves redondos y agudos sedosos.",tg:-13,hp:25,eq:[["ls",90,1.2,.7],["pk",280,-.8,.9],["hs",9500,-1,.7]],adapt:.4,comp:{r:2,th:0,at:25,rl:160,kn:8},sat:{k:-9,mix:.7},width:.5,bm:110,lim:100},
+ {id:"brillo",n:"Brillante y abierto",ic:"brillo",d:"Voz al frente, aire y amplitud: el sonido de radio y pop moderno.",tg:-11,hp:28,eq:[["ls",80,.5,.7],["pk",3500,1,.8],["hs",10000,2,.7]],adapt:.5,comp:{r:2,th:0,at:15,rl:120,kn:6},sat:{k:-7,mix:.4},width:2,bm:120,lim:80},
+ {id:"potente",n:"Potente y fuerte",ic:"rayo",d:"Graves firmes, pegada y volumen alto: urbano, electrónica y todo lo que debe sonar a club.",tg:-9,hp:28,eq:[["ls",60,2.5,.7],["pk",300,-1.5,1],["pk",3000,.8,.8],["hs",9500,1,.7]],adapt:.4,comp:{r:2.5,th:-1,at:10,rl:100,kn:5},sat:{k:-7,mix:.8},width:.5,bm:140,lim:60},
+ {id:"dina",n:"Natural y dinámico",ic:"onda",d:"Casi no toca la dinámica: para folclor, acústico, jazz y música que debe respirar.",tg:-16,hp:22,eq:[],adapt:.3,comp:{r:1.3,th:2,at:40,rl:300,kn:8},sat:null,width:0,bm:90,lim:200}];
+var AM={src:null,pre:null,tg:null,cache:[],cur:null,busy:"",ld:"",err:"",ab:"mast",ig:true,play:false,off:0,t0:0,srcs:null,gs:null,an:null,raf:0,dl:""};
+function bqC(t,f,g,q,fs){var A=Math.pow(10,g/40),w=2*Math.PI*f/fs,cs=Math.cos(w),sn=Math.sin(w),al=sn/(2*q),tw=Math.sqrt(A)*sn*Math.SQRT2,b0,b1,b2,a0,a1,a2;
+ if(t=="pk"){b0=1+al*A;b1=-2*cs;b2=1-al*A;a0=1+al/A;a1=-2*cs;a2=1-al/A}
+ else if(t=="ls"){b0=A*((A+1)-(A-1)*cs+tw);b1=2*A*((A-1)-(A+1)*cs);b2=A*((A+1)-(A-1)*cs-tw);a0=(A+1)+(A-1)*cs+tw;a1=-2*((A-1)+(A+1)*cs);a2=(A+1)+(A-1)*cs-tw}
+ else if(t=="hs"){b0=A*((A+1)+(A-1)*cs+tw);b1=-2*A*((A-1)+(A+1)*cs);b2=A*((A+1)+(A-1)*cs-tw);a0=(A+1)-(A-1)*cs+tw;a1=2*((A-1)-(A+1)*cs);a2=(A+1)-(A-1)*cs-tw}
+ else{b0=(1+cs)/2;b1=-(1+cs);b2=(1+cs)/2;a0=1+al;a1=-2*cs;a2=1-al}
+ return [b0/a0,b1/a0,b2/a0,a1/a0,a2/a0]}
+function bqIn(x,k){var x1=0,x2=0,y1=0,y2=0,b0=k[0],b1=k[1],b2=k[2],a1=k[3],a2=k[4];for(var i=0;i<x.length;i++){var v=x[i],r=b0*v+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=v;y2=y1;y1=r;x[i]=r}}
+function lufsOf(x,fs){var K=kf(fs),n=x[0].length,bl=Math.round(fs*.1),nb=Math.floor(n/bl),ms=new Float64Array(nb);
+ for(var c=0;c<x.length;c++){var y=Float32Array.from(x[c]);bqIn(y,K[0]);bqIn(y,K[1]);for(var b=0;b<nb;b++){var s=0,o=b*bl;for(var i=0;i<bl;i++)s+=y[o+i]*y[o+i];ms[b]+=s/bl}}
+ var blk=[];for(b=0;b+4<=nb;b++)blk.push((ms[b]+ms[b+1]+ms[b+2]+ms[b+3])/4);
+ function L(m){return -.691+db(m)}
+ var g1=blk.filter(function(m){return L(m)>-70}),m1=g1.reduce(function(a,b){return a+b},0)/Math.max(1,g1.length),rel=L(m1)-10,g2=g1.filter(function(m){return L(m)>rel});
+ return g2.length?L(g2.reduce(function(a,b){return a+b},0)/g2.length):-70}
+function tpDb(x){var T=16,ker=[.25,.5,.75].map(function(f){var k=[];for(var t=-T+1;t<=T;t++){var xx=t-f,w=.5+.5*Math.cos(Math.PI*xx/T);k.push((xx==0?1:Math.sin(Math.PI*xx)/(Math.PI*xx))*w)}return k}),tp=0;
+ x.forEach(function(d){var n=d.length,p=0;for(var i=0;i<n;i++){var a=Math.abs(d[i]);if(a>p)p=a}var tq=p,lim=p*.7;
+  for(i=T;i<n-T;i++){if(Math.abs(d[i])<lim&&Math.abs(d[i+1])<lim)continue;for(var q=0;q<3;q++){var kk=ker[q],v=0;for(var t2=0;t2<2*T;t2++)v+=d[i-T+1+t2]*kk[t2];v=Math.abs(v);if(v>tq)tq=v}}if(tq>tp)tp=tq});
+ return 20*Math.log10(Math.max(tp,1e-9))}
+function amComp(x,fs,C,thDb){var n=x[0].length,nc=x.length,at=Math.exp(-1/(fs*C.at/1000)),rl=Math.exp(-1/(fs*C.rl/1000)),ar=Math.exp(-1/(fs*.01)),ha=1/(1+2*Math.PI*90/fs),
+ hx=[0,0],hy=[0,0],ms=0,gr=0,sum=0,mx=0,sl=1-1/C.r;
+ for(var i=0;i<n;i++){var p=0;for(var c=0;c<nc;c++){var s=x[c][i],h=ha*(hy[c]+s-hx[c]);hx[c]=s;hy[c]=h;p+=h*h}
+  ms=ar*ms+(1-ar)*p;var ov=10*Math.log10(ms+1e-12)-thDb,g=0;
+  if(2*ov>C.kn)g=sl*ov;else if(2*ov>-C.kn){var t=ov+C.kn/2;g=sl*t*t/(2*C.kn)}
+  gr=g>gr?at*gr+(1-at)*g:rl*gr+(1-rl)*g;var gl=Math.pow(10,-gr/20);for(c=0;c<nc;c++)x[c][i]*=gl;sum+=gr;if(gr>mx)mx=gr}
+ return {avg:sum/n,max:mx}}
+function slMin(a,N){var n=a.length,o=new Float32Array(n),sz=2*N+3,dq=new Int32Array(sz),h=0,t=0,cnt=0;
+ function add(j){while(cnt&&a[dq[(t-1+sz)%sz]]>=a[j]){t=(t-1+sz)%sz;cnt--}dq[t]=j;t=(t+1)%sz;cnt++}
+ for(var q=0;q<N&&q<n;q++)add(q);
+ for(var i=0;i<n;i++){if(i+N<n)add(i+N);while(cnt&&dq[h]<i-N){h=(h+1)%sz;cnt--}o[i]=cnt?a[dq[h]]:1}
+ return o}
+function amLimit(x,ceil,fs,rlMs){var n=x[0].length,nc=x.length,N=Math.round(fs*.005),req=new Float32Array(n),i,c;
+ var T=8,ker=[.25,.5,.75].map(function(f){var k=[];for(var t=-T+1;t<=T;t++){var xx=t-f,w=.5+.5*Math.cos(Math.PI*xx/T);k.push((xx==0?1:Math.sin(Math.PI*xx)/(Math.PI*xx))*w)}return k}),th=ceil*.5,pn=0;
+ for(c=0;c<nc;c++){var a0=Math.abs(x[c][0]);if(a0>pn)pn=a0}
+ for(i=0;i<n;i++){var p=pn;pn=0;if(i+1<n)for(c=0;c<nc;c++){var a2=Math.abs(x[c][i+1]);if(a2>pn)pn=a2}
+  var tq=p;if(i>=T&&i<n-T&&(p>th||pn>th)){for(c=0;c<nc;c++){var d0=x[c];for(var q=0;q<3;q++){var kk=ker[q],v=0;for(var t2=0;t2<2*T;t2++)v+=d0[i-T+1+t2]*kk[t2];v=Math.abs(v);if(v>tq)tq=v}}}
+  req[i]=tq>ceil?ceil/tq:1}
+ var m=slMin(req,N),s=0,mc=function(j){return m[j<0?0:j>=n?n-1:j]};for(i=-N;i<=N;i++)s+=mc(i);
+ for(i=0;i<n;i++){req[i]=s/(2*N+1);s+=mc(i+N+1)-mc(i-N)}
+ var rc=1-Math.exp(-1/(fs*rlMs/1000)),pv=1,sum=0;
+ for(i=0;i<n;i++){var gi=req[i],v=pv+(1-pv)*rc;pv=gi<v?gi:v;req[i]=pv;sum+=1-pv}
+ for(c=0;c<nc;c++){var d=x[c];for(i=0;i<n;i++)d[i]*=req[i]}
+ return 8.686*sum/n}
+function amApply(x,G,S){var gl=Math.pow(10,G/20),k=S?Math.pow(10,S.k/20):0,mx=S?S.mix:0;
+ return x.map(function(a){var n=a.length,o=new Float32Array(n);for(var i=0;i<n;i++){var v=a[i]*gl;if(k){var av=Math.abs(v);if(av>k){var sc=k+(1-k)*Math.tanh((av-k)/(1-k));v=(mx*sc+(1-mx)*av)*(v<0?-1:1)}}o[i]=v}return o})}
+async function amProc(buf,P,tg,msg){var fs=buf.sampleRate,nc=Math.min(2,buf.numberOfChannels),n=buf.length,x=[],c,i,info={eq:[],P:P,tg:tg},r0=AM.src.r;
+ for(c=0;c<nc;c++)x.push(Float32Array.from(buf.getChannelData(c)));
+ msg("1/5 · Limpiando graves y ajustando el tono…");await pausa();
+ var fl=[];if(P.hp)fl.push(bqC("hp",P.hp,0,.7071,fs));
+ P.eq.forEach(function(e){fl.push(bqC(e[0],e[1],e[2],e[3]||.8,fs))});
+ var tt=tgtDe();
+ [[1,"pk",130,.7,"Graves"],[2,"pk",350,.8,"Medios graves"],[4,"pk",3500,.7,"Presencia"],[5,"hs",9500,.7,"Aire"]].forEach(function(a){var dv=r0.bands[a[0]]-tt[a[0]],ad=Math.abs(dv);
+  if(ad>1.5){var cg=-(dv>0?1:-1)*Math.min(2.5,(ad-1.5)*.5*P.adapt/.5);if(Math.abs(cg)>=.3){fl.push(bqC(a[1],a[2],cg,a[3],fs));info.eq.push([a[4],cg])}}});
+ var dsub=r0.bands[0]-tt[0];if(dsub>3){var cs2=-Math.min(2,(dsub-3)*.5);fl.push(bqC("ls",50,cs2,.7,fs));info.eq.push(["Sub",cs2])}
+ for(c=0;c<nc;c++){fl.forEach(function(k){bqIn(x[c],k)});await pausa()}
+ if(nc==2){msg("2/5 · Graves en mono y amplitud estéreo…");await pausa();
+  var L=x[0],R=x[1],S=new Float32Array(n);for(i=0;i<n;i++){S[i]=(L[i]-R[i])*.5;L[i]=(L[i]+R[i])*.5}
+  var hp=bqC("hp",P.bm,0,.7071,fs);bqIn(S,hp);bqIn(S,hp);var wg=Math.pow(10,P.width/20);
+  for(i=0;i<n;i++){var M=L[i],sv2=S[i]*wg;L[i]=M+sv2;R[i]=M-sv2}S=null}
+ msg("3/5 · Pegando la mezcla (compresión suave)…");await pausa();
+ var Lq=lufsOf(x,fs);info.comp=amComp(x,fs,P.comp,Lq+P.comp.th);await pausa();
+ var Lx=lufsOf(x,fs),G=tg-Lx,ceilDb=-1.02,z,lg=0;
+ for(var it=0;it<6;it++){msg("4/5 · Subiendo el volumen y limitando picos (pasada "+(it+1)+")…");await pausa();
+  var tries=0;
+  while(true){z=amApply(x,G,P.sat);lg=amLimit(z,Math.pow(10,ceilDb/20),fs,P.lim);await pausa();var tp=tpDb(z);
+   if(tp>-.98&&tries<4){ceilDb-=(tp+1.03);tries++;continue}break}
+  var Lz=lufsOf(z,fs),err=tg-Lz;await pausa();if(Math.abs(err)<.15||it==5||G+err>30)break;G+=err>0?err*1.25:err}
+ info.gain=G;info.lim=lg;info.ceil=ceilDb;x=null;return {ch:z,info:info,fs:fs}}
+function tgOf(p){return AM.tg!=null?AM.tg:p.tg}
+async function amGo(id){if(!AM.src||AM.busy)return;var P=AMP.filter(function(p){return p.id==id})[0],tg=tgOf(P),key=id+"|"+tg;AM.pre=id;AM.err="";
+ var hit=AM.cache.filter(function(e){return e.key==key})[0],pos=AM.play?amPos():(AM.off||0);
+ if(hit){AM.cur=hit;if(AM.play)amPlay(pos);render();return}
+ AM.busy="Preparando…";render();
+ try{var lim=AM.src.buf.duration>240?0:1;while(AM.cache.length>lim)AM.cache.shift();
+  var res=await amProc(AM.src.buf,P,tg,function(m){AM.busy=m;var e=$("amMsg");if(e)e.textContent=m});
+  var c=actx(),out=c.createBuffer(res.ch.length,res.ch[0].length,res.fs);for(var k=0;k<res.ch.length;k++)out.getChannelData(k).set(res.ch[k]);res.ch=null;
+  AM.busy="5/5 · Midiendo cómo quedó…";var e2=$("amMsg");if(e2)e2.textContent=AM.busy;
+  var r=await analizar(out,function(m){var e=$("amMsg");if(e)e.textContent="5/5 · "+m});
+  var ent={key:key,id:id,tg:tg,buf:out,r:r,info:res.info};AM.cache.push(ent);while(AM.cache.length>2)AM.cache.shift();AM.cur=ent;AM.busy="";
+  if(AM.play)amPlay(pos);render()}
+ catch(e){AM.busy="";AM.err="No pude masterizar: "+(e&&e.message||e);render()}}
+function amCargar(f){amStop();AM.cur=null;AM.cache=[];AM.pre=null;AM.err="";AM.off=0;var c=actx();AM.ld="Leyendo "+f.name+"…";render();var rd=new FileReader();
+ rd.onload=function(){c.decodeAudioData(rd.result,function(b){if(b.duration>720){AM.ld="La canción dura más de 12 minutos: es demasiado larga para masterizar aquí.";render();return}
+  analizar(b,function(m){AM.ld=m;var e=$("amMsgL");if(e)e.textContent=m}).then(function(r){AM.src={name:f.name,buf:b,r:r};AM.ld="";AM.tg=null;render()})},function(){AM.ld="No pude leer "+f.name+". Prueba con WAV, MP3 o M4A.";render()})};
+ rd.onerror=function(){AM.ld="No pude abrir el archivo.";render()};rd.readAsArrayBuffer(f)}
+function amGainVals(){var d=AM.cur.r.lufs-AM.src.r.lufs,gm=1,go=1;if(AM.ig){if(d>0)gm=Math.pow(10,-d/20);else go=Math.pow(10,d/20)}return AM.ab=="mast"?[0,gm]:[go,0]}
+function amGains(){if(!AM.gs||!AM.cur)return;var v=amGainVals(),t=actx().currentTime;AM.gs[0].gain.setTargetAtTime(v[0],t,.015);AM.gs[1].gain.setTargetAtTime(v[1],t,.015)}
+function amPos(){var d=AM.src.buf.duration;return (((actx().currentTime-AM.t0)%d)+d)%d}
+function amPlay(off){var c=actx(),cur=AM.cur;if(!cur)return;amStop(true);var bus=c.createGain(),an=c.createAnalyser();an.fftSize=4096;an.smoothingTimeConstant=.8;bus.connect(an);an.connect(c.destination);AM.an=an;AM.bus=bus;AM.srcs=[];AM.gs=[];
+ var t0=c.currentTime+.05,v=amGainVals();[AM.src.buf,cur.buf].forEach(function(b,i){var s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;g.gain.value=v[i];s.connect(g);g.connect(bus);s.start(t0,off%b.duration);AM.srcs.push(s);AM.gs.push(g)});
+ AM.t0=t0-off;AM.play=true;if(!AM.raf)AM.raf=requestAnimationFrame(amTick)}
+function amStop(keep){if(AM.play&&!keep&&AM.src)AM.off=amPos();if(AM.srcs){AM.srcs.forEach(function(s){try{s.stop()}catch(e){}});AM.srcs=null}if(AM.bus){try{AM.bus.disconnect();AM.an.disconnect()}catch(e){}AM.bus=null}AM.gs=null;if(!keep)AM.play=false}
+function fmt(s){return Math.floor(s/60)+":"+("0"+Math.floor(s%60)).slice(-2)}
+function amTick(){AM.raf=0;var b=$("amPlayB");if(!b||!AM.cur)return;AM.raf=requestAnimationFrame(amTick);
+ var d=AM.src.buf.duration,p=AM.play?amPos():(AM.off||0),bar=$("amBar"),tm=$("amTime");if(bar)bar.style.width=(p/d*100)+"%";if(tm)tm.textContent=fmt(p)+" / "+fmt(d);
+ var tx=AM.play?"■ Pausar":"▶ Reproducir";if(b.textContent!=tx)b.textContent=tx;
+ var cv=$("amSp");if(cv){var dpr=window.devicePixelRatio||1,w=Math.round(cv.clientWidth*dpr),h=Math.round(90*dpr);if(cv.width!=w)cv.width=w;if(cv.height!=h)cv.height=h;var x=cv.getContext("2d");x.clearRect(0,0,w,h);
+  if(AM.play&&AM.an){var fa=AM.fa||(AM.fa=new Float32Array(AM.an.frequencyBinCount)),fs=actx().sampleRate,nb=48,bw=w/nb;AM.an.getFloatFrequencyData(fa);x.fillStyle=AM.ab=="mast"?"#d9a441":"#8a867d";
+   for(var k=0;k<nb;k++){var f0=40*Math.pow(400,k/nb),f1=40*Math.pow(400,(k+1)/nb),i0=Math.floor(f0*4096/fs),i1=Math.max(i0+1,Math.ceil(f1*4096/fs)),m=-120;for(var j=i0;j<i1;j++)if(fa[j]>m)m=fa[j];var hh=Math.max(0,Math.min(1,(m+90)/70))*h;x.fillRect(k*bw+1,h-hh,bw-2,hh)}}}
+ var es=$("amEst");if(es)es.innerHTML=AM.play?"Sonando: <b>"+(AM.ab=="mast"?"tu master":"tu mezcla original")+"</b> · "+(AM.ab=="mast"?AM.cur.r.lufs:AM.src.r.lufs).toFixed(1).replace("-","−")+" LUFS"+(AM.ig?" · volumen igualado":""):""}
+function amVerd(r,tg){var o=[],d=r.lufs-tg,F=function(v){return v.toFixed(1).replace("-","−")};
+ o.push(Math.abs(d)<=.6?["ok","Volumen","Quedó en "+F(r.lufs)+" LUFS, justo en el objetivo ("+F(tg)+")."]:["mal","Volumen","Quedó en "+F(r.lufs)+" LUFS (objetivo "+F(tg)+"). "+(d<0?"Con este techo no se puede subir más sin distorsionar: tu mezcla tiene picos muy altos. Prueba un objetivo más bajo.":"Quedó más fuerte de lo pedido.")]);
+ o.push(r.tpDb<=-.95?["ok","Picos (True Peak)",F(r.tpDb)+" dBTP: seguro para Spotify, Apple y YouTube; no se distorsiona al pasar a MP3/AAC."]:["mal","Picos (True Peak)",F(r.tpDb)+" dBTP: muy cerca de 0, puede distorsionar al convertirse."]);
+ o.push(r.clip?["muy","Saturación digital","Hay "+r.clip+" tramos recortados."]:["ok","Sin recortes","No hay saturación digital."]);
+ var mn=tg>-10?5:tg>-12?6:7;o.push(r.plr>=mn?["ok","Dinámica",F(r.plr)+" dB entre picos y volumen medio: conserva vida."]:["mal","Dinámica","Solo "+F(r.plr)+" dB entre picos y volumen medio: está muy aplastada para este volumen. Elige un objetivo más bajo o un master menos fuerte."]);
+ if(r.corr!=null){o.push(r.corr<0?["muy","Fase estéreo","Correlación "+r.corr.toFixed(2)+": se cancela en mono."]:r.corr<.2?["mal","Fase estéreo","Correlación "+r.corr.toFixed(2)+": muy abierto, en mono se pierde cuerpo."]:["ok","Compatibilidad mono","Correlación "+r.corr.toFixed(2)+": suena bien también en un parlante mono."]);
+  o.push(r.lowSide>-12?["mal","Graves en mono","Los graves aún tienen estéreo ("+f1(r.lowSide)+" dB)."]:["ok","Graves en mono","Los graves están centrados."])}
+ var tt=tgtDe(),bad=[];r.bands.forEach(function(v,k){if(k!=3&&Math.abs(v-tt[k])>4)bad.push(BANDS[k][0]+" "+f1(v-tt[k])+" dB")});
+ o.push(bad.length?["mal","Balance tonal","Se aleja de lo típico: "+bad.join(", ")+". Es orientativo: depende del estilo."]:["ok","Balance tonal","Graves, medios y agudos están en un rango típico."]);return o}
+function amHTML(){var s=AM.src,cur=AM.cur,F=function(v){return v.toFixed(1).replace("-","−")},h=sec(1,"Sube tu mezcla","WAV, MP3 o M4A. Todo se procesa en tu dispositivo, no se sube a internet.");
+ h+='<div class="card"><div class="row"><button data-am="file" class="'+(s?'':'on')+'">'+ic("disco")+' '+(s?"Cambiar mi mezcla":"Elegir mi mezcla")+'</button></div><input type="file" id="fAm" accept="audio/*" hidden>'+
+  '<p class="nota" id="amMsgL">'+(AM.ld||(s?"Mezcla: "+esc(s.name):"Tip: sube la mezcla terminada, sin limitador en el master."))+'</p>'+
+  (s?'<div class="met">'+[["Duración",fmt(s.buf.duration)],["Volumen",F(s.r.lufs)+" LUFS"],["True Peak",F(s.r.tpDb)+" dBTP"],["Dinámica",F(s.r.plr)+" dB"]].map(function(m){return '<div><small>'+m[0]+'</small><b>'+m[1]+'</b></div>'}).join("")+'</div>':'')+'</div>';
+ if(!s)return h;
+ h+=sec(2,"Tu estilo (opcional)","Ayuda a recomendarte el master y a ajustar el tono")+'<div class="row chips">'+Object.keys(G).map(function(g){return bt("g",g,G[g][0],st.g==g)}).join("")+'</div>';
+ h+=sec(3,"Elige tu master","Toca uno: lo genero y puedes cambiar entre ellos para comparar")+'<div class="amp">'+AMP.map(function(p){var rec=REC[st.g]==p.id;return '<button class="ampc'+(AM.pre==p.id?' on':'')+'" data-amp="'+p.id+'"'+(AM.busy?' disabled':'')+'><span class="ampi">'+ic(p.ic)+'</span><span class="ampt"><b>'+p.n+'</b>'+(rec?'<em>Recomendado para tu estilo</em>':'')+'<small>'+p.d+'</small></span><span class="amlf">'+String(tgOf(p)).replace("-","−")+' LUFS</span></button>'}).join("")+'</div>';
+ h+='<p class="lbl">Volumen del master</p><div class="row">'+seg("amt",[["p","Del preset"],["-16","−16 Suave"],["-14","−14 Streaming"],["-11","−11 Fuerte"],["-9","−9 Muy fuerte"]],AM.tg==null?"p":String(AM.tg))+'</div><p class="nota">Techo de picos fijo en −1 dBTP. En plataformas, más fuerte que −14 LUFS solo se nota en cuánto te lo bajan.</p>';
+ if(AM.busy)h+='<div class="card amwait"><div class="spin"></div><p id="amMsg">'+esc(AM.busy)+'</p></div>';
+ if(AM.err)h+='<div class="tip">'+esc(AM.err)+'</div>';
+ if(!cur)return h;
+ var r=cur.r,o=s.r,v=amVerd(r,cur.tg),listo=v[0][0]=="ok"&&v[1][0]=="ok"&&!r.clip&&(r.corr==null||r.corr>=0),P=cur.info.P;
+ h+=sec(4,"Escúchalo antes de descargar","Cambia entre tu original y el master sin cortar la música")+'<div class="card amplay"><div class="row"><button data-am="play" id="amPlayB" class="on">'+(AM.play?"■ Pausar":"▶ Reproducir")+'</button>'+seg("amab",[["orig","Original"],["mast","Master"]],AM.ab)+'</div>'+
+  '<button class="ampos" data-amseek="1" aria-label="Posición"><i id="amBar"></i></button><div class="amtime" id="amTime">0:00 / '+fmt(s.buf.duration)+'</div><canvas id="amSp" class="cv" height="90"></canvas>'+
+  '<label class="chk"><input type="checkbox" id="amIg"'+(AM.ig?' checked':'')+'> Igualar volumen (para juzgar el sonido y no la fuerza)</label><p class="nota" id="amEst"></p></div>';
+ h+=sec(5,"Cómo quedó tu master",P.n+" · "+F(cur.tg)+" LUFS")+'<div class="card"><div class="amban '+(listo?'ok':'mal')+'">'+(listo?ICV.ok+' <b>Listo para plataformas</b><span>Cumple volumen y picos para Spotify, Apple Music, YouTube y las demás.</span>':ICV.mal+' <b>Casi listo</b><span>Revisa los avisos de abajo antes de publicar.</span>')+'</div>'+
+  '<div class="met amm">'+[["LUFS",o.lufs,r.lufs],["True Peak",o.tpDb,r.tpDb],["Dinámica (PLR)",o.plr,r.plr]].concat(r.corr!=null?[["Ancho estéreo",o.width,r.width]]:[]).map(function(m){return '<div><small>'+m[0]+'</small><b>'+F(m[1])+' → '+F(m[2])+'</b></div>'}).join("")+'</div>'+
+  '<ol class="ver">'+v.map(function(x){return '<li><b>'+ICV[x[0]]+' '+x[1]+'</b><span>'+x[2]+'</span></li>'}).join("")+'</ol></div>';
+ var inf=cur.info,eqs=inf.eq.map(function(e){return e[0]+" "+f1(e[1])+" dB"}).join(", ");
+ h+='<h2 class="amh">Qué hizo el master</h2><div class="card"><ol class="ver">'+
+  '<li><b>Tono</b><span>Pasa-altos a '+P.hp+' Hz para limpiar rumble'+(P.eq.length?'; EQ de estilo ('+P.n.toLowerCase()+')':'')+'. '+(eqs?'Ajuste automático hacia lo típico de tu estilo: '+eqs+'.':'Tu balance tonal ya estaba cerca de lo típico: no hizo falta corregirlo.')+'</span></li>'+
+  (o.corr!=null?'<li><b>Estéreo</b><span>Graves en mono bajo '+P.bm+' Hz'+(P.width?' y amplitud '+f1(P.width)+' dB en los lados':'')+'.</span></li>':'')+
+  '<li><b>Compresión de pegado</b><span>Relación '+P.comp.r+':1. Reducción media '+inf.comp.avg.toFixed(1)+' dB, máxima '+inf.comp.max.toFixed(1)+' dB.</span></li>'+
+  (P.sat?'<li><b>Saturación suave</b><span>Redondea los picos más fuertes antes del limitador para dar calidez sin distorsión audible.</span></li>':'')+
+  '<li><b>Volumen y limitador</b><span>Ganancia '+f1(inf.gain)+' dB, limitador con anticipación de 5 ms, techo '+F(inf.ceil)+' dBFS (≈ −1 dBTP medido a 4×). Reducción media ≈ '+inf.lim.toFixed(1)+' dB.</span></li></ol>'+
+  '<canvas id="cvAm" height="160" class="cv"></canvas><p class="nota">Barras grises: tu original (igualado en volumen). Doradas: el master. Por banda de frecuencia, relativo a los medios.</p></div>';
+ h+='<h2 class="amh">Qué harán las plataformas</h2><div class="card"><ol class="ver">'+PLAT.map(function(p){var d=p[1]-r.lufs;return '<li><b>'+p[0]+' ('+String(p[1]).replace("-","−")+' LUFS)</b><span>'+(d<-.5?"Baja tu master "+(-d).toFixed(1)+" dB al reproducir.":d>.5?"Tu master suena "+d.toFixed(1)+" dB más bajo que el objetivo (algunas plataformas lo suben, otras no).":"Casi sin cambio.")+'</span></li>'}).join("")+'<li><b>SoundCloud</b><span>No normaliza: suena tal como lo subes.</span></li></ol></div>';
+ h+='<h2 class="amh">Descargar</h2><div class="card"><div class="row"><button data-amdl="24" class="on">'+ic("guardar")+' WAV 24 bits</button><button data-amdl="16">WAV 16 bits (con dither)</button></div><p class="nota" id="amDl">'+(AM.dl||"El archivo sale a "+(cur.buf.sampleRate/1000)+" kHz, la frecuencia de tu dispositivo. 24 bits es el recomendado para distribuidoras; 16 bits para CD o plataformas que lo piden.")+'</p></div>';
+ return h}
+function amPost(){var cur=AM.cur;if(!cur){return}if(!AM.raf)AM.raf=requestAnimationFrame(amTick);
+ var c2=$("cvAm");if(c2){var dpr=window.devicePixelRatio||1,w2=c2.clientWidth*dpr,h2=160*dpr,y2=c2.getContext("2d");c2.width=w2;c2.height=h2;var nB=BANDS.length,bw=w2/nB,a=AM.src.r.bands,b=cur.r.bands;function Y2(v){return h2*.45-v*h2/40}
+  y2.strokeStyle="#2b2b31";y2.beginPath();y2.moveTo(0,Y2(0));y2.lineTo(w2,Y2(0));y2.stroke();
+  BANDS.forEach(function(B,k){var x0=k*bw;y2.fillStyle="#6b675f";y2.fillRect(x0+bw*.52,Math.min(Y2(0),Y2(a[k])),bw*.3,Math.abs(Y2(a[k])-Y2(0))||1);y2.fillStyle="#d9a441";y2.fillRect(x0+bw*.18,Math.min(Y2(0),Y2(b[k])),bw*.3,Math.abs(Y2(b[k])-Y2(0))||1);
+   y2.fillStyle="#9b978d";y2.font=(10*dpr)+"px sans-serif";y2.textAlign="center";y2.fillText(["Sub","Graves","M. graves","Medios","Presencia","Aire"][k],x0+bw/2,h2-6*dpr)})}}
+async function amDescargar(bits){var cur=AM.cur;if(!cur)return;var set=function(t){AM.dl=t;var e=$("amDl");if(e)e.textContent=t};set("Preparando el archivo…");await pausa();
+ var b=cur.buf,nc=b.numberOfChannels,n=b.length,fs=b.sampleRate,bps=bits/8,data=n*nc*bps,ab=new ArrayBuffer(44+data),dv=new DataView(ab);
+ function ws(o,s){for(var i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))}
+ ws(0,"RIFF");dv.setUint32(4,36+data,true);ws(8,"WAVE");ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,nc,true);dv.setUint32(24,fs,true);dv.setUint32(28,fs*nc*bps,true);dv.setUint16(32,nc*bps,true);dv.setUint16(34,bits,true);ws(36,"data");dv.setUint32(40,data,true);
+ var ch=[];for(var c=0;c<nc;c++)ch.push(b.getChannelData(c));var o=44,sc=bits==24?8388607:32767;
+ for(var i=0;i<n;i++){for(c=0;c<nc;c++){var v=ch[c][i]*sc;if(bits==16)v+=Math.random()-Math.random();v=Math.round(v);if(v>sc)v=sc;if(v<-sc-1)v=-sc-1;
+   if(bits==16){dv.setInt16(o,v,true);o+=2}else{dv.setUint8(o,v&255);dv.setUint8(o+1,(v>>8)&255);dv.setUint8(o+2,(v>>16)&255);o+=3}}if(i%400000==0)await pausa()}
+ var nm=AM.src.name.replace(/\.[^.]+$/,"")+"_master-"+cur.id+"_"+bits+"bit.wav",u=URL.createObjectURL(new Blob([ab],{type:"audio/wav"})),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000);
+ set("Listo: "+nm)}
 function render(){reg=[];var h="",s=st.s;
 $("stg").innerHTML=ETAPAS.map(function(t){return '<button data-st="'+t[0]+'" class="stc'+(s==t[0]?' on':'')+'"><span class="e">'+ic(t[1])+'</span><b>'+t[2]+'</b><small>'+t[3]+'</small></button>'}).join("");
 var sgs=st.g?G[st.g][1]:{},cur=st.sg&&sgs[st.sg],n0=1;
@@ -727,15 +905,16 @@ if(s=="cap"||s=="mix"){
    return det("cap_"+k,sum,body,ix==0)}).join(""):'<div class="empty">Selecciona instrumentos arriba.</div>';
   h+='<p><a class="grab" href="grabadora.html">'+ic("mic")+' Grabar ahora en tu Grabadora</a></p>'}}
 if(s=="ana"){h+='<div class="tip">Sube tu canción terminada y te digo en palabras simples qué está bien y qué corregir, comparado con tu estilo y con Spotify.</div>';gsel(1);h+=anaHTML()}
-if(s=="mas"){gsel(1);
+if(s=="mas"){var MM=st.mm||"auto";h+='<div class="row">'+seg("mm",[["auto","Master automático"],["man","Cadena de plugins"]],MM)+'</div>';
+ if(MM=="auto")h+=amHTML();else{gsel(1);
  if(st.g){var mm=mast(st.m,st.g);h+=sec(3,"Tus plugins")+tabs();
   h+=sec(4,"Cadena de mastering · "+G[st.g][0],"Se ajusta por estilo, no por instrumento. La mezcla llega con picos ≈ −6 dBFS y el fader master en 0 dB.")+'<div class="row">'+(cur?chip("Ref. "+esc(st.sg)+": "+String(cur[1]).replace("-","−")+" LUFS"):chip("Elige un estilo para ver su referencia"))+chip("True Peak −1 dBTP")+'</div>'+chain(mm);
   h+='<details class="mas"><summary>¿Por qué dos números de volumen?</summary><p class="nota">La referencia del estilo dice qué tan fuerte suelen masterizarse esas canciones. Spotify, YouTube y las demás igual bajan todo a ≈ −14 LUFS al reproducir: si masterizas más fuerte, no suenas más fuerte allí, solo pierdes dinámica. Si dudas, apunta a −14 LUFS.</p></details>';
   h+=sec(5,"Publicar en plataformas")+'<div class="tiles t3">'+PL.map(function(p){return '<div class="tile st"><b>'+p[0]+'</b><small>'+p[1]+(/LUFS/.test(p[1])?' integrado':'')+'<br>'+p[2]+'</small></div>'}).join("")+'</div>';
-  h+='<details class="mas"><summary>Consejos para entregar el master</summary><p class="nota">Un solo master a −14 LUFS y −1 dBTP cubre casi todas; Apple Music lo baja un poco. Si tu estilo es más fuerte, la plataforma lo baja: masteriza para sonar bien tras la normalización. Entrega en WAV sin comprimir (24 bits, la misma frecuencia de muestreo de tu sesión) y revisa LUFS y True Peak con un medidor o en <b>Analizar</b>. Valores de 2026; verifícalos en cada plataforma. <a href="https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026" target="_blank" rel="noopener">Fuente</a></p></details>'}}
+  h+='<details class="mas"><summary>Consejos para entregar el master</summary><p class="nota">Un solo master a −14 LUFS y −1 dBTP cubre casi todas; Apple Music lo baja un poco. Si tu estilo es más fuerte, la plataforma lo baja: masteriza para sonar bien tras la normalización. Entrega en WAV sin comprimir (24 bits, la misma frecuencia de muestreo de tu sesión) y revisa LUFS y True Peak con un medidor o en <b>Analizar</b>. Valores de 2026; verifícalos en cada plataforma. <a href="https://www.forasoft.com/learn/audio-for-video/articles-audio/lufs-targets-per-platform-2026" target="_blank" rel="noopener">Fuente</a></p></details>'}}}
 $("app").innerHTML=h;
 var p=ld("pm_presets",{});$("ps").innerHTML=Object.keys(p).map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join("")||'<option value="">Sin presets</option>';
-sv("pm_state",st);if(s=="ana")anaPost();consolaPost()}
+sv("pm_state",st);if(s=="ana")anaPost();if(s=="mas")amPost();consolaPost()}
 document.addEventListener("input",function(e){if(e.target.id!="buscaI")return;var q=e.target.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");document.querySelectorAll(".grp").forEach(function(g){var vis=0;g.querySelectorAll(".ins").forEach(function(b){var n=b.dataset.nom.normalize("NFD").replace(/[\u0300-\u036f]/g,""),ok=!q||n.indexOf(q)>=0;b.style.display=ok?"":"none";if(ok)vis++});g.style.display=vis?"":"none";if(q){if(vis)g.open=true}else g.open=!!GOPEN[g.dataset.gp]})});
 document.addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.ch)OPEN[d.dataset.ch]=d.open;if(d.dataset&&d.dataset.gp){var b=document.getElementById("buscaI");if(!b||!b.value.trim())GOPEN[d.dataset.gp]=d.open}},true);
 
@@ -744,6 +923,14 @@ if(e.target.id=="md"||e.target.closest("[data-close]")){cerrar();return}
 var el=e.target.closest("[data-r]");if(el&&!e.target.closest("button")){vuelta=el;open(+el.dataset.r);return}
 var le=e.target.closest("[data-lec]");if(le){vuelta=le;abrirLec(le.dataset.lec);return}
 var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+if(d.am=="file"){$("fAm").click();return}
+if(d.am=="play"){if(!AM.cur)return;if(AM.play)amStop();else amPlay(AM.off||0);return}
+if(d.amp){amGo(d.amp);return}
+if(d.amt!=null){AM.tg=d.amt=="p"?null:+d.amt;if(AM.pre)amGo(AM.pre);else render();return}
+if(d.amab){AM.ab=d.amab;amGains();document.querySelectorAll("[data-amab]").forEach(function(x){x.classList.toggle("on",x.dataset.amab==AM.ab)});return}
+if(d.amseek){var rc=b.getBoundingClientRect(),fr=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width)),ps=fr*AM.src.buf.duration;if(AM.play)amPlay(ps);else AM.off=ps;return}
+if(d.amdl){amDescargar(+d.amdl);return}
+if(d.mm){if(AM.play)amStop();st.mm=d.mm;render();return}
 if(d.cinfo){cInfo(d.cinfo);return}
 if(d.creset){CV.f={};sv("pm_consola",CV);render();return}
 if(d.cv){CV.v=d.cv;sv("pm_consola",CV);render();return}
@@ -761,6 +948,7 @@ if(d.ana){$(d.ana=="mia"?"fMia":"fRef").click();return}
 if(d.ab){anaAB(d.ab);return}
 if(d.st&&st.s=="cur"&&d.st!="cur")jgStop();
 if(d.st&&MIC.on)micFin(true);
+if(d.st&&AM.play)amStop();
 if(d.st){if(st.s=="ana"&&d.st!="ana"&&ANA.srcs)anaAB("stop");st.s=d.st;if(d.st=="mas"||d.st=="ana"){st.g="";st.sg=""}}
 if(d.md){st.md=d.md;st.sel={};st.cnt={};st.g="";st.sg=""}
 if(d.g){st.g=d.g;st.sg="";if(st.s!="mas"){st.sel={};st.cnt={}}}
@@ -961,7 +1149,7 @@ function anaAB(w){var c=actx();
  if(w=="stop"||(w=="play"&&was)){anaEst();return}
  var ks=["mia","ref"].filter(function(k){return ANA[k]}),t0=c.currentTime+.05;ANA.ab="mia";ANA.gs=[];
  ANA.srcs=ks.map(function(k){var s=c.createBufferSource(),g=c.createGain();s.buffer=ANA[k].buf;s.loop=true;g.gain.value=k=="mia"?anaGan(k):0;s.connect(g);g.connect(c.destination);s.start(t0);ANA.gs.push({k:k,g:g});return s});anaEst()}
-document.addEventListener("change",function(e){if(e.target.id=="micK"){MIC.k=e.target.value;MIC.res=null;MIC.fase="";render();return}if(e.target.id=="abIg"){ANA.ig=e.target.checked;anaAB("vol");return}if(e.target.id=="fMia"||e.target.id=="fRef"){var f=e.target.files[0];if(f)anaCargar(e.target.id=="fMia"?"mia":"ref",f)}});
+document.addEventListener("change",function(e){if(e.target.id=="fAm"){var fa=e.target.files[0];if(fa)amCargar(fa);return}if(e.target.id=="amIg"){AM.ig=e.target.checked;amGains();return}if(e.target.id=="micK"){MIC.k=e.target.value;MIC.res=null;MIC.fase="";render();return}if(e.target.id=="abIg"){ANA.ig=e.target.checked;anaAB("vol");return}if(e.target.id=="fMia"||e.target.id=="fRef"){var f=e.target.files[0];if(f)anaCargar(e.target.id=="fMia"?"mia":"ref",f)}});
 
 /* ===== FASE 4: APRENDER (curso por niveles + entrenamiento de oído) =====
  CURSO = niveles con lecciones. Cada lección: texto corto, "Pruébalo" (para escucharlo) y preguntas.

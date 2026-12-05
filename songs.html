@@ -240,6 +240,8 @@ aside>section:nth-child(3){order:3}
 }
 @media (pointer:coarse){button{min-height:40px}button.sm{min-height:36px}}
 @media (max-width:820px){aside>section{flex:1 1 100%;width:100%;max-width:100%;min-width:0}}
+.acts{flex-wrap:nowrap}.fbtn{flex:1 1 0;min-width:0}
+@media (max-width:600px){.acts{gap:8px}.fbtn{gap:8px;padding:8px 10px 8px 8px}.fbtn svg{width:34px;height:34px;padding:7px}.fbtn b{font-size:.86rem;line-height:1.15}.fbtn small{display:none}}
 </style>
 <script>/* Aviso claro si no cargó una herramienta de internet (PDF, Excel o ZIP) */(function(){var N={JSZip:"la herramienta de archivos ZIP",XLSX:"la herramienta de Excel",jspdf:"la herramienta de PDF"},y=0;function f(m){m=String(m||"");for(var k in N){if(m.indexOf(k+" is not defined")>-1||m.indexOf("Can't find variable: "+k)>-1){if(Date.now()-y>3000){y=Date.now();alert("No pude cargar "+N[k]+". Revisa tu conexión a internet y recarga la página.")}return}}}addEventListener("error",function(e){f(e.message)});addEventListener("unhandledrejection",function(e){var r=e.reason;f(r&&(r.message||r))})})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>

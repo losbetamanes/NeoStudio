@@ -102,6 +102,25 @@ h2 .ico{margin-left:auto;width:36px;height:36px}
 #pop .pwr span{flex:1}
 #pop .pwr button{width:40px;height:40px;padding:0;font-size:1.2rem}
 #pop .pwr b{min-width:34px;text-align:center;color:var(--txt);font-size:1rem}
+/* ===== Presets de iluminación y hoja de recomendaciones ===== */
+.lps{margin-bottom:12px}
+.lph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem;color:var(--mut)}
+.lph button{width:38px;height:38px;padding:0;font-size:1.1rem}
+.lph b{color:var(--txt);min-width:22px;text-align:center}
+.lpc{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.gitems.lpc button{display:block;text-align:left}
+.lpc button small{display:block;color:var(--mut);font-size:.74rem;margin-top:3px;line-height:1.3}
+.lpc button.on{border-color:var(--acc)}
+#rec{position:fixed;z-index:46;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;max-height:58vh;display:none;background:#1d1d22;border:1px solid var(--acc);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#rec.on{display:block}
+#rec .rin{max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 14px 14px;border-radius:14px}
+#rec .ph{display:flex;align-items:center;gap:8px}
+#rec .px{width:36px;height:36px;padding:0;flex:none;border-radius:50%;font-size:1.1rem;line-height:1}
+#rec h3{margin:0;font-size:1.05rem;flex:1}
+#rec h5{margin:12px 0 4px;color:var(--acc);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+#rec p,#rec li{margin:2px 0;font-size:.9rem}
+#rec ul{margin:0;padding-left:18px}
+#rec .row button{flex:1}
 #pop .ok{margin-top:8px;font-size:.78rem;color:var(--mut);min-height:1.2em}
 #pop input:disabled,#pop select:disabled{opacity:1;color:var(--txt);-webkit-text-fill-color:var(--txt)}
 #pop .ar{position:absolute;width:14px;height:14px;background:#1d1d22;border:1px solid var(--acc);transform:rotate(45deg);pointer-events:none}
@@ -201,6 +220,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 </main>
 <div id="tip"><b id="tt"></b><div id="tb2"></div></div>
 <div id="pop" role="dialog" aria-label="Editar elemento"></div>
+<div id="rec" role="dialog" aria-label="Recomendaciones de iluminación"></div>
 <div id="lg" role="dialog" aria-modal="true" aria-labelledby="lgt"><div class="card">
 <h2 id="lgt">Entra al estudio</h2>
 <p class="d" style="margin:0 0 6px">Así ves los stage plots y presets del estudio en cualquier equipo. Solo se pide una vez en cada navegador.</p>
@@ -483,7 +503,7 @@ var openG = "";
 function buildPal() {
   var gs = view === "l" ? ["Iluminación"] : GR.filter(function (g) { return g !== "Iluminación"; });
   if (view === "l") openG = "Iluminación"; else if (openG === "Iluminación") openG = "";
-  var h = '<div class="gch">';
+  var h = (view === "l" ? lpHtml() : "") + '<div class="gch">';
   gs.forEach(function (g) { var on = g === openG; h += '<button data-g="' + g + '" aria-expanded="' + on + '">' + g + (on ? " ▴" : " ▾") + '</button>'; });
   h += '</div>';
   if (openG) {
@@ -493,7 +513,7 @@ function buildPal() {
     });
     h += '</div>';
   }
-  $("pal").innerHTML = h;
+  $("pal").innerHTML = h; if (view === "l") lpBind();
   document.querySelectorAll("[data-g]").forEach(function (b) {
     b.onclick = function () { var g = b.getAttribute("data-g"); openG = openG === g ? "" : g; buildPal(); };
   });
@@ -506,6 +526,94 @@ function buildPal() {
     };
   });
 }
+// ---------- Presets de iluminación (según el número de músicos) ----------
+function spr(c, a, b) { var r = []; for (var i = 0; i < c; i++) r.push(Math.round(c === 1 ? (a + b) / 2 : a + (b - a) * i / (c - 1))); return r; }
+function fx(k, c, a, b, y, nt) { return spr(c, a, b).map(function (x, i) { return [k, x, y, typeof nt === "function" ? nt(i) : nt]; }); }
+var MUS = ["Voces", "Ritmo", "Cuerdas", "Andinos", "Vientos", "Teclas"];
+var LP = [
+  { id: "club", n: "Club cálido", d: "Íntimo y elegante: se ven las caras y hay un contraluz suave.",
+    col: "Ámbar y blanco cálido. Un solo acento: azul suave en el contraluz.",
+    cues: ["Entrada: solo frente cálido al 40%, subiendo lento.", "Versos: suma el contraluz ámbar al 60%.", "Estribillo: todo al 80% y entra el acento azul.", "Balada: baja a seguidor o solo frente al 30%."],
+    tips: ["Luz de frente a 45 grados, de lado y desde arriba, para no aplastar las caras.", "Evita rojos saturados sobre la piel.", "Humo muy ligero, solo si el lugar lo permite."],
+    g: function (n, s) { var o = fx("par", 1 + s, 160, 740, 60, "Contra ámbar").concat(fx("par", 2 + s, 150, 750, 405, "Frente cálido")); if (n <= 2) o.push(["segui", 450, 432, "Seguidor suave en la voz"]); if (s >= 2) o.push(["humo", 60, 70, "Humo ligero"]); o.push(["dmx", 850, 425, "Control"]); return o; } },
+  { id: "rock", n: "Muro de luz (rock)", d: "Contraluz potente, haces cruzados y golpes de blinder y estrobo.",
+    col: "Rojo y azul saturados alternados. Blanco frío solo para los golpes. Máximo 2 colores por canción.",
+    cues: ["Intro: oscuridad y un solo haz sobre la batería.", "Versos: contraluz de un solo color, sin luz de frente.", "Estribillo: todo al 100%, haces cruzados y blinders en el golpe.", "Final: estrobo 3 segundos y apagado seco."],
+    tips: ["El contraste hace el show: baja a cero justo antes del golpe fuerte.", "Blinders al público: máximo 2 segundos.", "Sincroniza los golpes con el bombo y la caja."],
+    g: function (n, s) { var o = [["truss", 450, 50, "Truss trasero", 720]].concat(fx("par", Math.min(6, 2 + 2 * s), 110, 790, 78, function (i) { return i % 2 ? "Contra azul" : "Contra rojo"; })); o = o.concat(fx("movil", s + 1, 200, 700, 125, "Haz cruzado")); o = o.concat(fx("blind", 2, 300, 600, 428, "Blinder en golpes")); o = o.concat(fx("estr", 2, 60, 840, 150, "Golpes finales")); o.push(["humo", 60, 60, "Humo"], ["dmx", 850, 425, "Control"]); return o; } },
+  { id: "siluetas", n: "Siluetas y rayos", d: "Los músicos como sombras entre haces de luz, casi sin luz de frente.",
+    col: "Blanco frío y un solo color de acento (azul o magenta).",
+    cues: ["Intro: haces cerrados y verticales, músicos en silueta.", "Versos: haces barriendo lento, humo medio.", "Estribillo: haces abiertos en abanico hacia el público.", "Final: todos los haces al centro y apagado."],
+    tips: ["Necesitas humo o neblina para que los haces se vean.", "Luz de frente solo al 15 o 20% para distinguir los instrumentos.", "Pon los haces por detrás de los músicos, nunca de frente."],
+    g: function (n, s) { var o = fx("movil", Math.min(6, 2 + 2 * s), 110, 790, 62, "Haz contraluz").concat(fx("barra", 2, 40, 860, 250, "Rayo lateral")).concat(fx("par", 1 + s, 200, 700, 410, "Frente tenue 20%")); o.push(["humo", 60, 60, "Humo medio"]); if (s >= 2) o.push(["humo", 840, 60, "Humo medio"]); o.push(["dmx", 850, 425, "Control"]); return o; } },
+  { id: "festival", n: "Festival brutal", d: "Dos truss, cabezas móviles, barras, blinders y estrobos para sala grande.",
+    col: "Tres colores por bloque del set; blanco para los picos.",
+    cues: ["Entrada: apagado total, un seguidor y barras en pulso.", "Bloques del set: cambia de paleta cada 2 o 3 canciones.", "Picos: blinders, estrobos y haces hacia el público.", "Cierre: todo en blanco al 100% y apagado en el último golpe."],
+    tips: ["Dos alturas (truss trasero y delantero) dan volumen.", "Usa 2 o 3 colores por canción, no más.", "Deja luz de público al 10%: la gente también es parte del show."],
+    g: function (n, s) { var o = [["truss", 450, 52, "Truss trasero", 780], ["truss", 450, 444, "Truss delantero", 640]].concat(fx("movil", Math.min(6, 2 + 2 * s), 100, 800, 80, "Haz")); o = o.concat(fx("barra", Math.min(6, 2 + s), 150, 750, 128, "Fondo")); o = o.concat(fx("par", Math.min(6, 2 + s), 150, 750, 325, "Frente")); o = o.concat(fx("blind", 4, 200, 700, 392, "Blinder de público")); o = o.concat(fx("estr", 2, 50, 850, 140, "Golpes")); o.push(["segui", 850, 240, "Seguidor en el solista"], ["humo", 60, 70, "Humo"], ["humo", 840, 70, "Humo"], ["dmx", 850, 335, "Control"]); return o; } },
+  { id: "cine", n: "Cinemático ámbar y azul", d: "Colores complementarios, mucho contraste y seguidor en la voz.",
+    col: "Ámbar al frente y azul frío al fondo. Magenta solo para un momento especial.",
+    cues: ["Intro: azul profundo al fondo, un hilo de ámbar en la voz.", "Versos: sube el ámbar de frente a 50%.", "Estribillo: azul al 100% y seguidor ámbar en la voz.", "Final: todo se funde a azul y se apaga lento."],
+    tips: ["Dos colores complementarios se ven más ricos que cinco colores.", "El seguidor ámbar en la voz separa al solista del resto.", "Baja los niveles en los silencios: eso es lo que da emoción."],
+    g: function (n, s) { var o = fx("barra", s + 2, 130, 770, 62, "Contra azul frío").concat(fx("par", s + 1, 170, 730, 410, "Frente ámbar")).concat(fx("movil", 2, 150, 750, 110, "Haz de acento")); o.push(["segui", 450, 435, "Seguidor ámbar en la voz"], ["humo", 60, 70, "Humo ligero"], ["dmx", 850, 425, "Control"]); return o; } },
+  { id: "andino", n: "Andino ritual", d: "Luz de suelo cálida, humo bajo y un contraluz rojo profundo.",
+    col: "Ámbar, rojo profundo, verde oscuro y dorado. Evita blancos fríos.",
+    cues: ["Intro: solo luz de suelo ámbar y humo bajo.", "Versos: suma el contraluz rojo profundo al 50%.", "Estribillo: dorado al frente y suelo al 100%.", "Cierre: se queda solo el suelo ámbar y se apaga despacio."],
+    tips: ["Luz desde el suelo (uplight) da un aire ritual y resalta ponchos, telas y rostros.", "Humo bajo si se puede, ayuda a que la luz del suelo se vea.", "Un gobo de luna o sol (opcional) detrás de la banda da identidad."],
+    g: function (n, s) { var o = fx("barra", s + 2, 120, 780, 305, "Uplight ámbar desde el suelo").concat(fx("par", 1 + s, 160, 740, 62, "Contra rojo profundo")).concat(fx("par", 2, 280, 620, 410, "Frente ámbar cálido")); o.push(["movil", 450, 110, "Gobo luna o sol (opcional)"], ["humo", 60, 330, "Humo bajo"], ["dmx", 850, 425, "Control"]); return o; } }
+];
+function lpById(id) { return LP.filter(function (p) { return p.id === id; })[0]; }
+function lpN() { if (C.lmus > 0) return C.lmus; var n = S.filter(function (x) { return lyr(x) !== "l" && MUS.indexOf(CAT[x.k][2]) >= 0; }).length; return Math.max(1, Math.min(12, n)); }
+function lpS(n) { return n <= 2 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : 4; }
+function lpHtml() {
+  var n = lpN();
+  return '<div class="rw lps"><div class="lph"><b>Presets de luz</b><span>para</span><button id="lpm" aria-label="Un músico menos">−</button><b id="lpn">' + n + '</b><button id="lpp" aria-label="Un músico más">+</button><span>músicos' + (C.lmus ? "" : " (según el plano)") + '</span></div>' +
+    '<div class="gitems lpc">' + LP.map(function (p) { return '<button data-lp="' + p.id + '"' + (C.lp === p.id ? ' class="on"' : "") + '><b>' + p.n + '</b><small>' + p.d + '</small></button>'; }).join("") + '</div></div>';
+}
+function lpBind() {
+  if (!$("lpm")) return;
+  var chg = function (d) { C.lmus = Math.max(1, Math.min(12, lpN() + d)); save(); buildPal(); };
+  $("lpm").onclick = function () { chg(-1); }; $("lpp").onclick = function () { chg(1); };
+  document.querySelectorAll("[data-lp]").forEach(function (b) {
+    b.onclick = function () { var p = lpById(b.getAttribute("data-lp")); if (C.lp === p.id && S.some(function (x) { return lyr(x) === "l"; })) openRec(p); else applyLP(p); };
+  });
+}
+function applyLP(p) {
+  if (S.some(function (x) { return lyr(x) === "l"; }) && !confirm("Esto reemplaza las luces que ya pusiste. ¿Continuar?")) return;
+  var n = lpN(), s = lpS(n);
+  closePop(true); S = S.filter(function (x) { return lyr(x) !== "l"; });
+  p.g(n, s).forEach(function (a) {
+    var it = { id: nid++, k: a[0], x: a[1], y: a[2], m: a[3], pw: 0 };
+    if (RS[a[0]]) { it.w = a[4] || RS[a[0]][0]; it.h = RS[a[0]][1]; }
+    S.push(it);
+  });
+  C.lp = p.id; sel = null; render(); draw(); save(); buildPal(); openRec(p);
+}
+function recLines(p) {
+  var n = lpN(), s = lpS(n), cnt = {}, sm = [];
+  p.g(n, s).forEach(function (a) { if (a[0] !== "dmx") cnt[CAT[a[0]][1]] = (cnt[CAT[a[0]][1]] || 0) + 1; });
+  Object.keys(cnt).forEach(function (k) { sm.push(k + " ×" + cnt[k]); });
+  return { n: n, sm: sm.join(" · "), lines: [p.d, "Colores: " + p.col, "Equipo sugerido para " + n + (n === 1 ? " músico: " : " músicos: ") + sm.join(", ") + ".", "Momentos del show: " + p.cues.join(" ")].concat(p.tips) };
+}
+function openRec(p) {
+  var r = recLines(p), inRider = C.ln && C.ln.id === p.id, el = $("rec"), li = function (a) { return "<ul>" + a.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; };
+  el.innerHTML = '<div class="rin"><div class="ph"><h3>' + esc(p.n) + '</h3><button class="px" id="rcx" aria-label="Cerrar">✕</button></div>' +
+    '<p style="color:var(--mut)">' + esc(p.d) + '</p><h5>Colores</h5><p>' + esc(p.col) + '</p><h5>Equipo para ' + r.n + (r.n === 1 ? " músico" : " músicos") + '</h5><p>' + esc(r.sm) + '</p>' +
+    '<p class="d" style="font-size:.8rem">Cada luz del plano lleva su nota de posición y color. Mueve, gira o borra las que quieras.</p>' +
+    '<h5>Momentos del show</h5>' + li(p.cues) + '<h5>Consejos</h5>' + li(p.tips) +
+    '<div class="row"><button class="p" id="rcp">' + (inRider ? "Quitar del rider" : "Pegar en el rider") + '</button><button id="rca">Aplicar de nuevo</button></div>' +
+    '<p class="ok" id="rcs">' + (inRider ? "✓ Ya está en el rider (PDF incluido)." : "El texto va al final de la sección de iluminación del rider.") + '</p></div>';
+  el.classList.add("on");
+  $("rcx").onclick = closeRec;
+  $("rca").onclick = function () { closeRec(); applyLP(p); };
+  $("rcp").onclick = function () {
+    if (C.ln && C.ln.id === p.id) delete C.ln; else C.ln = { id: p.id, t: "Indicaciones de iluminación – " + p.n, lines: recLines(p).lines };
+    draw(); save(); openRec(p);
+  };
+}
+function closeRec() { $("rec").classList.remove("on"); $("rec").innerHTML = ""; }
+document.addEventListener("pointerdown", function (e) { if ($("rec").classList.contains("on") && !$("rec").contains(e.target) && !e.target.closest("[data-lp]") && !e.target.closest("#st")) closeRec(); }, true);
+
 // ---------- Burbuja flotante: se abre junto al elemento, guarda al instante ----------
 var popId = null, popSide = "";
 function panel() {
@@ -642,6 +750,7 @@ function calc() {
   });
   var usb = S.filter(function (x) { return x.k === "midi" && x.usb; }).map(function (x) { return lab(x) + " va por USB a la laptop (sin enchufe)."; });
   return {
+    ln: C.l && C.ln ? C.ln : null,
     pw: pr.length ? { rows: pr, tot: "Total: " + ptot + (ptot === 1 ? " toma" : " tomas") + " de corriente en el escenario. Se recomiendan regletas con protección cerca de cada punto.", usb: usb } : null,
     l: lt,
     t: [B.b || "Nombre de la banda", "Evento: " + (B.e || "—") + "  |  Contacto: " + (B.c || "—"), "Consola PA: " + (C.f || "por definir") + "  |  Consola monitores: " + (C.m || "por definir") + "  |  Microfonía: " + NIV[niv()].split(" (")[0]],
@@ -658,7 +767,9 @@ function draw() {
   if (!I.rows.length) t += '<tr><td colspan="5">Añade instrumentos al escenario para generar la lista.</td></tr>';
   $("tb").innerHTML = t; $("mnota").textContent = "Microfonía nivel " + NIV[niv()].split(" (")[0].toLowerCase() + ". El ingeniero puede usar equivalentes. (DI) = caja directa.";
   $("pz").innerHTML = I.pw ? "<h4>⚡ Corriente eléctrica</h4><p>" + esc(I.pw.tot) + "</p>" + I.pw.usb.map(function (s) { return "<p>" + esc(s) + "</p>"; }).join("") + '<div class="tw"><table><tr><th>#</th><th>Equipo</th><th>Músico / nota</th><th>Tomas</th></tr>' + I.pw.rows.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + esc(x) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>" : "";
+  var lnh = I.ln ? "<h4>" + esc(I.ln.t) + "</h4>" + I.ln.lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") : "";
   $("lz").innerHTML = I.l ? "<h4>Iluminación</h4><p>" + esc(I.l.sum) + '</p><div class="tw"><table><tr><th>#</th><th>Tipo</th><th>Nombre en el plano</th><th>Posición / nota</th></tr>' + I.l.rows.map(function (r) { return "<tr>" + r.map(function (x) { return "<td>" + esc(x) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></div>" : "";
+  if (lnh) $("lz").innerHTML += lnh;
 }
 
 // ---------- Datos y consolas ----------
@@ -752,6 +863,10 @@ function pdfDoc(I, jb, jl) {
     if (jl) { c += "q 535 0 0 273 " + M + " " + (842 - y - 279) + " cm /Im1 Do Q\n"; y += 285; }
     tx(I.l.sum, M, y, 9); y += 16; X = [0, 24, 150, 330, 525]; H = ["#", "Tipo", "Nombre en el plano", "Posición / nota"]; row(H, 1);
     I.l.rows.forEach(function (r) { row(r); });
+    if (I.ln) {
+      y += 14; if (y + 50 > 805) np(); tx(I.ln.t, M, y, 11, 1); y += 14;
+      I.ln.lines.forEach(function (l) { wr(l, 115).forEach(function (w) { if (y > 800) np(); tx(w, M, y, 9); y += 11.5; }); });
+    }
   }
   P.push(c);
   var o = [], kids = [];

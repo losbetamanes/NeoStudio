@@ -175,6 +175,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .go:active{transform:scale(.985)}@keyframes gopul{50%{box-shadow:0 4px 26px #2fa8e0a0}}
 .snd{position:relative}.snd::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#7fe0ff;box-shadow:0 0 8px #7fe0ff;animation:gopul 1s infinite}
 .chip.on.snd::after{background:#1a1405;box-shadow:none}
+.pill.sv{display:inline-flex;align-items:center;gap:6px;color:var(--gold);border-color:var(--gold);font-weight:800}.pill.sv svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -850,7 +851,7 @@ var RPG=0,RSEL=-1,RDRAG=null,RPH=-1;
 function ritPad(){var i=cfg.rs||0;return escena().pads[i]}
 function dibujaRitmo(){
   var sc=escena(),i=Math.min(cfg.rs||0,7),p=sc.pads[i],h="",bk=banco();
-  h+='<div class="rtit">'+(p&&p.m==="rit"?'<input type="text" id="rName" class="rname" value="'+esc(p.n||"")+'" placeholder="Nombre del pad" aria-label="Nombre del pad">'+(!RPK&&Object.keys(p.rt.t).length>1?'<button class="pill" id="rSep">Separar</button>':'')+(!RPK&&Object.keys(p.rt.t).length?'<button class="eqb" id="rSave" aria-label="Guardar en Mis ritmos" title="Guardar en Mis ritmos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg></button>':'')+'<button class="eqb'+(RMIX?" on":"")+'" id="rMixT" aria-label="Volumen y ecualizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 8h4"/></svg></button>':'<span style="flex:1">'+esc(bk.n)+' · '+esc(sc.n)+'</span>')+'</div>';
+  h+='<div class="rtit">'+(p&&p.m==="rit"?'<input type="text" id="rName" class="rname" value="'+esc(p.n||"")+'" placeholder="Nombre del pad" aria-label="Nombre del pad">'+(!RPK&&Object.keys(p.rt.t).length>1?'<button class="pill" id="rSep">Separar</button>':'')+(!RPK&&Object.keys(p.rt.t).length?'<button class="pill sv" id="rSave" aria-label="Guardar en Mis ritmos" title="Guardar en Mis ritmos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg> Guardar</button>':'')+'<button class="eqb'+(RMIX?" on":"")+'" id="rMixT" aria-label="Volumen y ecualizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 8h4"/></svg></button>':'<span style="flex:1">'+esc(bk.n)+' · '+esc(sc.n)+'</span>')+'</div>';
   if(p&&p.m==="rit"&&RMIX){
     h+='<div class="mixp" id="rMixP"><div class="sw" id="rmC">'+COL.map(function(c,j){return'<button data-c="'+j+'" style="--c:'+c+'" class="'+((p.c==null?i:p.c)%COL.length===j?"on":"")+'"></button>'}).join("")+'</div><div class="amp">'+
       sl("rmV","Volumen",0,1,.01,p.v==null?.8:p.v)+sl("rmLo","Graves",-12,12,.5,p.lo||0)+sl("rmHi","Agudos",-12,12,.5,p.hi||0)+sl("rmFl","Filtro",-1,1,.01,p.fl||0)+sl("rmRv","Reverb",0,1,.01,p.rv||0)+'</div></div>';

@@ -177,6 +177,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .chip.on.snd::after{background:#1a1405;box-shadow:none}
 .pill.sv{display:inline-flex;align-items:center;gap:6px;color:var(--gold);border-color:var(--gold);font-weight:800}.pill.sv svg{width:18px;height:18px}
 .tile.smn{border-style:dashed;color:var(--gold)}.tile.smn svg{color:var(--gold)}
+.pill.cnt{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}.pill.cnt svg{width:16px;height:16px}.pill.cnt.on{background:#2b2410;border-color:var(--gold);color:var(--gold);font-weight:800}
 </style>
 </head>
 <body>
@@ -193,6 +194,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 </div>
 <div class="sub">
   <div class="seg" id="modeSeg"><button data-m="cancion">Canción</button><button data-m="libre">Libre</button><button data-m="ritmo">Ritmo</button></div>
+  <button class="pill cnt" id="cntBtn" aria-label="Conteo de entrada"></button>
   <div class="chips" id="chips"></div>
 </div>
 <button id="allBtn" class="go" aria-label="Lanzar escena"><span class="gi"></span></button>
@@ -211,6 +213,8 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
   <h3>Ajustes <button data-close>×</button></h3>
   <div class="row"><span>Compás</span><div class="seg" id="beatsSeg"><button data-b="2">2</button><button data-b="3">3</button><button data-b="4">4</button><button data-b="6">6</button></div><output style="width:auto">tiempos</output></div>
   <div class="row"><span>Volumen general</span><input type="range" id="mst" min="0" max="1" step=".01"><output id="mstO"></output></div>
+  <div class="row"><span>Salida</span><select id="splitSel"><option value="off">Estéreo normal</option><option value="cl">Click a la izquierda · música a la derecha (mono)</option><option value="cr">Click a la derecha · música a la izquierda (mono)</option></select></div>
+  <div class="hint">Para sacar el click por in-ear y la música por el PA con un solo cable estéreo. Vale para este dispositivo.</div>
   <label class="row"><input type="checkbox" id="clk"> <span style="width:auto;color:var(--fg)">Click del metrónomo mientras suena algo</span></label>
   <div class="hint"><b>Entrada de los pads:</b> “compás” espera al siguiente compás (el pad parpadea y entra justo a tiempo). “Tiempo” entra en el siguiente pulso. “Ya” entra al instante.</div>
   <h3 style="margin-top:18px">Carpeta de Google Drive</h3>
@@ -299,12 +303,18 @@ async function libRefresh(){LIB=await idbAll();LIB.sort(function(a,b){return a.n
 function enLib(id){return LIB.some(function(x){return x.id===id})}
 
 /* ---------- audio ---------- */
-var ac=null,master,comp,revIn,revNode;
+var ac=null,master,comp,revIn,revNode,clickBus,mrg;
+var SPLIT=(function(){try{return localStorage.getItem("neopads_split")||"off"}catch(e){return"off"}})();
+/* Salida dividida: el click por un canal (in-ear) y la música, en mono, por el otro (PA) */
+function routeOut(){if(!ac||!comp)return;try{comp.disconnect();clickBus.disconnect()}catch(e){}
+  if(SPLIT==="off"){comp.connect(ac.destination);clickBus.connect(master)}
+  else{var cl=SPLIT==="cl"?0:1,mu=1-cl;comp.connect(mrg,0,mu);clickBus.connect(mrg,0,cl)}}
+function setSplit(v){SPLIT=v;try{localStorage.setItem("neopads_split",v)}catch(e){}routeOut()}
 function ctx(){
   if(ac)return ac;
   var C=window.AudioContext||window.webkitAudioContext;ac=new C({latencyHint:"interactive"});
   master=ac.createGain();master.gain.value=cfg.master;comp=ac.createDynamicsCompressor();comp.threshold.value=-8;comp.ratio.value=8;comp.knee.value=6;
-  master.connect(comp);comp.connect(ac.destination);
+  master.connect(comp);clickBus=ac.createGain();mrg=ac.createChannelMerger(2);mrg.connect(ac.destination);routeOut();
   revIn=ac.createGain();revNode=ac.createConvolver();var n=ac.sampleRate*2,im=ac.createBuffer(2,n,ac.sampleRate);
   for(var c=0;c<2;c++){var d=im.getChannelData(c);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4)}
   revNode.buffer=im;revIn.connect(revNode);var rg=ac.createGain();rg.gain.value=.8;revNode.connect(rg);rg.connect(master);
@@ -367,7 +377,7 @@ function clickTick(){
   if(!cfg.click||idle()){clickN=-1;return}
   var nR=now(),bm=beatMs(),look=140;if(clickN<0)clickN=Math.max(0,Math.ceil((nR-T.gridR)/bm));
   for(var g=0;g<8;g++){var tR=T.gridR+clickN*bm;if(tR>=nR+look)break;var f=clickN%cfg.beats===0;clickN++;if(tR<nR-30)continue;
-    var tA=Math.max(toAC(tR),ac.currentTime+.005),o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f?1700:1100;gn.gain.setValueAtTime(.0001,tA);gn.gain.exponentialRampToValueAtTime(f?.35:.2,tA+.002);gn.gain.exponentialRampToValueAtTime(.0001,tA+.06);o.connect(gn);gn.connect(master);o.start(tA);o.stop(tA+.08)}
+    var tA=Math.max(toAC(tR),ac.currentTime+.005),o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f?1700:1100;gn.gain.setValueAtTime(.0001,tA);gn.gain.exponentialRampToValueAtTime(f?.35:.2,tA+.002);gn.gain.exponentialRampToValueAtTime(.0001,tA+.06);o.connect(gn);gn.connect(clickBus);o.start(tA);o.stop(tA+.08)}
 }
 function ritTick(){
   if(!ac)return;clickTick();var nR=now(),look=document.hidden?4000:140;NeoRit.setCtx(ac);
@@ -402,7 +412,7 @@ function killVoz(v){try{v.vg.gain.cancelScheduledValues(0);v.vg.gain.setValueAtT
 /* Cuándo entra (reloj común, ms) */
 function proximo(){
   var n=now(),sy=sync(),m=sy?700:40;
-  if(idle()){return sy?n+1500:n+60}
+  if(idle()){return (sy?n+1500:n+60)+(cfg.conteo?2*cfg.beats*beatMs():0)}
   var q=qMs();if(!q)return n+(sy?700:30);
   return T.gridR+Math.ceil((n+m-T.gridR)/q)*q;
 }
@@ -424,16 +434,26 @@ async function lanzar(key,p,tt){
   var primero=idle(),t=tt||proximo();
   if(primero)T.gridR=t;
   v=mkVoz(key,p,buf,t,null);if(!v)return;
-  T.voices.set(key,v);
+  T.voices.set(key,v);if(primero&&cfg.conteo&&t>now()+60)cuenta(t,2*cfg.beats);
   difundir({act:"start",k:key},t);
 }
 
 /* ---------- Tocar juntos ---------- */
+/* Conteo de entrada: 2 compases de click antes de que entre el primer sonido (en Tocar juntos suena igual en todos los equipos) */
+var CN={t:0,n:0,nodes:[]};
+function cuenta(t,n){
+  var a=ctx(),bm=beatMs(),b=cfg.beats;CN.t=t;CN.n=n;
+  for(var k=0;k<n;k++){var tR=t-(n-k)*bm;if(tR<now()-20)continue;var f=k%b===0,tA=Math.max(toAC(tR),a.currentTime+.005);
+    try{var o=a.createOscillator(),g=a.createGain();o.frequency.value=f?1700:1100;g.gain.setValueAtTime(.0001,tA);g.gain.exponentialRampToValueAtTime(f?.5:.32,tA+.002);g.gain.exponentialRampToValueAtTime(.0001,tA+.07);o.connect(g);g.connect(clickBus);o.start(tA);o.stop(tA+.09);CN.nodes.push(o)}catch(e){}}}
+function cuentaCancelar(){CN.nodes.forEach(function(o){try{o.stop()}catch(e){}});CN.nodes=[];CN.t=0}
+function pintaCnt(){var b=$("#cntBtn");if(!b)return;b.classList.toggle("on",!!cfg.conteo);b.hidden=cfg.mode==="ritmo";
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8l-1.6-15h-4.8z"/><path d="M12 17l4-9"/></svg><span>'+(cfg.conteo?"Conteo 2":"Sin conteo")+'</span>';
+  b.title=cfg.conteo?"Entra con 2 compases de click (toca para quitarlo)":"Sin conteo (toca para entrar con 2 compases de click)"}
 var SIL=false;
 function difundir(ev,at){
   if(SIL||!sync()||sincRemoto)return;
   var on=[];T.voices.forEach(function(v,k){if(v.dead)return;if(v.stopR&&v.stopR<=at+5)return;if(ev.act==="stop"&&k===ev.k)return;var s=snapshot(v.p);s.k=String(k).replace(/^r:/,"");s.ds=v.startR-at;on.push(s)});
-  try{NeoSync.tocar({app:"NeoPads",bpm:cfg.bpm,beats:cfg.beats,dt:T.gridR-at,ev:ev,on:on},at)}catch(e){}
+  try{NeoSync.tocar({app:"NeoPads",bpm:cfg.bpm,beats:cfg.beats,dt:T.gridR-at,ev:ev,on:on,cn:(CN.t&&Math.abs(CN.t-at)<5?CN.n:0)},at)}catch(e){}
 }
 var sincRemoto=false;
 function aplicarRemoto(e,at){
@@ -443,6 +463,7 @@ function aplicarRemoto(e,at){
   (async function(){try{
     unlock();
     if(e.bpm&&e.bpm!==cfg.bpm){cfg.bpm=e.bpm;pintaBpm()}if(e.beats&&e.beats!==cfg.beats){cfg.beats=e.beats;pintaBeats()}
+    if(e.cn&&idle())cuenta(at,e.cn);
     T.gridR=at+(e.dt||0);
     var keep={};
     for(var i=0;i<(e.on||[]).length;i++){
@@ -467,6 +488,7 @@ function tempoRemoto(e,at){
     banco().bpm=Math.round(cfg.bpm);pintaBpm()},Math.max(0,at-now()));
 }
 function pararTodo(local){
+  cuentaCancelar();
   T.voices.forEach(function(v){if(!v.dead)killVoz(v)});T.voices.clear();
   if(!local&&sync()&&!sincRemoto){try{NeoSync.parar()}catch(e){}}
 }
@@ -489,7 +511,7 @@ function nubePushSoon(id){if(!window.NeoNube||NeoNube.rol&&NeoNube.rol()!=="edit
 async function nubePush(id){
   if(!nubeOk()||NeoNube.rol()!=="editor")return;
   var me=ART.list.find(function(x){return x.id===id});if(!me||vacio(id))return;
-  var c=id===ART.cur?cfg:loadCfg(id);var data={n:me.n,t:c._t||me.t||Date.now(),cfg:strip(c)};delete data.cfg.mode;delete data.cfg.bi;delete data.cfg.rs;delete data.cfg.master;delete data.cfg.click;
+  var c=id===ART.cur?cfg:loadCfg(id);var data={n:me.n,t:c._t||me.t||Date.now(),cfg:strip(c)};delete data.cfg.mode;delete data.cfg.bi;delete data.cfg.rs;delete data.cfg.master;delete data.cfg.click;delete data.cfg.conteo;
   await NeoNube.guardar("pads-"+id,"banda",function(cur){return(cur&&cur.t>data.t)?cur:data});
   await registroPush()}
 async function registroPush(){
@@ -590,7 +612,7 @@ function limpiaVacios(){if(!$("#ovPad").hidden)return;cfg.banks.forEach(function
 function colorDe(p,i){return COL[(p&&p.c!=null?p.c:i)%COL.length]}
 function pintaModo(){
   document.querySelectorAll("#modeSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.m===cfg.mode)});
-  var can=cfg.mode==="cancion",rm=cfg.mode==="ritmo";$("#scenes").hidden=!can;$("#libre").hidden=cfg.mode!=="libre";$("#main").hidden=rm;$("#qBtn").hidden=rm;$("#allBtn").hidden=rm;$("#ritView").hidden=!rm;
+  var can=cfg.mode==="cancion",rm=cfg.mode==="ritmo";$("#scenes").hidden=!can;$("#libre").hidden=cfg.mode!=="libre";$("#main").hidden=rm;$("#qBtn").hidden=rm;$("#allBtn").hidden=rm;pintaCnt();$("#ritView").hidden=!rm;
   if(can){
     var h="";cfg.banks.forEach(function(b,i){var dot=b.c!=null?'<i class="dot" style="background:'+COL[b.c%COL.length]+'"></i>':'';
       h+=i===cfg.bi?'<div class="chip on" data-b="'+i+'" role="button">'+dot+'<span>'+esc(b.n)+'</span><button class="penx" data-penb="1" aria-label="Editar canción">'+penI()+'</button></div>':'<button class="chip" data-b="'+i+'">'+dot+esc(b.n)+'</button>'});
@@ -694,6 +716,8 @@ var GOT={lanzar:"Lanzar escena",relevo:"Relevo: sale lo que suena y entra esta e
 function pintaGo(){
   var b=$("#allBtn");if(!b||b.hidden)return;var g=goInfo(),key=g.est+"|"+g.nom+"|"+g.c;if(key===goTxt)return;goTxt=key;
   b.dataset.st=g.est;b.querySelector(".gi").innerHTML=GOI[g.est==="vacio"?"lanzar":g.est];b.setAttribute("aria-label",GOT[g.est]);b.title=GOT[g.est]+" · "+g.nom}
+$("#splitSel").value=SPLIT;$("#splitSel").onchange=function(){setSplit(this.value)};
+$("#cntBtn").onclick=function(){cfg.conteo=!cfg.conteo;guardar();pintaCnt()};
 $("#qBtn").onclick=function(){cfg.quant={bar:"beat",beat:"now",now:"bar"}[cfg.quant];guardar();pintaTodo()};
 $("#cfgBtn").onclick=function(){$("#mst").value=cfg.master;$("#clk").checked=!!cfg.click;$("#mstO").textContent=Math.round(cfg.master*100);$("#drFolder").value=DR.folder||"";$("#drKey").value=DR.key||"";libRefresh();$("#ovCfg").hidden=false};
 document.querySelectorAll(".ov").forEach(function(o){o.addEventListener("pointerdown",function(e){if(e.target===o||e.target.hasAttribute&&e.target.hasAttribute("data-close")){o.hidden=true;pintaTodo()}})});
@@ -1120,7 +1144,7 @@ function abrirMng(que){
 artChip();nubeInit();document.addEventListener("visibilitychange",function(){if(!document.hidden)nubePull()});idbOpen().then(libRefresh).then(function(){pintaTodo();requestAnimationFrame(frame)});
 pintaTodo();
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
-window.__neopads={oir:oir,cfg:function(){return cfg},T:T,lanzar:lanzar,idbPut:idbPut,libRefresh:libRefresh,pintaTodo:pintaTodo};
+window.__neopads={mrg:function(){return mrg},ac:function(){return ac},oir:oir,cfg:function(){return cfg},T:T,lanzar:lanzar,idbPut:idbPut,libRefresh:libRefresh,pintaTodo:pintaTodo};
 })();
 </script>
 </body>

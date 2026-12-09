@@ -114,6 +114,11 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .c.ph{box-shadow:inset 0 0 0 2px #fff}
 .rdel{width:26px;flex:none;border:0;background:none;color:var(--mut);font-size:18px;padding:0}
 .pills{display:inline-flex;gap:4px}
+.rtrash{display:flex;gap:6px;margin:-4px 0 -2px}.rtrash span{flex:1;text-align:center;height:26px}.rtrash button{border:0;background:none;font-size:17px;opacity:.9;padding:0 6px}
+.rpt{font-size:17px;font-weight:700;color:var(--gold);margin-bottom:6px}.rgt{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin:12px 0 6px}
+.pills.wr{flex-wrap:wrap}.tiles.t4{grid-template-columns:repeat(3,1fr)}@media(min-width:700px){.tiles.t4{grid-template-columns:repeat(6,1fr)}}
+.tile.sel{border-color:var(--gold);background:#2b2410;color:var(--gold)}
+#rNext:disabled{opacity:.4}
 .pill{border:1px solid var(--ln);background:none;color:var(--mut);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;letter-spacing:.2px}
 .pill.on{border-color:var(--gold);color:var(--gold);background:#2b24101f}
 .rsw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rsw small{color:var(--mut);font-size:12px}
@@ -537,7 +542,7 @@ function abrirPad(k,i){
   if(g("pR"))g("pR").onclick=function(){cfg.mode="ritmo";cfg.rs=curIdx;guardar();$("#ovPad").hidden=true;pintaTodo()};
   if(g("pA"))g("pA").onclick=function(){abrirLib(function(item){p.aid=item.id;p.an=item.name;if(!p.n||/^Pad \d$/.test(p.n))p.n=item.name.replace(/\.[^.]+$/,"").slice(0,28);g("pA").textContent=p.an;g("pN").value=p.n;guardar()})};
   g("pM").onclick=function(e){var b=e.target.closest("button");if(!b)return;var antes=p.m;p.m=b.dataset.m;
-    if(p.m==="rit"&&!p.rt){ritPreset(p,"pop");if(!p.rid)p.rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+    if(p.m==="rit"&&!p.rt){emptyRit(p);RPK=true;if(!p.rid)p.rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
     guardar();if((antes==="rit")!==(p.m==="rit"))abrirPad(curKey,curIdx);else this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)})};
   g("pC").onclick=function(e){var b=e.target.closest("button");if(!b)return;p.c=+b.dataset.c;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});guardar()};
   [["pV","v"],["pLo","lo"],["pHi","hi"],["pFl","fl"],["pRv","rv"]].forEach(function(a){g(a[0]).oninput=function(){p[a[1]]=+this.value;this.parentNode.querySelector("output").textContent=fmt(a[1],+this.value);var v=T.voices.get(curKey);if(v&&!v.dead)fx(v,p);guardar()}});
@@ -555,6 +560,8 @@ function ritPreset(p,id){var r=ritList().find(function(x){return x.id===id})||Ne
   p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:{},b:r.b};
   if(!p.n||/^Pad \d$/.test(p.n)||p.autoN)p.n=r.n,p.autoN=1;if(p.c==null)p.c=1}
 function ritIcon(k){try{return NeoRit.icon?NeoRit.icon(k):""}catch(e){return""}}
+function emptyRit(p){p.rt={id:"_new",n:"Mi ritmo",s:"4/4",t:{},len:16,sw:0,v:{}};if(!p.n||/^Pad \d$/.test(p.n)||p.autoN){p.n="Mi ritmo";p.autoN=1}if(p.c==null)p.c=1}
+var RPK=false;
 function nombreInst(k){return(NeoRit.INST[k]||{n:k}).n}
 /* ---------- Modo Ritmo (pantalla principal) ---------- */
 var RPG=0,RSEL=-1,RDRAG=null,RPH=-1;
@@ -564,9 +571,20 @@ function dibujaRitmo(){
   h+='<div class="rtit">'+esc(bk.n)+' · '+esc(sc.n)+'<span style="flex:1"></span>'+(p&&p.m==="rit"?'<button class="pill" id="rMix">🎚 Volumen y efectos</button>':'')+'</div><div class="rslots">';
   for(var j=0;j<8;j++){var q=sc.pads[j],isR=q&&q.m==="rit";
     h+='<button class="rs'+(q?" has":"")+(j===i?" sel":"")+'" data-j="'+j+'" style="--c:'+(q?colorDe(q,j):"#888")+'">'+(q?(isR?"🥁":"♪"):"＋")+'<small>'+(j+1)+'</small></button>'}
+  h+='</div><div class="rtrash">';
+  for(var jj=0;jj<8;jj++)h+='<span>'+(jj===i&&p?'<button data-trash="1" aria-label="Eliminar pad" title="Eliminar este pad">🗑</button>':'')+'</span>';
   h+='</div>';
   if(!p||p.m!=="rit"){
     h+='<div class="rmsg">'+(p?'El pad '+(i+1)+' tiene un audio («'+esc(p.n)+'»).<br>':'El pad '+(i+1)+' está vacío.<br>')+'<br><button class="btn g" id="rMake" style="flex:none;padding:14px 22px">🥁 '+(p?'Cambiarlo por un ritmo':'Crear ritmo aquí')+'</button></div>';
+    $("#ritView").innerHTML=h;ritBind(i,p);return}
+  RPK=RPK&&true;if(!Object.keys(p.rt.t).length)RPK=true;
+  if(RPK){
+    var rr=p.rt,all0=ritList(),gs0={};all0.forEach(function(x){(gs0[x.g||"Otros"]=gs0[x.g||"Otros"]||[]).push(x)});
+    h+='<div class="rgrid" id="rPick"><div class="rpt">Arma tu ritmo</div><div class="hint" style="margin-top:0">Toca los instrumentos que quieras usar. Los pasos los pintas en el siguiente paso.</div><div class="tiles t4">';
+    Object.keys(NeoRit.INST).forEach(function(k){h+='<button class="tile'+(rr.t[k]?" sel":"")+'" data-pk="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'});
+    h+='</div><div class="rpt" style="margin-top:18px;font-size:14px;color:var(--mut)">O parte de un estilo ya hecho</div>';
+    for(var gg in gs0)h+='<div class="rgt">'+esc(gg)+'</div><div class="pills wr">'+gs0[gg].map(function(x){return'<button class="pill" data-ps="'+esc(x.id)+'">'+esc(x.n)+'</button>'}).join("")+'</div>';
+    h+='</div><div class="rbar"><button class="btn g" id="rNext" style="padding:15px"'+(Object.keys(rr.t).length?"":" disabled")+'>Seguir: pintar los pasos →</button></div>';
     $("#ritView").innerHTML=h;ritBind(i,p);return}
   var r=p.rt,L=NeoRit.len(r),spb=NeoRit.spb(r),bar=Math.min(L,NeoRit.bar(r)),lines=Math.ceil(L/bar);
   var all=ritList(),gs={};all.forEach(function(x){(gs[x.g||"Otros"]=gs[x.g||"Otros"]||[]).push(x)});
@@ -589,8 +607,17 @@ function ritBind(i,p){
   var v=$("#ritView");
   v.querySelectorAll(".rs").forEach(function(b){b.onclick=function(){cfg.rs=+b.dataset.j;RPG=0;guardar();dibujaRitmo()}});
   var mk=$("#rMake");if(mk)mk.onclick=function(){var q={n:"Pad "+(i+1),aid:"",an:"",m:"rit",c:i,v:.8,lo:0,hi:0,fl:0,rv:0,bo:0,rid:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
-    var old=T.voices.get(keyOf(i));if(old)killVoz(old);ritPreset(q,"pop");q.autoN=1;escena().pads[i]=q;guardar();dibujaRitmo()};
+    var old=T.voices.get(keyOf(i));if(old)killVoz(old);emptyRit(q);RPK=true;escena().pads[i]=q;guardar();dibujaRitmo()};
+  var tr=v.querySelector("[data-trash]");if(tr)tr.onclick=function(){if(!confirm("¿Eliminar este pad"+(p&&p.m==="rit"?" y su ritmo":"")+"?"))return;var ov=T.voices.get(keyOf(i));if(ov)killVoz(ov);escena().pads[i]=null;RPK=false;guardar();dibujaRitmo()};
   if(!p||p.m!=="rit")return;var r=p.rt,key=keyOf(i);
+  if(RPK){
+    var gr0=$("#rPick");
+    v.querySelectorAll("[data-pk]").forEach(function(b){b.onclick=function(){var k=b.dataset.pk,y=gr0.scrollTop;
+      if(r.t[k]){delete r.t[k];if(r.v)delete r.v[k]}else{r.t[k]=new Array(NeoRit.len(r)+1).join(".");oir(k,1,r)}
+      guardar();dibujaRitmo();var g2=$("#rPick");if(g2)g2.scrollTop=y}});
+    v.querySelectorAll("[data-ps]").forEach(function(b){b.onclick=function(){ritPreset(p,b.dataset.ps);var bb=p.rt.b;if(bb&&idle())setBpm(Math.round((bb[0]+bb[1])/2));RPK=false;guardar();dibujaRitmo()}});
+    $("#rNext").onclick=function(){RPK=false;dibujaRitmo()};
+    return}
   $("#rS").onchange=function(){if(this.value==="_p")return;ritPreset(p,this.value);var b=p.rt.b;if(b&&idle())setBpm(Math.round((b[0]+b[1])/2));RPG=0;guardar();dibujaRitmo()};
   $("#rM").onchange=function(){r.s=this.value;if(r.s==="6/8")r.sw=0;resizeRit(r,NeoRit.bar(r));RPG=0;guardar();dibujaRitmo()};
   $("#rL").onchange=function(){resizeRit(r,+this.value);RPG=0;guardar();dibujaRitmo()};

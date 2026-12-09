@@ -808,8 +808,20 @@ function misRit(){var o=[];[MISR].concat((function(){try{return[JSON.parse(local
 function misMerge(list){var ch=false;(list||[]).forEach(function(x){if(!x||!x.id||!x.t||typeof x.t!=="object")return;var l=MISR.find(function(y){return y.id===x.id});if(!l){MISR.push(x);ch=true}else if((x.ts||0)>(l.ts||0)){Object.assign(l,x);ch=true}});if(ch)misSave();return ch}
 async function misPull(){try{await nubeInit();if(!nubeOk())return;var r=await NeoNube.leer("ritmos");if(r&&r.data&&r.data.list&&misMerge(r.data.list)&&RPK&&cfg.mode==="ritmo")dibujaRitmo()}catch(e){}}
 async function misPush(){try{await nubeInit();if(!nubeOk()||NeoNube.rol()!=="editor")return false;await NeoNube.guardar("ritmos","banda",function(cur){if(cur&&cur.list)misMerge(cur.list);return{list:MISR}});return true}catch(e){return false}}
-function misGuardar(p){var r=p.rt;if(!r)return;var nm=(p.n||r.n||"Mi ritmo").trim().slice(0,60)||"Mi ritmo",x=r.mid?MISR.find(function(y){return y.id===r.mid}):null;
-  if(!x){x={id:"u_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};MISR.push(x);r.mid=x.id}
+/* Unir / guardar todo: junta los ritmos de varios pads de la escena en uno solo */
+function ritPadsEsc(){var o=[];escena().pads.forEach(function(q,j){if(q&&q.m==="rit"&&q.rt&&Object.keys(q.rt.t||{}).length)o.push(j)});return o}
+function combinar(idxs,nombre){var P=escena().pads,t={},v={},len=0,first=null;
+  idxs.forEach(function(j){var r=P[j].rt;if(!first)first=r;len=Math.max(len,NeoRit.len(r));for(var k in r.t){if(!t[k]){t[k]=r.t[k];if(r.v&&r.v[k])v[k]=r.v[k]}}});
+  return{id:"_unido",n:nombre,s:first.s||"4/4",t:t,len:len,sw:first.sw||0,v:v,b:first.b}}
+function uneRitmos(ids,i,nm){nm=(nm||"").trim().slice(0,60)||"Mi ritmo";var P=escena().pads,tgt=P[i]&&ids.indexOf(i)>=0?i:ids[0],n=now(),t=proximo(),was=false,rt=combinar(ids,nm);
+  ids.forEach(function(j){var v=T.voices.get(keyOf(j));if(v&&!v.dead&&!(v.stopR&&v.stopR<=n+5)){was=true;progStop(v,t);if(j===tgt){T.voices.delete(keyOf(j));var ok="~"+(++ORF)+":0:"+j;v.key=ok;T.voices.set(ok,v)}}});
+  var pt=P[tgt];pt.rt=rt;pt.n=nm;pt.autoN=0;delete pt.rt.mid;
+  ids.forEach(function(j){if(j!==tgt){var v=T.voices.get(keyOf(j));if(v&&!v.dead){progStop(v,t)}P[j]=null}});
+  guardar();RPK=false;cfg.rs=tgt;
+  if(was){SIL=true;lanzar(keyOf(tgt),pt,t).then(function(){SIL=false;difundir({act:"relevo"},t)},function(){SIL=false})}
+  pintaTodo();toast("Unidos en un solo pad ✓ — ahora puedes guardarlo")}
+function misGuardar(p,rt,nom){var r=rt||p.rt;if(!r)return;var nm=(nom||p.n||r.n||"Mi ritmo").trim().slice(0,60)||"Mi ritmo",x=!rt&&p.rt&&p.rt.mid?MISR.find(function(y){return y.id===p.rt.mid}):null;
+  if(!x){x={id:"u_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};MISR.push(x);if(!rt&&p.rt)p.rt.mid=x.id}
   Object.assign(x,{n:nm,g:"Mis ritmos",s:r.s||"4/4",b:r.b||[90,120],t:JSON.parse(JSON.stringify(r.t)),v:JSON.parse(JSON.stringify(r.v||{})),sw:r.sw||0,len:r.len||0,ts:Date.now(),del:false});
   misSave();guardar();
   misPush().then(function(ok){toast(ok?"Guardado en Mis ritmos ☁ (SongDraft y NeoTune lo ven)":(nubeOk()?"Guardado en este equipo (tu rol no puede escribir en la nube)":"Guardado en este equipo; se subirá a la nube cuando conectes el estudio"),3200)})}
@@ -851,7 +863,7 @@ var RPG=0,RSEL=-1,RDRAG=null,RPH=-1;
 function ritPad(){var i=cfg.rs||0;return escena().pads[i]}
 function dibujaRitmo(){
   var sc=escena(),i=Math.min(cfg.rs||0,7),p=sc.pads[i],h="",bk=banco();
-  h+='<div class="rtit">'+(p&&p.m==="rit"?'<input type="text" id="rName" class="rname" value="'+esc(p.n||"")+'" placeholder="Nombre del pad" aria-label="Nombre del pad">'+(!RPK&&Object.keys(p.rt.t).length>1?'<button class="pill" id="rSep">Separar</button>':'')+(!RPK&&Object.keys(p.rt.t).length?'<button class="pill sv" id="rSave" aria-label="Guardar en Mis ritmos" title="Guardar en Mis ritmos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg> Guardar</button>':'')+'<button class="eqb'+(RMIX?" on":"")+'" id="rMixT" aria-label="Volumen y ecualizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 8h4"/></svg></button>':'<span style="flex:1">'+esc(bk.n)+' · '+esc(sc.n)+'</span>')+'</div>';
+  h+='<div class="rtit">'+(p&&p.m==="rit"?'<input type="text" id="rName" class="rname" value="'+esc(p.n||"")+'" placeholder="Nombre del pad" aria-label="Nombre del pad">'+(!RPK&&Object.keys(p.rt.t).length>1?'<button class="pill" id="rSep">Separar</button>':'')+(!RPK&&ritPadsEsc().length>1?'<button class="pill" id="rJoin">Unir</button>':'')+(!RPK&&Object.keys(p.rt.t).length?'<button class="pill sv" id="rSave" aria-label="Guardar en Mis ritmos" title="Guardar en Mis ritmos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg> Guardar</button>':'')+'<button class="eqb'+(RMIX?" on":"")+'" id="rMixT" aria-label="Volumen y ecualizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 8h4"/></svg></button>':'<span style="flex:1">'+esc(bk.n)+' · '+esc(sc.n)+'</span>')+'</div>';
   if(p&&p.m==="rit"&&RMIX){
     h+='<div class="mixp" id="rMixP"><div class="sw" id="rmC">'+COL.map(function(c,j){return'<button data-c="'+j+'" style="--c:'+c+'" class="'+((p.c==null?i:p.c)%COL.length===j?"on":"")+'"></button>'}).join("")+'</div><div class="amp">'+
       sl("rmV","Volumen",0,1,.01,p.v==null?.8:p.v)+sl("rmLo","Graves",-12,12,.5,p.lo||0)+sl("rmHi","Agudos",-12,12,.5,p.hi||0)+sl("rmFl","Filtro",-1,1,.01,p.fl||0)+sl("rmRv","Reverb",0,1,.01,p.rv||0)+'</div></div>';
@@ -916,7 +928,10 @@ function ritBind(i,p){
   $("#rGo").onclick=function(){lanzar(key,p)};
   var sp=$("#rSep");if(sp)sp.onclick=async function(){if(await ask("¿Separar este ritmo en un pad por instrumento? Usará los pads libres de esta escena."))distribuir(p,i)};
   var rn=$("#rName");if(rn)rn.oninput=function(){p.n=this.value;p.autoN=0;guardar()};
-  var sv=$("#rSave");if(sv)sv.onclick=function(){misGuardar(p)};
+  var sv=$("#rSave");if(sv)sv.onclick=async function(){var ids=ritPadsEsc();
+    if(ids.length>1){var nm=await ask("Guardar los "+ids.length+" ritmos de esta escena como UN solo ritmo. Nombre:",{input:(banco().n&&cfg.mode==="cancion"?escena().n:p.n)||p.n||"Mi ritmo"});if(nm===null)return;misGuardar(p,combinar(ids,nm),nm)}
+    else misGuardar(p)};
+  var jn=$("#rJoin");if(jn)jn.onclick=async function(){var ids=ritPadsEsc();var nm=await ask("¿Unir los "+ids.length+" ritmos de esta escena en un solo pad? Ponle nombre:",{input:p.n||"Mi ritmo"});if(nm===null)return;uneRitmos(ids,i,nm)};
   var mt=$("#rMixT");if(mt)mt.onclick=function(){RMIX=!RMIX;dibujaRitmo()};
   var mp=$("#rMixP");if(mp){
     mp.querySelector("#rmC").onclick=function(e){var b=e.target.closest("button");if(!b)return;p.c=+b.dataset.c;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});guardar();document.querySelectorAll(".rs.sel").forEach(function(x){x.style.setProperty("--c",COL[p.c%COL.length])})};

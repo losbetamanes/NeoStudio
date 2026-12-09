@@ -179,6 +179,9 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .tile.smn{border-style:dashed;color:var(--gold)}.tile.smn svg{color:var(--gold)}
 .pill.cnt{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}.pill.cnt svg{width:16px;height:16px}.pill.cnt.on{background:#2b2410;border-color:var(--gold);color:var(--gold);font-weight:800}
 @media(max-width:480px){.kn{min-width:48px}.kb{width:52px;height:52px}.kn .kl{font-size:9px;letter-spacing:.2px}.kn output{font-size:11px}.amp{padding:10px 2px 6px}}
+.pad .gr{position:absolute;right:46px;top:6px;width:34px;height:30px;border:0;background:#0003;border-radius:8px;color:inherit;opacity:.85;padding:0;touch-action:none;display:flex;align-items:center;justify-content:center;cursor:grab}.pad .gr svg{width:20px;height:20px}
+.rs{touch-action:none}.pad.dragging,.rs.dragging{opacity:.35}.dtgt{outline:3px dashed var(--gold)!important;outline-offset:-3px}body.dnd{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.pad.play{filter:brightness(calc(1 + var(--pl,0)*.5));transform:scale(calc(1 + var(--pl,0)*.03))}.rs.on{filter:brightness(calc(1 + var(--pl,0)*.55));transform:scale(calc(1 + var(--pl,0)*.08))}
 </style>
 </head>
 <body>
@@ -653,7 +656,7 @@ function pintaGrid(){
   var sc=escena(),h="";
   for(var i=0;i<8;i++){var p=sc.pads[i];
     if(!p){h+='<div class="pad empty" data-i="'+i+'"><span class="k">'+(i+1)+'</span><button class="addp">＋ Añadir</button></div>';continue}
-    h+='<div class="pad" data-i="'+i+'" role="button" style="--c:'+colorDe(p,i)+'"><span class="ty">'+(p.m==="loop"?"LOOP":p.m==="rit"?"RITMO":"UNA VEZ")+'</span><span class="k">'+(i+1)+'</span><b>'+esc(p.n||"Pad")+'</b><small></small>'+padIcon(p)+'<button class="pen" aria-label="Editar pad">'+penI()+'</button><div class="pg"></div></div>';
+    h+='<div class="pad" data-i="'+i+'" role="button" style="--c:'+colorDe(p,i)+'"><span class="ty">'+(p.m==="loop"?"LOOP":p.m==="rit"?"RITMO":"UNA VEZ")+'</span><span class="k">'+(i+1)+'</span><b>'+esc(p.n||"Pad")+'</b><small></small>'+padIcon(p)+'<button class="gr" aria-label="Mover pad" title="Arrastra para mover">'+svgI(PIC.grip)+'</button><button class="pen" aria-label="Editar pad">'+penI()+'</button><div class="pg"></div></div>';
   }
   $("#grid").innerHTML=h;gridSig=cfg.bi+":"+banco().si;
 }
@@ -683,6 +686,7 @@ function cambiarEscena(i){
 /* toques en los pads: entra al tocar (sin esperar) */
 $("#grid").addEventListener("pointerdown",function(e){
   var b=e.target.closest(".pad");if(!b||b.classList.contains("empty")||e.target.closest(".pen"))return;e.preventDefault();
+  if(e.target.closest(".gr")){dndStart(+b.dataset.i,b,e);return}
   var i=+b.dataset.i,k=keyOf(i),p=escena().pads[i];
   if(!tieneContenido(p)){toast("Este pad está vacío: toca el lápiz ✏ para elegir un audio o un ritmo");return}
   lanzar(k,p);
@@ -752,6 +756,13 @@ function rekey(fn){var arr=[];T.voices.forEach(function(v,k){arr.push([v,k])});T
   arr.forEach(function(x){var v=x[0],a=String(x[1]).split(":"),nk=x[1];
     if(a.length===3&&/^\d+$/.test(a[0])){var r=fn(+a[0],+a[1]);if(r===null)nk="~"+(++ORF)+":"+a[1]+":"+a[2];else nk=r[0]+":"+r[1]+":"+a[2]}
     v.key=nk;T.voices.set(nk,v)})}
+/* Pulso visual: cada pad late al ritmo que toca */
+function pulsoDe(v,n){
+  if(!v||v.dead||n<v.startR)return 0;
+  if(v.kind==="rit"){var r=v.p&&v.p.rt;if(!r)return 0;var dur=stepMs(r),pos=(n-v.startR)/dur,st=Math.floor(pos),fr=pos-st,m=0;
+    for(var k in r.t){var pt=r.t[k];if(!pt)continue;var vl=NeoRit.vel(pt.charAt(st%pt.length));if(vl>m)m=vl}
+    return m*Math.max(0,1-fr*dur/140)}
+  var bm=beatMs(),pb=(n-v.startR)/bm,bi=Math.floor(pb),f2=pb-bi;return (((bi%cfg.beats)+cfg.beats)%cfg.beats===0?1:.55)*Math.max(0,1-f2*bm/140)}
 function frame(){
   var n=now(),run=!idle();pintaGo();pintaSuena();
   // pulsos
@@ -764,6 +775,7 @@ function frame(){
     var i=+el.dataset.i,k=keyOf(i),v=T.voices.get(k),st="";
     var p=escena().pads[i];if(!p)return;
     if(v&&!v.dead){if(v.startR>n)st="wait";else if(v.stopR&&v.stopR>n)st="wstop";else st="play"}
+    el.style.setProperty("--pl",(st==="play"?pulsoDe(v,n):0).toFixed(2));
     var cl=el.classList;cl.toggle("wait",st==="wait");cl.toggle("wstop",st==="wstop");cl.toggle("play",st==="play"||st==="wstop"&&false);
     var sm=el.querySelector("small");if(!sm)return;var tx=st==="wait"?"entra en el compás…":st==="wstop"?"sale en el compás…":st==="play"?"sonando":(p.m!=="rit"&&p.aid&&!enLib(p.aid)&&LIB.length?"falta el audio":"toca para lanzar");
     if(sm.textContent!==tx)sm.textContent=tx;
@@ -817,7 +829,7 @@ group:'<circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12
 wave:'<path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 10v4M22 12h-1"/>',
 loop:'<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 013-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 01-3 3H4"/>',
 bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/>',
-plus:'<path d="M12 5v14M5 12h14"/>'};
+plus:'<path d="M12 5v14M5 12h14"/>',grip:'<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g>'};
 function svgI(inner){return'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>'}
 function penI(){return svgI(PIC.pen)}
 function padIcon(p){if(!p)return"";if(p.m==="rit"){var t=(p.rt&&p.rt.t)||{},ks=Object.keys(t),h=ks.filter(function(k){return /[^.]/.test(t[k]||"")});if(h.length)ks=h;if(ks.length===1)return ritIcon(ks[0]).replace("<svg",'<svg class="ic"');return svgI(PIC.group)}return svgI(p.m==="one"?PIC.bolt:PIC.wave)}
@@ -899,6 +911,7 @@ function edScan(){
   try{NeoSync.mensaje({t:"ed",e:out,m:mt,idle:idle()})}catch(e){}
 }
 function edAplicar(d){
+  if(d&&d.t==="mv"){ED.rem=true;try{if(moverPad(d.a,d.b,true)){if(cfg.mode==="ritmo"){var ae=document.activeElement;if(!(ae&&ae.tagName==="INPUT")&&!RDRAG)dibujaRitmo()}else pintaTodo()}}finally{ED.rem=false}return}
   if(!d||d.t!=="ed")return;ED.rem=true;var redraw=false;
   try{
     (d.e||[]).forEach(function(x){var bk=cfg.banks[x.bi];if(!bk)return;
@@ -923,6 +936,46 @@ function edAplicar(d){
   }finally{ED.rem=false}
 }
 async function smBajar(id,n){if(!DR.key||!navigator.onLine||enLib(id))return;try{var r=await fetch("https://www.googleapis.com/drive/v3/files/"+id.slice(2)+"?alt=media&key="+encodeURIComponent(DR.key));if(!r.ok)return;var data=await r.arrayBuffer();await idbPut({id:id,name:n||"Sonido",size:data.byteLength,from:"drive",data:data});await libRefresh();bufOf(id)}catch(e){}}
+/* ---------- Mover pads (arrastrar): dentro de la escena, a otra escena o a otro banco; todo queda igual en los tres paneles ---------- */
+var DND=null,DNDJ=false;
+function swapVoices(k1,k2){var v1=T.voices.get(k1),v2=T.voices.get(k2);T.voices.delete(k1);T.voices.delete(k2);
+  if(v1){v1.key=k2;T.voices.set(k2,v1)}if(v2){v2.key=k1;T.voices.set(k1,v2)}}
+function moverPad(a,b,remoto){
+  var A=cfg.banks[a[0]]&&cfg.banks[a[0]].scenes[a[1]],B=cfg.banks[b[0]]&&cfg.banks[b[0]].scenes[b[1]];if(!A||!B)return false;
+  var pa=A.pads[a[2]]||null,pb=B.pads[b[2]]||null;A.pads[a[2]]=pb;B.pads[b[2]]=pa;
+  var ka=a.join(":"),kb=b.join(":");swapVoices(ka,kb);
+  if(a[0]===b[0]&&a[1]===b[1]&&a[0]===cfg.bi&&a[1]===banco().si){if(cfg.rs===a[2])cfg.rs=b[2];else if(cfg.rs===b[2])cfg.rs=a[2]}
+  ED.last[ka]=edSig(A.pads[a[2]]);ED.last[kb]=edSig(B.pads[b[2]]);
+  guardarYa();
+  if(!remoto&&sync()){try{NeoSync.mensaje({t:"mv",a:a,b:b})}catch(e){}}
+  return true}
+function dndHueco(bi,si){var sc=cfg.banks[bi]&&cfg.banks[bi].scenes[si];if(!sc)return-1;for(var j=0;j<8;j++)if(!sc.pads[j])return j;return-1}
+function dndDestino(x,y){
+  var el=document.elementFromPoint(x,y),t=el&&el.closest?el.closest(".pad[data-i],.rs[data-j],#scenes .sc[data-s],.chip[data-b]"):null;if(!t)return null;
+  var bi=cfg.bi,si=banco().si;
+  if(t.matches(".pad,.rs")){var j=+(t.dataset.i!=null?t.dataset.i:t.dataset.j);return{el:t,to:[bi,si,j]}}
+  if(t.matches(".sc")){var s=+t.dataset.s;if(s===si)return{el:t,to:null};return{el:t,esc:[bi,s]}}
+  if(t.matches(".chip")){var b=+t.dataset.b;if(b===bi)return{el:t,to:null};return{el:t,esc:[b,cfg.banks[b].si||0]}}
+  return null}
+function dndStart(i,el,e){
+  if(DND)return;var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  g.style.cssText="position:fixed;z-index:300;pointer-events:none;opacity:.92;width:"+r.width+"px;height:"+r.height+"px;left:"+r.left+"px;top:"+r.top+"px;box-shadow:0 10px 30px #000a;transform:scale(1.06)";
+  g.classList.add("dghost");document.body.appendChild(g);el.classList.add("dragging");
+  DND={i:i,el:el,g:g,dx:e.clientX-r.left,dy:e.clientY-r.top,tg:null};document.body.classList.add("dnd");
+  try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}
+document.addEventListener("pointermove",function(e){if(!DND)return;
+  DND.g.style.left=(e.clientX-DND.dx)+"px";DND.g.style.top=(e.clientY-DND.dy)+"px";
+  var d=dndDestino(e.clientX,e.clientY);var el=d&&d.el;
+  if(DND.tg&&DND.tg!==el)DND.tg.classList.remove("dtgt");if(el&&(d.to||d.esc)&&!(d.to&&d.to[2]===DND.i)){el.classList.add("dtgt");DND.tg=el}else DND.tg=null;
+  DND.d=d});
+function dndFin(e,cancel){if(!DND)return;var D=DND;DND=null;document.body.classList.remove("dnd");D.g.remove();D.el.classList.remove("dragging");if(D.tg)D.tg.classList.remove("dtgt");
+  DNDJ=true;setTimeout(function(){DNDJ=false},120);
+  if(cancel)return;var d=D.d||dndDestino(e.clientX,e.clientY);if(!d)return;
+  var bi=cfg.bi,si=banco().si,a=[bi,si,D.i];
+  if(d.to){if(d.to[2]===D.i)return;moverPad(a,d.to)}
+  else if(d.esc){var h=dndHueco(d.esc[0],d.esc[1]);if(h<0){toast("Esa escena no tiene un lugar libre");return}moverPad(a,[d.esc[0],d.esc[1],h]);toast("Pad movido")}
+  if(cfg.mode==="ritmo")dibujaRitmo();else pintaTodo()}
+document.addEventListener("pointerup",function(e){dndFin(e,false)});document.addEventListener("pointercancel",function(e){dndFin(e,true)});
 function ritList(){return misRit().concat(NeoRit.RITMOS)}
 function ritPreset(p,id){var r=ritList().find(function(x){return x.id===id})||NeoRit.RITMOS[0];
   p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:JSON.parse(JSON.stringify(r.v||{})),b:r.b};if(r.g==="Mis ritmos")p.rt.mid=r.id;if(r.sm){p.rt.sm=JSON.parse(JSON.stringify(r.sm));smFrom(p.rt)}
@@ -1004,7 +1057,11 @@ function dibujaRitmo(){
 }
 function ritBind(i,p){
   var v=$("#ritView");
-  v.querySelectorAll(".rs").forEach(function(b){b.onclick=function(){cfg.rs=+b.dataset.j;RPG=0;guardar();dibujaRitmo()}});
+  v.querySelectorAll(".rs").forEach(function(b){var t=0,sx=0,sy=0;
+    b.onpointerdown=function(e){sx=e.clientX;sy=e.clientY;clearTimeout(t);if(!escena().pads[+b.dataset.j])return;t=setTimeout(function(){dndStart(+b.dataset.j,b,e)},300)};
+    b.onpointermove=function(e){if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)clearTimeout(t)};
+    b.onpointerup=b.onpointercancel=function(){clearTimeout(t)};
+    b.onclick=function(){if(DNDJ)return;var j=+b.dataset.j,q=escena().pads[j];cfg.rs=j;RPG=0;if(q&&tieneContenido(q))lanzar(keyOf(j),q);guardar();dibujaRitmo()}});
   var mk=$("#rMake");if(mk)mk.onclick=function(){var q={n:"Pad "+(i+1),aid:"",an:"",m:"rit",c:i,v:.8,lo:0,hi:0,fl:0,rv:0,bo:0,rid:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
     var old=T.voices.get(keyOf(i));if(old)killVoz(old);emptyRit(q);RPK=true;escena().pads[i]=q;guardar();dibujaRitmo()};
   var tr=v.querySelector("[data-trash]");if(tr)tr.onclick=async function(){if(!await ask("¿Eliminar este pad"+(p&&p.m==="rit"?" y su ritmo":"")+"?"))return;var ov=T.voices.get(keyOf(i));if(ov)killVoz(ov);escena().pads[i]=null;RPK=false;guardar();dibujaRitmo()};
@@ -1061,7 +1118,7 @@ function ritFrame(n){
   var tx=st==="play"||st==="wstop"?"■":"▶";
   if(go.textContent!==tx){go.textContent=tx;go.classList.toggle("stop",tx==="■")}
   go.classList.toggle("wait",st==="wait"||st==="wstop");
-  document.querySelectorAll(".rs").forEach(function(b){var q=escena().pads[+b.dataset.j];if(!q)return;var vv=T.voices.get(keyOf(+b.dataset.j)),s=vv&&!vv.dead?(vv.startR>n?"wait":"on"):"";b.classList.toggle("on",s==="on");b.classList.toggle("wait",s==="wait")});
+  document.querySelectorAll(".rs").forEach(function(b){var q=escena().pads[+b.dataset.j];if(!q)return;var vv=T.voices.get(keyOf(+b.dataset.j)),s=vv&&!vv.dead?(vv.startR>n?"wait":"on"):"";b.classList.toggle("on",s==="on");b.classList.toggle("wait",s==="wait");b.style.setProperty("--pl",(s==="on"?pulsoDe(vv,n):0).toFixed(2))});
   var cur=-1,r=p.rt;if(v&&!v.dead&&v.kind==="rit"&&n>=v.startR)cur=Math.floor((n-v.startR)/stepMs(r))%NeoRit.len(r);
   if(cur!==RPH){RPH=cur;document.querySelectorAll("#rGrid .c.ph").forEach(function(c){c.classList.remove("ph")});if(cur>=0)document.querySelectorAll('#rGrid .c[data-i="'+cur+'"]').forEach(function(c){c.classList.add("ph")})}
 }

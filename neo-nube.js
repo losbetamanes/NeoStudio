@@ -153,6 +153,7 @@
 
   window.NeoNube = {
     iniciar: iniciar, leer: leer, guardar: guardar, abrirVentana: abrirVentana,
-    rol: function () { return rol; }, estado: estado, estadoActual: function () { return estadoActual; }
+    rol: function () { return rol; }, estado: estado, estadoActual: function () { return estadoActual; },
+    cliente: function () { return sb; }
   };
 })();

@@ -81,9 +81,12 @@
       pintar(); return;
     }
     if (m.k === "hola") { ping(); if (lider === yo && ultimo && o.sonando && o.sonando()) enviar({ k: "play", para: m.de, at: ultimo.at, e: ultimo.e }); return; }
+    if ((m.k === "play" || m.k === "stop") && !mismaFamilia(m.app)) return;   // NeoPads y el metrónomo (SongDraft/NeoTune) no se mezclan
     if (m.k === "play") { llegaPlay(m); return; }
     if (m.k === "stop") { cancelarEntrada(); lider = null; ultimo = null; if (o.alParar) o.alParar(); aviso((p.n || "Otro dispositivo") + " detuvo"); return; }
   }
+  function familia(a) { return a === "NeoPads" ? "pads" : "metro"; }
+  function mismaFamilia(a) { return !a || !o.app || familia(a) === familia(o.app); }
   function llegaPlay(m) {
     var hecho = false;
     function seguir() {
@@ -256,7 +259,7 @@
     aviso(e.ci ? "▶ Click de entrada: " + e.ci.n + " golpes" : "▶ Arrancan todos en 1,5 s");
     return at;
   }
-  function parar() { cancelarEntrada(); if (!on) return; lider = null; ultimo = null; enviar({ k: "stop", n: o.nombre }); }
+  function parar() { cancelarEntrada(); if (!on) return; lider = null; ultimo = null; enviar({ k: "stop", n: o.nombre, app: o.app }); }
 
   /* ---------- Click de entrada: 2 compases antes del arranque común ---------- */
   function conteoDe(e) {

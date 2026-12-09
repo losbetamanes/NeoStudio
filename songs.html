@@ -743,7 +743,7 @@ while(RIT.next<now+.12){var st=RIT.step%L;if(st===0)synFix(RIT,dur,now);var t=RI
 (function(st,ms){setTimeout(function(){if(!mt)return;var bs=$("beats").children,bi=Math.floor(st/spb)%bs.length;if(st%spb===0)for(var k=0;k<bs.length;k++)bs[k].classList.toggle("on",k===bi);ritHead(st)},Math.max(0,ms))})(st,(t-ac.currentTime)*1000);
 RIT.next+=dur;RIT.step=(st+1)%L;RIT.abs++}}
 function ritStart(t0){RIT.step=0;RIT.abs=0;RIT.next=t0;rOut();ritTick();mt=setInterval(ritTick,25);$("mt").textContent="Detener ritmo"}
-function ritLoad(id){var r=ritById(id)||RITMOS[0];RIT.orig=r;RIT.cur=JSON.parse(JSON.stringify({id:r.id,n:r.n,g:r.g,s:r.s,b:r.b,t:r.t}));RIT.v=JSON.parse(JSON.stringify(r.v||{}));RIT.ed=false;$("ritSel").value=r.id;ritInfo()}
+function ritLoad(id){var r=ritById(id)||RITMOS[0];RIT.orig=r;RIT.cur=JSON.parse(JSON.stringify({id:r.id,n:r.n,g:r.g,s:r.s,b:r.b,t:r.t,sw:r.sw||0}));RIT.v=JSON.parse(JSON.stringify(r.v||{}));RIT.ed=false;$("ritSel").value=r.id;ritInfo()}
 /* --- Cuadrícula editable --- */
 function ritGrid(){var r=RIT.cur,g=$("ritGrid");g.innerHTML="";RIT.cells=[];if(!r)return;var L=ritLen(r),spb=ritSpb(r),bar=ritBar(r);g.style.setProperty("--cols",bar);
 Object.keys(r.t).forEach(function(k){var row=document.createElement("div");row.className="rgr";var lb=document.createElement("button");lb.className="rgl";lb.dataset.k=k;var I=INST[k]||{n:k,v:["1","2","3"]};
@@ -982,7 +982,7 @@ firstPull=false
 }catch(e){console.warn(e);lastErr=(e&&e.message)||String(e);setSt("err");return}
 setSt(RO?"ro":"ok")}
 function debPull(){clearTimeout(pullT);pullT=setTimeout(pullAll,600)}
-function subscribe(){if(rtch||!sb)return;rtch=sb.channel("sd-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"songs"},debPull).on("postgres_changes",{event:"*",schema:"public",table:"takes"},debPull).subscribe()}
+function subscribe(){if(rtch||!sb)return;rtch=sb.channel("sd-"+user.id).on("postgres_changes",{event:"*",schema:"public",table:"songs"},debPull).on("postgres_changes",{event:"*",schema:"public",table:"takes"},debPull).on("postgres_changes",{event:"*",schema:"public",table:"neo_docs"},function(p){var k=(p.new&&p.new.key)||(p.old&&p.old.key);if(!k||k==="ritmos")misPull()}).subscribe()}
 async function wipeLocal(){TK.forEach(function(t){if(urls[t.id])URL.revokeObjectURL(urls[t.id])});urls={};TK=[];songs=[blank(true)];cur=songs[0].id;delq=[];
 try{localStorage.removeItem("sd_songs");localStorage.removeItem("sd_del")}catch(e){}
 try{if(db){await P(stor("takes","readwrite").clear());await P(stor("chunks","readwrite").clear())}}catch(e){}
@@ -1099,7 +1099,7 @@ catch(e){bad.push(f.name)}}
 txDone(n);alert((n?n+" canción(es) importada(s).":"No se importó ninguna canción.")+(bad.length?"\nNo pude leer: "+bad.join(", "):""))};
 window.addEventListener("online",function(){pullAll()});
 window.addEventListener("offline",function(){if(user)setSt("offline")});
-document.addEventListener("visibilitychange",function(){if(!document.hidden)pullAll()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden){pullAll();misPull()}});
 setInterval(function(){if(user&&pending())pushAll()},30000);
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});

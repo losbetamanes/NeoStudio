@@ -937,7 +937,7 @@ function ritFrame(n){
   if(cur!==RPH){RPH=cur;document.querySelectorAll("#rGrid .c.ph").forEach(function(c){c.classList.remove("ph")});if(cur>=0)document.querySelectorAll('#rGrid .c[data-i="'+cur+'"]').forEach(function(c){c.classList.add("ph")})}
 }
 function resizeRit(r,L){Object.keys(r.t).forEach(function(k){var pt=r.t[k];while(pt.length<L)pt+=pt.length?pt:".";r.t[k]=pt.slice(0,L)});r.len=L}
-function oir(k,v,r){try{var a=ctx();NeoRit.setCtx(a);var g=a.createGain();g.connect(master);var vi=(r.v&&r.v[k])||0;NeoRit.SND[k](g,a.currentTime+.01,v*(NeoRit.TRIM[k]||1),NeoRit.VARP[vi],vi);setTimeout(function(){try{g.disconnect()}catch(e){}},1500)}catch(e){}}
+function oir(k,v,r){if(sonando())return;try{var a=ctx();NeoRit.setCtx(a);var g=a.createGain();g.connect(master);var vi=(r.v&&r.v[k])||0;NeoRit.SND[k](g,a.currentTime+.01,v*(NeoRit.TRIM[k]||1),NeoRit.VARP[vi],vi);setTimeout(function(){try{g.disconnect()}catch(e){}},1500)}catch(e){}}
 
 /* ---------- biblioteca ---------- */
 var libCb=null,drStack=[];
@@ -1034,7 +1034,7 @@ function abrirMng(que){
 artChip();nubeInit();document.addEventListener("visibilitychange",function(){if(!document.hidden)nubePull()});idbOpen().then(libRefresh).then(function(){pintaTodo();requestAnimationFrame(frame)});
 pintaTodo();
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
-window.__neopads={cfg:function(){return cfg},T:T,lanzar:lanzar,idbPut:idbPut,libRefresh:libRefresh,pintaTodo:pintaTodo};
+window.__neopads={oir:oir,cfg:function(){return cfg},T:T,lanzar:lanzar,idbPut:idbPut,libRefresh:libRefresh,pintaTodo:pintaTodo};
 })();
 </script>
 </body>

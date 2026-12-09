@@ -195,7 +195,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 <div class="ov" id="ovMng" hidden><div class="sheet" id="mngSheet"></div></div>
 <input type="file" id="fileIn" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg,.caf" multiple hidden>
 
-<script src="neo-ritmos.js"></script>
+<script src="neo-ritmos.js?v=4"></script>
 <script>
 "use strict";
 (function(){
@@ -554,6 +554,7 @@ function ritList(){return misRit().concat(NeoRit.RITMOS)}
 function ritPreset(p,id){var r=ritList().find(function(x){return x.id===id})||NeoRit.RITMOS[0];
   p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:{},b:r.b};
   if(!p.n||/^Pad \d$/.test(p.n)||p.autoN)p.n=r.n,p.autoN=1;if(p.c==null)p.c=1}
+function ritIcon(k){try{return NeoRit.icon?NeoRit.icon(k):""}catch(e){return""}}
 function nombreInst(k){return(NeoRit.INST[k]||{n:k}).n}
 /* ---------- Modo Ritmo (pantalla principal) ---------- */
 var RPG=0,RSEL=-1,RDRAG=null,RPH=-1;
@@ -575,7 +576,7 @@ function dibujaRitmo(){
      '<div class="pills" id="rW" style="margin-left:auto">'+NeoRit.SWN.map(function(n,k){return'<button class="pill'+((r.sw||0)===k?" on":"")+'" data-w="'+k+'"'+(r.s==="6/8"?" disabled":"")+'>'+(k?n:"Recto")+'</button>'}).join("")+'</div></div>';
   h+='<div class="rgrid" id="rGrid" style="--cols:'+bar+'">';
   Object.keys(r.t).forEach(function(k){var pt=r.t[k],vi=(r.v&&r.v[k])||0;
-    h+='<div class="rrow" data-k="'+k+'" style="flex:'+lines+' 0 '+(lines*40)+'px;max-height:'+(lines*78)+'px"><button class="rlab" data-lab="'+k+'">'+NeoRit.icon(k)+'<b>'+esc(nombreInst(k))+'</b><small>'+esc((NeoRit.INST[k]&&NeoRit.INST[k].v[vi])||"")+'</small></button><div class="rcells" style="--grp:'+(bar/spb)+';--spb:'+spb+'">';
+    h+='<div class="rrow" data-k="'+k+'" style="flex:'+lines+' 0 '+(lines*40)+'px;max-height:'+(lines*78)+'px"><button class="rlab" data-lab="'+k+'">'+ritIcon(k)+'<b>'+esc(nombreInst(k))+'</b><small>'+esc((NeoRit.INST[k]&&NeoRit.INST[k].v[vi])||"")+'</small></button><div class="rcells" style="--grp:'+(bar/spb)+';--spb:'+spb+'">';
     for(var c=0;c<L;c++){var ch=pt.charAt(c%pt.length);if(c%spb===0)h+='<div class="gp">';h+='<i class="c'+(ch==="X"||ch==="x"||ch==="o"?" "+ch:"")+'" data-i="'+c+'"></i>';if(c%spb===spb-1||c===L-1)h+='</div>'}
     h+='</div><button class="rdel" data-del="'+k+'" aria-label="Quitar">×</button></div>'});
   h+='</div>';
@@ -602,7 +603,7 @@ function ritBind(i,p){
   $("#rAdd").onclick=function(){
     var libres=Object.keys(NeoRit.INST).filter(function(k){return!r.t[k]});
     var d=document.createElement("div");d.className="pop";
-    d.innerHTML='<div class="popc"><h3>Añadir instrumento <button aria-label="Cerrar">×</button></h3>'+(libres.length?'<div class="tiles">'+libres.map(function(k){return'<button class="tile" data-a="'+k+'">'+NeoRit.icon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'}).join("")+'</div>':'<div class="hint">Ya añadiste todos los instrumentos.</div>')+'</div>';
+    d.innerHTML='<div class="popc"><h3>Añadir instrumento <button aria-label="Cerrar">×</button></h3>'+(libres.length?'<div class="tiles">'+libres.map(function(k){return'<button class="tile" data-a="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'}).join("")+'</div>':'<div class="hint">Ya añadiste todos los instrumentos.</div>')+'</div>';
     document.body.appendChild(d);
     var cerrar=function(){d.remove()};
     d.addEventListener("pointerdown",function(e){if(e.target===d)cerrar()});d.querySelector("h3 button").onclick=cerrar;

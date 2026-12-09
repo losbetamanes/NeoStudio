@@ -167,10 +167,10 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .kb{width:68px;height:68px;touch-action:none;cursor:ns-resize}.kb svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px #0007)}
 .kn output{font:800 12px/1 Georgia,serif;margin-top:1px;color:#1b1407}
 
-.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:8px 0;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(180deg,#f0cc6a,#d4a63c);color:#1a1405;font:inherit;padding:6px 14px;box-shadow:0 4px 18px #e8b84a40}
-.go .gt{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}.go b{font-size:clamp(18px,3.4vmin,26px);letter-spacing:1.5px;font-weight:900}.go small{font-size:12px;opacity:.8;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
-.go[data-st=relevo]{background:linear-gradient(180deg,#7fe0ff,#2fa8e0);border-color:#9fe8ff;box-shadow:0 4px 18px #2fa8e060;animation:gopul 1.6s ease-in-out infinite}
-.go[data-st=parar]{background:#2a1218;color:#ff8da1;border-color:#ff6b86;box-shadow:none}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:8px 0;border-radius:16px;border:2px solid #7ff0a8;background:linear-gradient(180deg,#58e58c,#22b85c);color:#06210f;font:inherit;padding:4px 14px;box-shadow:0 4px 18px #22b85c50}
+.go .gi{display:flex}.go .gi svg{width:34px;height:34px;display:block}
+.go[data-st=relevo]{background:linear-gradient(180deg,#7fe0ff,#2fa8e0);border-color:#9fe8ff;color:#04202e;box-shadow:0 4px 18px #2fa8e060;animation:gopul 1.6s ease-in-out infinite}.go[data-st=relevo] .gi svg{width:46px;height:46px}
+.go[data-st=parar]{background:linear-gradient(180deg,#ff7a90,#e0364f);border-color:#ffa3b2;color:#2a0509;box-shadow:0 4px 18px #e0364f50}
 .go[data-st=vacio]{background:var(--pn);color:var(--mut);border-color:var(--ln);box-shadow:none}
 .go:active{transform:scale(.985)}@keyframes gopul{50%{box-shadow:0 4px 26px #2fa8e0a0}}
 .snd{position:relative}.snd::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#7fe0ff;box-shadow:0 0 8px #7fe0ff;animation:gopul 1s infinite}
@@ -193,7 +193,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
   <div class="seg" id="modeSeg"><button data-m="cancion">Canción</button><button data-m="libre">Libre</button><button data-m="ritmo">Ritmo</button></div>
   <div class="chips" id="chips"></div>
 </div>
-<button id="allBtn" class="go" aria-label="Lanzar escena"><span class="gi"></span><span class="gt"><b>▶ LANZAR</b><small></small></span></button>
+<button id="allBtn" class="go" aria-label="Lanzar escena"><span class="gi"></span></button>
 <div class="main" id="main">
   <div class="scenes" id="scenes"></div>
   <div class="grid" id="grid"></div>
@@ -246,7 +246,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 <div class="ov" id="ovMng" hidden><div class="sheet" id="mngSheet"></div></div>
 <input type="file" id="fileIn" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg,.caf" multiple hidden>
 
-<script src="neo-ritmos.js?v=6"></script>
+<script src="neo-ritmos.js?v=7"></script>
 <script>
 "use strict";
 (function(){
@@ -685,11 +685,13 @@ async function goClick(){
   difundir({act:"relevo"},t);
 }
 $("#allBtn").onclick=goClick;
-var goTxt="";function pintaGo(){
+var goTxt="";var GOI={lanzar:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 001.5.86l12-7.5a1 1 0 000-1.72l-12-7.5A1 1 0 007 4.5z"/></svg>',
+parar:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></svg>',
+relevo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg>'};
+var GOT={lanzar:"Lanzar escena",relevo:"Relevo: sale lo que suena y entra esta escena",parar:"Detener escena",vacio:"Escena sin pads con sonido"};
+function pintaGo(){
   var b=$("#allBtn");if(!b||b.hidden)return;var g=goInfo(),key=g.est+"|"+g.nom+"|"+g.c;if(key===goTxt)return;goTxt=key;
-  b.dataset.st=g.est;
-  b.querySelector("b").textContent={lanzar:"▶ LANZAR",relevo:"⇄ RELEVO",parar:"■ PARAR ESCENA",vacio:"▶ LANZAR"}[g.est];
-  b.querySelector("small").textContent={lanzar:g.nom,relevo:"Sale lo que suena y entra "+g.nom,parar:g.nom+" está sonando",vacio:"Sin pads con sonido en "+g.nom}[g.est]}
+  b.dataset.st=g.est;b.querySelector(".gi").innerHTML=GOI[g.est==="vacio"?"lanzar":g.est];b.setAttribute("aria-label",GOT[g.est]);b.title=GOT[g.est]+" · "+g.nom}
 $("#qBtn").onclick=function(){cfg.quant={bar:"beat",beat:"now",now:"bar"}[cfg.quant];guardar();pintaTodo()};
 $("#cfgBtn").onclick=function(){$("#mst").value=cfg.master;$("#clk").checked=!!cfg.click;$("#mstO").textContent=Math.round(cfg.master*100);$("#drFolder").value=DR.folder||"";$("#drKey").value=DR.key||"";libRefresh();$("#ovCfg").hidden=false};
 document.querySelectorAll(".ov").forEach(function(o){o.addEventListener("pointerdown",function(e){if(e.target===o||e.target.hasAttribute&&e.target.hasAttribute("data-close")){o.hidden=true;pintaTodo()}})});

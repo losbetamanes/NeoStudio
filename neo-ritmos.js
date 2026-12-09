@@ -3,7 +3,14 @@
    NeoRit.SND[clave](nodoSalida, tiempoAudio, fuerza 0-1, NeoRit.VARP[variante], variante). */
 (function(){
 var ac=null,RNZ=null;
-function sample(){return false}
+/* Campana 1 y 2: sonidos reales (campana1.wav / campana2.wav junto a la página). Si no cargan, suena el cencerro sintético. */
+var SAMPF=["campana1.wav","campana2.wav"],SAMPRAW=[],SAMP=[],sampDone=false;
+SAMPF.forEach(function(f,i){try{fetch(f).then(function(r){return r.ok?r.arrayBuffer():null}).then(function(b){SAMPRAW[i]=b;decodeSamples()}).catch(function(){})}catch(e){}});
+function decodeSamples(){if(sampDone||!ac)return;if(SAMPRAW.length<SAMPF.length||SAMPRAW.some(function(b){return!b}))return;sampDone=true;
+  SAMPRAW.forEach(function(raw,i){try{var done=function(buf){var d=buf.getChannelData(0),s=0,pk=.0001,n=d.length;for(var j=0;j<n;j++){s+=d[j]*d[j];var a=Math.abs(d[j]);if(a>pk)pk=a}
+    var rms=Math.sqrt(s/n)||.01;SAMP[i]={buf:buf,g:Math.min(.1/rms,1.1/pk)}};
+    var pr=ac.decodeAudioData(raw.slice(0),done,function(){});if(pr&&pr.catch)pr.then(done).catch(function(){})}catch(e){}})}
+function sample(i,o,t,v){var S=SAMP[i];if(!S)return false;var s=ac.createBufferSource(),g=ac.createGain();s.buffer=S.buf;g.gain.value=v*S.g*.8;s.connect(g);g.connect(o);s.start(t);return true}
 var RITMOS=[
 {id:"pop",n:"Pop / rock básico",g:"Pop y rock",s:"4/4",b:[90,130],t:{kick:"X.......X.x.....",sn:"....X.......X...",hh:"x.o.x.o.x.o.x.o."}},
 {id:"balada",n:"Balada",g:"Pop y rock",s:"4/4",b:[60,80],t:{kick:"X.........x.....",rim:"....X.......X...",hh:"x.o.x.o.x.o.x.o.",sh:"..o...o...o...o."}},
@@ -191,7 +198,7 @@ RITMOS.push(
 );
 function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[ICO[k]||"drum"]+'</svg>'}
 window.NeoRit={icon:icon,ICO:ICO,TRIM:TRIM,RITMOS:RITMOS,INST:INST,VARP:VARP,SND:SND,SWV:[0,.14,.25,.33],SWN:["Ninguno","Suave","Medio","Triplete"],METERS:["2/4","3/4","4/4","6/8"],
- setCtx:function(a){ac=a},len:ritLen,bar:ritBar,spb:ritSpb,
+ setCtx:function(a){ac=a;decodeSamples()},len:ritLen,bar:ritBar,spb:ritSpb,
  vel:function(c){return c==="X"?1:c==="x"?.72:c==="o"?.42:0},
  stepOpts:function(r){var bar=ritBar(r);return bar===12?[12,24,48,96]:[8,16,32,64]}};
 })();

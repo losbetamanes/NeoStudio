@@ -14,6 +14,8 @@ body{display:flex;flex-direction:column;height:100dvh;padding:max(10px,env(safe-
 button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
 .top{display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:nowrap}
+.top2{display:flex;align-items:center;gap:8px;margin-bottom:8px}.top2 .beats{flex:1;margin-bottom:0}
+.chipb.art{flex:1;min-width:0;text-align:left;color:var(--gold);font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-color:#5a4a1c}
 .top .brand{color:var(--gold);font-weight:800;font-size:16px;letter-spacing:.5px}
 .top a.home{color:var(--mut);text-decoration:none;font-size:13px;border:1px solid var(--ln);border-radius:99px;padding:4px 10px}
 .chipb{white-space:nowrap;border:1px solid var(--ln);background:var(--pn);border-radius:99px;padding:5px 9px;font-size:12px;color:var(--mut)}
@@ -146,14 +148,15 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 <body>
 <div class="top">
   <span class="brand">NEOPADS</span>
-  <a class="home" id="home" href="index.html" hidden>Inicio</a>
-  <button class="chipb" id="syncBtn">🔗</button>
-  <span class="sp"></span>
-  <button class="ico" id="stopTop" aria-label="Parar todo" title="Parar todo (barra espaciadora)">■</button>
-  <div class="bpm" id="bpmBox"><button id="bm" aria-label="Menos tempo">−</button><b id="bpmV">100 BPM</b><button id="bp" aria-label="Más tempo">+</button></div>
+  <button class="chipb art" id="artBtn" aria-label="Artista"><span id="artN">Artista</span> ▾</button>
+  <button class="chipb" id="syncBtn" aria-label="Tocar juntos">🔗</button>
   <button class="chipb" id="cfgBtn" aria-label="Ajustes">⚙</button>
 </div>
-<div class="beats" id="beats"></div>
+<div class="top2">
+  <button class="ico" id="stopTop" aria-label="Parar todo" title="Parar todo (barra espaciadora)">■</button>
+  <div class="bpm" id="bpmBox"><button id="bm" aria-label="Menos tempo">−</button><b id="bpmV">100 BPM</b><button id="bp" aria-label="Más tempo">+</button></div>
+  <div class="beats" id="beats"></div>
+</div>
 <div class="sub">
   <div class="seg" id="modeSeg"><button data-m="cancion">Canción</button><button data-m="libre">Libre</button><button data-m="ritmo">Ritmo</button></div>
   <div class="chips" id="chips"></div>
@@ -190,6 +193,16 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
   <div class="hint" id="libInfo"></div>
 </div></div>
 
+<!-- Artistas -->
+<div class="ov" id="ovArt" hidden><div class="sheet">
+  <h3>Artistas <button data-close>×</button></h3>
+  <div class="hint" style="margin-top:0">Cada artista tiene todo su repertorio: canciones (bancos), escenas y pads. Al cambiar de artista cambia todo.</div>
+  <div class="lib" id="artList"></div>
+  <div class="two" style="margin-top:12px"><button class="btn g" id="artNew">＋ Nuevo artista</button><button class="btn" id="artDup">Duplicar el actual</button></div>
+  <div class="two" style="margin-top:8px"><button class="btn" id="artRen">Renombrar</button><button class="btn r" id="artDel">Eliminar</button></div>
+  <div class="hint" id="nubeEst" style="cursor:pointer;margin-top:12px"></div>
+</div></div>
+
 <!-- Tocar juntos -->
 <div class="ov" id="ovSync" hidden><div class="sheet"><h3>Tocar juntos <button data-close>×</button></h3><div id="syncBox"></div>
 <div class="hint">Cuando uno lanza un pad, todos los dispositivos conectados lo escuchan entrando en el mismo compás. Cada dispositivo debe tener los mismos audios (de la misma carpeta de Drive).</div></div></div>
@@ -214,11 +227,28 @@ if(estudio)$("#home").hidden=false;
 
 /* ---------- datos ---------- */
 function nuevoBanco(n){return{n:n,bpm:0,scenes:[{n:"Escena 1",pads:[null,null,null,null,null,null,null,null]}],si:0}}
-function def(){var b=[];for(var i=0;i<8;i++)b.push(nuevoBanco("Banco "+LET[i]));return{v:1,mode:"cancion",bpm:100,beats:4,quant:"bar",master:.9,bi:0,banks:b,drive:{folder:"",key:""}}}
-var cfg;try{cfg=JSON.parse(localStorage.getItem("neopads_v1"))}catch(e){}
-if(!cfg||!cfg.banks||!cfg.banks.length)cfg=def();
-cfg.drive=cfg.drive||{folder:"",key:""};
-var gtm=0;function guardar(){clearTimeout(gtm);gtm=setTimeout(function(){try{localStorage.setItem("neopads_v1",JSON.stringify(cfg))}catch(e){}},200)}
+function def(){var b=[];for(var i=0;i<8;i++)b.push(nuevoBanco("Banco "+LET[i]));return{v:1,mode:"cancion",bpm:100,beats:4,quant:"bar",master:.9,bi:0,banks:b}}
+/* ---------- artistas (cada artista = todo su repertorio: bancos, escenas, pads) ---------- */
+function lsg(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+var DR={folder:"",key:""};try{var dj=JSON.parse(lsg("neopads_drive"));if(dj)DR=dj}catch(e){}
+var ART=null;try{ART=JSON.parse(lsg("neopads_art"))}catch(e){}
+var cfg=null;
+function strip(c){var o=JSON.parse(JSON.stringify(c,function(k,v){return k==="drive"?undefined:v}));return o}
+function loadCfg(id){var c=null;try{c=JSON.parse(lsg("neopads_a_"+id))}catch(e){}if(!c||!c.banks||!c.banks.length)c=def();c.drive=DR;if(c.mode!=="cancion"&&c.mode!=="libre"&&c.mode!=="ritmo")c.mode="cancion";c.bi=Math.min(Math.max(+c.bi||0,0),c.banks.length-1);c.rs=Math.min(Math.max(+c.rs||0,0),7);if(c.master==null)c.master=.9;if(!c.bpm)c.bpm=100;if(!c.beats)c.beats=4;if(!c.quant)c.quant="bar";c.banks.forEach(function(b){b.si=Math.min(b.si||0,b.scenes.length-1)});return c}
+if(!ART||!ART.list||!ART.list.length){
+  var old=null;try{old=JSON.parse(lsg("neopads_v1"))}catch(e){}
+  if(old&&old.drive&&!DR.key&&!DR.folder){DR=old.drive}
+  var id0=uid();ART={cur:id0,list:[{id:id0,n:"Mi artista",t:Date.now()}]};
+  var c0=(old&&old.banks&&old.banks.length)?old:def();lss("neopads_a_"+id0,JSON.stringify(strip(c0)));lss("neopads_art",JSON.stringify(ART));lss("neopads_drive",JSON.stringify(DR));
+}
+if(!ART.list.some(function(x){return x.id===ART.cur}))ART.cur=ART.list[0].id;
+cfg=loadCfg(ART.cur);
+var gtm=0;
+function guardar(){clearTimeout(gtm);gtm=setTimeout(guardarYa,200)}
+function guardarYa(){clearTimeout(gtm);cfg._t=Date.now();var me=ART.list.find(function(x){return x.id===ART.cur});if(me)me.t=cfg._t;lss("neopads_a_"+ART.cur,JSON.stringify(strip(cfg)));lss("neopads_art",JSON.stringify(ART));lss("neopads_drive",JSON.stringify(DR));nubePushSoon(ART.cur)}
+function artNombre(){var m=ART.list.find(function(x){return x.id===ART.cur});return m?m.n:"Artista"}
 function banco(){return cfg.banks[Math.min(cfg.bi,cfg.banks.length-1)]}
 function escena(){var b=banco();b.si=Math.min(b.si||0,b.scenes.length-1);return b.scenes[b.si]}
 function padOf(k){var p=String(k).split(":");var b=cfg.banks[+p[0]],s=b&&b.scenes[+p[1]];return s&&s.pads[+p[2]]||null}
@@ -396,13 +426,80 @@ function pararTodo(local){
 }
 var nubeP;
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
-async function syncCliente(){
-  if(!window.supabase)await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js");
-  if(!window.NeoNube)await loadScript("neo-nube.js");
-  if(!nubeP&&!(NeoNube.rol&&NeoNube.rol()))nubeP=NeoNube.iniciar({nombre:"",alNoSerMiembro:function(){}});
-  if(nubeP)await nubeP;
-  return NeoNube.cliente();
+function nubeInit(){
+  if(nubeP)return nubeP;
+  nubeP=(async function(){
+    if(!window.supabase)await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js");
+    if(!window.NeoNube)await loadScript("neo-nube.js");
+    await NeoNube.iniciar({estado:$("#nubeEst"),nombre:"",alNoSerMiembro:function(){},alCambiarNube:onNube});
+    if(NeoNube.rol&&NeoNube.rol())nubePull();
+    return true})().catch(function(){return false});
+  return nubeP}
+async function syncCliente(){await nubeInit();return NeoNube.cliente()}
+/* ---------- nube: artistas y pads (neo_docs: "artistas", "pads-<id>", "pads-ajustes") ---------- */
+var PUSHT={},pullT=0,pullBusy=false;
+function nubeOk(){return window.NeoNube&&NeoNube.rol&&NeoNube.rol()}
+function nubePushSoon(id){if(!window.NeoNube||NeoNube.rol&&NeoNube.rol()!=="editor"){return}clearTimeout(PUSHT[id]);PUSHT[id]=setTimeout(function(){nubePush(id)},1800)}
+async function nubePush(id){
+  if(!nubeOk()||NeoNube.rol()!=="editor")return;
+  var me=ART.list.find(function(x){return x.id===id});if(!me||vacio(id))return;
+  var c=id===ART.cur?cfg:loadCfg(id);var data={n:me.n,t:c._t||me.t||Date.now(),cfg:strip(c)};delete data.cfg.mode;delete data.cfg.bi;delete data.cfg.rs;delete data.cfg.master;delete data.cfg.click;
+  await NeoNube.guardar("pads-"+id,"banda",function(cur){return(cur&&cur.t>data.t)?cur:data});
+  await registroPush()}
+async function registroPush(){
+  if(!nubeOk()||NeoNube.rol()!=="editor")return;
+  await NeoNube.guardar("artistas","banda",function(cur){cur=cur||{list:[],del:[]};var del=(cur.del||[]).concat(ART.del||[]).filter(function(x,i,a){return a.indexOf(x)===i});
+    var m={};(cur.list||[]).forEach(function(x){m[x.id]=x});ART.list.forEach(function(x){if(vacio(x.id))return;if(!m[x.id]||(m[x.id].t||0)<=(x.t||0))m[x.id]={id:x.id,n:x.n,t:x.t||0}});
+    return{list:Object.keys(m).map(function(k){return m[k]}).filter(function(x){return del.indexOf(x.id)<0}),del:del}})}
+async function ajustesPush(){if(!nubeOk()||NeoNube.rol()!=="editor")return;await NeoNube.guardar("pads-ajustes","banda",function(){return{drive:{folder:DR.folder,key:DR.key},t:Date.now()}})}
+function onNube(k){if(k!=="artistas"&&k.indexOf("pads-")!==0)return;clearTimeout(pullT);pullT=setTimeout(nubePull,500)}
+async function nubePull(){
+  if(pullBusy||!nubeOk())return;pullBusy=true;var cambioVista=false,nuevos=0;
+  try{
+    var aj=await NeoNube.leer("pads-ajustes");if(aj&&aj.data&&aj.data.drive&&!DR.key&&!DR.folder){DR.folder=aj.data.drive.folder||"";DR.key=aj.data.drive.key||"";lss("neopads_drive",JSON.stringify(DR))}
+    var rg=await NeoNube.leer("artistas"),cl=(rg&&rg.data)||{list:[],del:[]};
+    (cl.del||[]).forEach(function(id){if(ART.list.length>1&&ART.list.some(function(x){return x.id===id})){ART.list=ART.list.filter(function(x){return x.id!==id});try{localStorage.removeItem("neopads_a_"+id)}catch(e){}if(ART.cur===id){ART.cur=ART.list[0].id;cfg=loadCfg(ART.cur);cambioVista=true}}});
+    for(var i=0;i<(cl.list||[]).length;i++){var e=cl.list[i];if((cl.del||[]).indexOf(e.id)>=0)continue;
+      var loc=ART.list.find(function(x){return x.id===e.id});
+      var doc=await NeoNube.leer("pads-"+e.id),d=doc&&doc.data;
+      if(!loc){if(!d||!d.cfg)continue;ART.list.push({id:e.id,n:e.n,t:d.t||0});nuevos++;var cc=d.cfg;cc._t=d.t||0;lss("neopads_a_"+e.id,JSON.stringify(cc));continue}
+      if(d&&d.cfg&&(d.t||0)>(loc.t||0)){
+        if(e.id===ART.cur){if(!idle())continue;var keep={mode:cfg.mode,bi:cfg.bi,rs:cfg.rs,master:cfg.master,click:cfg.click},nc=d.cfg;Object.keys(keep).forEach(function(k){nc[k]=keep[k]});nc._t=d.t;nc.drive=DR;cfg=nc;cfg.bi=Math.min(cfg.bi||0,cfg.banks.length-1);cambioVista=true}
+        else{var c2=d.cfg;c2._t=d.t;lss("neopads_a_"+e.id,JSON.stringify(c2))}
+        loc.n=d.n||loc.n;loc.t=d.t}
+      else if(e.n&&e.t>(loc.t||0)){loc.n=e.n;loc.t=e.t}}
+    // quita el artista de ejemplo vacío si ya hay otros
+    if(ART.list.length>1){var va=ART.list.filter(function(x){return vacio(x.id)});va.forEach(function(x){if(ART.list.length<2)return;ART.list=ART.list.filter(function(y){return y.id!==x.id});try{localStorage.removeItem("neopads_a_"+x.id)}catch(e){}if(ART.cur===x.id){ART.cur=ART.list[0].id;cfg=loadCfg(ART.cur);cambioVista=true}})}
+    lss("neopads_art",JSON.stringify(ART));
+    if(cambioVista||nuevos)pintaTodo();artChip();
+    // lo que solo existe aquí se sube (si soy editor)
+    if(NeoNube.rol()==="editor"){var enNube={};(cl.list||[]).forEach(function(x){enNube[x.id]=1});ART.list.forEach(function(x){if(!enNube[x.id])nubePush(x.id)});ajustesPush()}
+  }catch(e){}finally{pullBusy=false}
 }
+/* ---------- selector de artista ---------- */
+function vacio(id){var m=ART.list.find(function(x){return x.id===id});if(!m||m.n!=="Mi artista")return false;var c=id===ART.cur?cfg:loadCfg(id),n=0;c.banks.forEach(function(b){b.scenes.forEach(function(sc){sc.pads.forEach(function(p){if(p)n++})})});return n===0}
+function artChip(){var e=$("#artN");if(e)e.textContent=artNombre()}
+function resumenArt(id){var c=id===ART.cur?cfg:loadCfg(id),pads=0;c.banks.forEach(function(b){b.scenes.forEach(function(s){s.pads.forEach(function(p){if(p)pads++})})});var can=c.banks.filter(function(b){return b.scenes.some(function(s){return s.pads.some(Boolean)})}).length;return can+(can===1?" canción":" canciones")+" · "+pads+(pads===1?" pad":" pads")}
+function dibujaArt(){var h="";ART.list.forEach(function(x){h+='<button class="li'+(x.id===ART.cur?" ok":"")+'" data-id="'+x.id+'">'+(x.id===ART.cur?"✓ ":"")+esc(x.n)+'<small>'+esc(resumenArt(x.id))+'</small></button>'});$("#artList").innerHTML=h;
+  $("#artList").querySelectorAll("[data-id]").forEach(function(b){b.onclick=function(){cambiarArtista(b.dataset.id)}})}
+function cambiarArtista(id){
+  if(id===ART.cur){$("#ovArt").hidden=true;return}
+  guardarYa();pararTodo(true);ART.cur=id;lss("neopads_art",JSON.stringify(ART));cfg=loadCfg(id);edit=false;RPK=false;
+  $("#ovArt").hidden=true;artChip();pintaTodo();toast("Artista: "+artNombre());bajarFaltantes()}
+$("#artBtn").onclick=function(){nubeInit().then(function(){nubePull().then(function(){if(!$("#ovArt").hidden)dibujaArt()})});dibujaArt();$("#ovArt").hidden=false};
+$("#artNew").onclick=function(){var n=prompt("Nombre del artista");if(!n||!n.trim())return;guardarYa();pararTodo(true);var id=uid();ART.list.push({id:id,n:n.trim().slice(0,40),t:Date.now()});ART.cur=id;cfg=def();cfg.drive=DR;cfg._t=Date.now();edit=false;guardarYa();$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
+$("#artDup").onclick=function(){var n=prompt("Nombre de la copia",artNombre()+" copia");if(!n||!n.trim())return;guardarYa();pararTodo(true);var c=strip(cfg),id=uid();ART.list.push({id:id,n:n.trim().slice(0,40),t:Date.now()});ART.cur=id;cfg=c;cfg.drive=DR;edit=false;guardarYa();$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
+$("#artRen").onclick=function(){var m=ART.list.find(function(x){return x.id===ART.cur}),n=prompt("Nombre del artista",m.n);if(!n||!n.trim())return;m.n=n.trim().slice(0,40);guardarYa();artChip();dibujaArt();registroPush()};
+$("#artDel").onclick=function(){if(ART.list.length<2){toast("Debe quedar al menos un artista");return}if(!confirm("¿Eliminar a «"+artNombre()+"» con todo su repertorio? Se borra también de la nube."))return;
+  var id=ART.cur;pararTodo(true);ART.del=(ART.del||[]).concat([id]);ART.list=ART.list.filter(function(x){return x.id!==id});try{localStorage.removeItem("neopads_a_"+id)}catch(e){}
+  ART.cur=ART.list[0].id;cfg=loadCfg(ART.cur);lss("neopads_art",JSON.stringify(ART));$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
+async function bajarFaltantes(){
+  if(!DR.key||!navigator.onLine)return;var falt={};
+  cfg.banks.forEach(function(b){b.scenes.forEach(function(s){s.pads.forEach(function(p){if(p&&p.aid&&/^d:/.test(p.aid)&&!enLib(p.aid))falt[p.aid]=p.an||p.n})})});
+  var ids=Object.keys(falt);if(!ids.length)return;var ok=0;
+  for(var i=0;i<ids.length;i++){toast("Bajando audios de "+artNombre()+" "+(i+1)+"/"+ids.length+"…",1800);
+    try{var r=await fetch("https://www.googleapis.com/drive/v3/files/"+ids[i].slice(2)+"?alt=media&key="+encodeURIComponent(DR.key));if(!r.ok)throw 0;var data=await r.arrayBuffer();await idbPut({id:ids[i],name:falt[ids[i]],size:data.byteLength,from:"drive",data:data});await libRefresh();ok++}catch(e){}}
+  toast(ok+" de "+ids.length+" audios listos",2600)}
 loadScript("neo-sync.js").then(function(){
   NeoSync.iniciar({cliente:syncCliente,app:"NeoPads",nombre:(function(){try{return localStorage.getItem("neo_nombre")}catch(e){return""}})()||"NeoPads",caja:$("#syncBox"),claseBoton:"btn",
     alActivar:function(){unlock()},alTocar:aplicarRemoto,alParar:function(){sincRemoto=true;pararTodo(true);sincRemoto=false},sonando:sonando});
@@ -489,7 +586,7 @@ $("#stopTop").onclick=function(){pararTodo()};
 $("#allBtn").onclick=function(){escena().pads.forEach(function(q,j){if(!q||(q.m==="rit"&&!(q.rt&&Object.keys(q.rt.t).length)))return;var k=keyOf(j),v=T.voices.get(k);if(v&&!v.dead)return;lanzar(k,q)})};
 $("#qBtn").onclick=function(){cfg.quant={bar:"beat",beat:"now",now:"bar"}[cfg.quant];guardar();pintaTodo()};
 $("#editBtn").onclick=function(){edit=!edit;pintaTodo()};
-$("#cfgBtn").onclick=function(){$("#mst").value=cfg.master;$("#clk").checked=!!cfg.click;$("#mstO").textContent=Math.round(cfg.master*100);$("#drFolder").value=cfg.drive.folder||"";$("#drKey").value=cfg.drive.key||"";libRefresh();$("#ovCfg").hidden=false};
+$("#cfgBtn").onclick=function(){$("#mst").value=cfg.master;$("#clk").checked=!!cfg.click;$("#mstO").textContent=Math.round(cfg.master*100);$("#drFolder").value=DR.folder||"";$("#drKey").value=DR.key||"";libRefresh();$("#ovCfg").hidden=false};
 document.querySelectorAll(".ov").forEach(function(o){o.addEventListener("pointerdown",function(e){if(e.target===o||e.target.hasAttribute&&e.target.hasAttribute("data-close")){o.hidden=true;pintaTodo()}})});
 document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest(".ov").hidden=true;pintaTodo()}});
 $("#mst").oninput=function(){cfg.master=+this.value;$("#mstO").textContent=Math.round(cfg.master*100);if(master)master.gain.value=cfg.master;guardar()};
@@ -723,7 +820,7 @@ async function subir(){
 /* Google Drive: carpeta compartida + clave de API */
 function folderId(t){t=String(t||"").trim();var m=t.match(/folders\/([\w-]+)/)||t.match(/[?&]id=([\w-]+)/);return m?m[1]:(/^[\w-]{10,}$/.test(t)?t:"")}
 async function driveAbrir(fid){
-  var d=cfg.drive;fid=fid||folderId(d.folder);
+  var d=DR;fid=fid||folderId(d.folder);
   if(!fid||!d.key){dibujaLib([],"Primero guarda el enlace de la carpeta y tu clave de API en ⚙ Ajustes.");return}
   dibujaLib([],"Leyendo la carpeta…");
   try{
@@ -737,7 +834,7 @@ async function driveAbrir(fid){
 async function driveBajar(f,btn){
   var id="d:"+f.id;var ex=LIB.find(function(x){return x.id===id});if(ex)return ex;
   try{if(btn)btn.querySelector("small").textContent="bajando…";
-    var r=await fetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media&key="+encodeURIComponent(cfg.drive.key));if(!r.ok)throw new Error(r.status);
+    var r=await fetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media&key="+encodeURIComponent(DR.key));if(!r.ok)throw new Error(r.status);
     var data=await r.arrayBuffer();await idbPut({id:id,name:f.name,size:data.byteLength,from:"drive",data:data});await libRefresh();
     return{id:id,name:f.name,size:data.byteLength}}
   catch(e){toast("No se pudo bajar «"+f.name+"»: "+e.message);if(btn)btn.querySelector("small").textContent="error";return null}
@@ -746,14 +843,14 @@ async function bajarTodo(list){
   var n=0;for(var i=0;i<list.length;i++){var f=list[i];if(f.mimeType==="application/vnd.google-apps.folder")continue;toast("Bajando "+(i+1)+"/"+list.length+"…",1500);if(await driveBajar(f))n++}
   toast(n+" audios listos en este dispositivo");dibujaLib(list,null);
 }
-$("#drSave").onclick=function(){cfg.drive.folder=$("#drFolder").value.trim();cfg.drive.key=$("#drKey").value.trim();guardar();toast("Guardado")};
-$("#drTest").onclick=async function(){cfg.drive.folder=$("#drFolder").value.trim();cfg.drive.key=$("#drKey").value.trim();guardar();
-  var fid=folderId(cfg.drive.folder);if(!fid||!cfg.drive.key){toast("Falta el enlace o la clave");return}
-  try{var r=await fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("'"+fid+"' in parents and trashed=false")+"&fields=files(id)&pageSize=1&key="+encodeURIComponent(cfg.drive.key));var j=await r.json();
+$("#drSave").onclick=function(){DR.folder=$("#drFolder").value.trim();DR.key=$("#drKey").value.trim();guardar();ajustesPush();toast("Guardado")};
+$("#drTest").onclick=async function(){DR.folder=$("#drFolder").value.trim();DR.key=$("#drKey").value.trim();guardar();
+  var fid=folderId(DR.folder);if(!fid||!DR.key){toast("Falta el enlace o la clave");return}
+  try{var r=await fetch("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent("'"+fid+"' in parents and trashed=false")+"&fields=files(id)&pageSize=1&key="+encodeURIComponent(DR.key));var j=await r.json();
     toast(r.ok?"✓ Drive responde bien":"Drive dice: "+((j.error&&j.error.message)||r.status),4000)}catch(e){toast("No hay conexión con Drive",3500)}};
-$("#expBtn").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({neopads:cfg},null,1)],{type:"application/json"}));a.download="neopads-respaldo.json";a.click()};
+$("#expBtn").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({neopads:strip(cfg)},null,1)],{type:"application/json"}));a.download="neopads-respaldo.json";a.click()};
 $("#impBtn").onclick=function(){$("#impFile").click()};
-$("#impFile").onchange=async function(){var f=this.files[0];this.value="";if(!f)return;try{var j=JSON.parse(await f.text());var c=j.neopads||j;if(!c.banks)throw 0;if(!confirm("Esto reemplaza tus bancos actuales. ¿Seguir?"))return;pararTodo(true);cfg=c;cfg.drive=cfg.drive||{folder:"",key:""};guardar();pintaTodo();toast("Importado")}catch(e){toast("Ese archivo no es un respaldo de NeoPads")}};
+$("#impFile").onchange=async function(){var f=this.files[0];this.value="";if(!f)return;try{var j=JSON.parse(await f.text());var c=j.neopads||j;if(!c.banks)throw 0;if(!confirm("Esto reemplaza tus bancos actuales. ¿Seguir?"))return;pararTodo(true);cfg=c;cfg.drive=DR;guardar();pintaTodo();toast("Importado")}catch(e){toast("Ese archivo no es un respaldo de NeoPads")}};
 
 /* ---------- gestión de banco / escena ---------- */
 function abrirMng(que){
@@ -777,7 +874,7 @@ function abrirMng(que){
 }
 
 /* ---------- arranque ---------- */
-idbOpen().then(libRefresh).then(function(){pintaTodo();requestAnimationFrame(frame)});
+artChip();nubeInit();document.addEventListener("visibilitychange",function(){if(!document.hidden)nubePull()});idbOpen().then(libRefresh).then(function(){pintaTodo();requestAnimationFrame(frame)});
 pintaTodo();
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
 window.__neopads={cfg:function(){return cfg},T:T,lanzar:lanzar,idbPut:idbPut,libRefresh:libRefresh,pintaTodo:pintaTodo};

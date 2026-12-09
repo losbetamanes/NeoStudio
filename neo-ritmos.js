@@ -2,7 +2,7 @@
    Mismo motor de NeoTune. Se usa en NeoPads. Cada instrumento suena con
    NeoRit.SND[clave](nodoSalida, tiempoAudio, fuerza 0-1, NeoRit.VARP[variante], variante). */
 (function(){
-var ac=null;
+var ac=null,RNZ=null;
 function sample(){return false}
 var RITMOS=[
 {id:"pop",n:"Pop / rock básico",g:"Pop y rock",s:"4/4",b:[90,130],t:{kick:"X.......X.x.....",sn:"....X.......X...",hh:"x.o.x.o.x.o.x.o."}},
@@ -118,6 +118,7 @@ clave:function(o,t,v,q){modal(o,t,2450*q.p,v*.55,.075*q.d,WOOD,[1,.2,0])},
 caja:function(o,t,v,q){nz(o,t,v*.6,.1*q.d,"bandpass",2700*q.b,1);modal(o,t,330*q.p,v*.4,.07*q.d,[1,1.59],[1,.4],.05)},
 cajaT:function(o,t,v,q){modal(o,t,185*q.p,v*.85,.22*q.d,MEMB,[1,.4,.2,.1,0],.05);nz(o,t,v*.2,.02,"bandpass",1500*q.b,1)}
 };
+
 function ritLen(r){if(r.len)return r.len;var L=0;for(var k in r.t)L=Math.max(L,r.t[k].length);return L||16}
 function ritBar(r){return{"4/4":16,"3/4":12,"6/8":12,"2/4":8}[r.s]||16}
 function ritSpb(r){return r.s==="6/8"?2:4}
@@ -135,8 +136,61 @@ clap:'<path d="M9 11l-4-4M15 11l4-4M12 8V3M7 14c0 4 2 7 5 7s5-3 5-7"/>',
 tamb:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/>',
 bongo:'<ellipse cx="7" cy="8" rx="4" ry="1.7"/><path d="M3 8l1.5 9c.3 1 5.7 1 6-0l.5-9M13 9"/><ellipse cx="17" cy="8" rx="3.3" ry="1.5"/><path d="M13.7 8l1 8c.3.9 4.3.9 4.6 0l1-8"/>'};
 var ICO={kick:"drum",sn:"snare",rim:"snare",hh:"hat",oh:"hat",clap:"clap",sh:"shaker",chaj:"shaker",guasa:"shaker",mar:"shaker",gui:"guiro",guach:"guiro",guira:"guiro",bombo:"drum",aro:"snare",tamb:"drum",tambA:"clave",cajB:"cajon",cajS:"cajon",cO:"conga",cS:"conga",cM:"conga",cL:"conga",bH:"bongo",bL:"bongo",llam:"tamb",camp:"bell",clave:"clave",caja:"snare",cajaT:"drum"};
+/* ===== Sonidos electrónicos (cajas de ritmo, sub-bajos, efectos) ===== */
+INST.k808={n:"Bombo 808",p:0,v:["Clásico","Corto","Largo"]};
+INST.kE={n:"Bombo electrónico",p:0,v:["House","Techno duro","Suave"]};
+INST.s808={n:"Caja 808",p:-.05,v:["Clásica","Seca","Grave"]};
+INST.sE={n:"Caja electrónica",p:-.05,v:["Gated","Brillante","Gruesa"]};
+INST.cl808={n:"Clap electrónico",p:-.2,v:["Clásico","Seco","Amplio"]};
+INST.h808={n:"Hi-hat electrónico",p:.3,v:["Cerrado","Brillante","Oscuro"]};
+INST.o808={n:"Hi-hat abierto",p:.35,v:["Abierto","Brillante","Oscuro"]};
+INST.t808={n:"Tom electrónico",p:.2,v:["Medio","Agudo","Grave"]};
+INST.cb808={n:"Cowbell 808",p:.2,v:["Clásico","Agudo","Grave"]};
+INST.rs808={n:"Rimshot 808",p:-.15,v:["Clásico","Agudo","Cálido"]};
+INST.sub={n:"Sub bajo 808",p:0,v:["Sub","Agudo","Profundo"]};
+INST.zap={n:"Láser (efecto)",p:.1,v:["Láser","Rápido","Largo"]};
+INST.pcE={n:"Percusión electrónica",p:.25,v:["Blip","Agudo","Grave"]};
+INST.crash={n:"Platillo crash",p:-.3,v:["Crash","Brillante","Oscuro"]};
+INST.snap={n:"Chasquido (snap)",p:.15,v:["Dedos","Seco","Brillante"]};
+SND.k808=function(o,t,v,q){sweep(o,t,135*q.p,41*q.p,v*1.15,.95*q.d);nz(o,t,v*.1,.008,"highpass",2500*q.b)};
+SND.kE=function(o,t,v,q){sweep(o,t,250*q.p,50*q.p,v*1.05,.3*q.d);sine(o,t,48*q.p,v*.4,.22*q.d);nz(o,t,v*.3*q.b,.005,"highpass",4000*q.b)};
+SND.s808=function(o,t,v,q){sine(o,t,185*q.p,v*.55,.16*q.d,.18);sine(o,t,330*q.p,v*.28,.1*q.d);nz(o,t,v*.6,.2*q.d,"highpass",1700*q.b,.5)};
+SND.sE=function(o,t,v,q){nz(o,t,v*.8,.17*q.d,"bandpass",2300*q.b,.8);sine(o,t,205*q.p,v*.45,.08*q.d,.25);nz(o,t,v*.28*q.b,.12*q.d,"highpass",6500*q.b)};
+SND.cl808=function(o,t,v,q){[0,.009,.019,.03].forEach(function(x){nz(o,t+x*q.d,v*.5,.012,"bandpass",1500*q.b,1.2)});nz(o,t+.04*q.d,v*.5,.24*q.d,"bandpass",1350*q.b,.8)};
+SND.h808=function(o,t,v,q){metal(o,t,v*.3,.05*q.d,q.b);nz(o,t,v*.18,.04*q.d,"highpass",9000*q.b)};
+SND.o808=function(o,t,v,q){metal(o,t,v*.25,.32*q.d,q.b);nz(o,t,v*.16,.28*q.d,"highpass",8000*q.b)};
+SND.t808=function(o,t,v,q){sweep(o,t,210*q.p,95*q.p,v*.95,.34*q.d);nz(o,t,v*.12,.01,"bandpass",1800*q.b,1.5)};
+SND.cb808=function(o,t,v,q){var bp=ac.createBiquadFilter(),g=ac.createGain();bp.type="bandpass";bp.frequency.value=900*q.b;bp.Q.value=1.6;bp.connect(g);g.connect(o);rEnv(g,t,v*.5,.001,.22*q.d);[540,800].forEach(function(f){var s=ac.createOscillator();s.type="square";s.frequency.value=f*q.p;s.connect(bp);s.start(t);s.stop(t+.3*q.d+.05)})};
+SND.rs808=function(o,t,v,q){modal(o,t,1700*q.p,v*.5,.04*q.d,WOOD,[1,.35,.12]);nz(o,t,v*.3,.015,"bandpass",3200*q.b,3)};
+SND.sub=function(o,t,v,q){sine(o,t,55*q.p,v*1.1,.95*q.d);sine(o,t,110*q.p,v*.22,.4*q.d)};
+SND.zap=function(o,t,v,q){sweep(o,t,4200*q.p,180,v*.4,.24*q.d,"sawtooth")};
+SND.pcE=function(o,t,v,q){sine(o,t,900*q.p,v*.4,.07*q.d,.5,"triangle");nz(o,t,v*.12,.02,"bandpass",4000*q.b,3)};
+SND.crash=function(o,t,v,q){metal(o,t,v*.28,1.4*q.d,q.b);nz(o,t,v*.22,1.2*q.d,"highpass",5500*q.b)};
+SND.snap=function(o,t,v,q){nz(o,t,v*.65,.035*q.d,"bandpass",2500*q.b,5);nz(o,t+.004,v*.3,.05*q.d,"bandpass",1500*q.b,3)};
+IC.wave='<path d="M2 12c3-8 5-8 8 0s5 8 8 0 4-5 4-5"/>';IC.bolt='<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>';IC.knob='<circle cx="12" cy="12" r="8"/><path d="M12 12l4-5"/>';
+["k808","kE","t808"].forEach(function(k){ICO[k]="drum"});["s808","sE","rs808"].forEach(function(k){ICO[k]="snare"});["cl808","snap"].forEach(function(k){ICO[k]="clap"});
+["h808","o808","crash"].forEach(function(k){ICO[k]="hat"});ICO.cb808="bell";ICO.sub="wave";ICO.zap="bolt";ICO.pcE="knob";
+var TRIM={chaj:2.2,gui:2,guach:2,guira:1.8,hh:1.6,oh:1.4,sh:1.5,guasa:1.2,mar:1.2,clap:1.2,h808:1.5,o808:1.5,snap:1.2,crash:1.1,pcE:1.3};
+var E="Electrónica";
+RITMOS.push(
+{id:"house",n:"House",g:E,s:"4/4",b:[118,128],t:{kE:"X...X...X...X...",cl808:"....X.......X...",o808:"..x...x...x...x.",h808:"o.o.o.o.o.o.o.o."}},
+{id:"techno",n:"Techno",g:E,s:"4/4",b:[126,140],t:{kE:"X...X...X...X...",o808:"..x...x...x...x.",h808:"o.o.o.o.o.o.o.o.",pcE:"...o..o....o..o.",rs808:"........x......."}},
+{id:"trance",n:"Trance",g:E,s:"4/4",b:[128,140],t:{kE:"X...X...X...X...",o808:"..X...X...X...X.",cl808:"....x.......x...",h808:"o.o.o.o.o.o.o.o."}},
+{id:"bigroom",n:"Electro house",g:E,s:"4/4",b:[126,132],t:{kE:"X...X...X...X...",cl808:"....X.......X...",o808:"..x...x...x...x.",crash:"X...............",h808:"x.o.x.o.x.o.x.o."}},
+{id:"disco",n:"Disco",g:E,s:"4/4",b:[110,124],t:{kE:"X...X...X...X...",cl808:"....X.......X...",o808:"..x...x...x...x.",h808:"x.x.x.x.x.x.x.x."}},
+{id:"electro",n:"Electro funk",g:E,s:"4/4",b:[108,130],t:{k808:"X.....x...x.....",s808:"....X.......X...",h808:"x.x.x.x.x.x.x.x.",cb808:"..o...o.o...o..."}},
+{id:"synthwave",n:"Synthwave 80s",g:E,s:"4/4",b:[100,120],t:{k808:"X.......X.......",s808:"....X.......X...",h808:"x.x.x.x.x.x.x.x.",t808:"..............oo"}},
+{id:"hiphop",n:"Hip hop boom bap",g:E,s:"4/4",b:[80,96],t:{k808:"X.....x...x.x...",s808:"....X.......X...",h808:"x.x.x.x.x.x.x.x."}},
+{id:"lofi",n:"Lo-fi hip hop",g:E,s:"4/4",b:[70,90],sw:1,t:{k808:"X.....x...x.....",s808:"....X.......X...",h808:"o.x.o.x.o.x.o.x.",snap:"........o......."}},
+{id:"trap",n:"Trap",g:E,s:"4/4",b:[130,150],t:{k808:"X.........x..X..",sub:"X.........x..X..",cl808:"........X.......",h808:"x.x.x.x.xxxx.x.x",o808:"......x.......x."}},
+{id:"dnb",n:"Drum & bass",g:E,s:"4/4",b:[165,178],t:{kE:"X.........X.....",sE:"....X.......X...",h808:"x.x.x.x.x.x.x.x.",o808:"..............x."}},
+{id:"garage",n:"UK garage 2-step",g:E,s:"4/4",b:[130,140],t:{kE:"X.........x.x...",sE:"....X.......X...",h808:"x.x.x.x.x.x.x.x.",cl808:"..o.......o....."}},
+{id:"breakbeat",n:"Breakbeat",g:E,s:"4/4",b:[130,150],t:{kE:"X.....x...x.....",sE:"....X..o.o..X...",h808:"x.xxx.x.x.xxx.x."}},
+{id:"dubstep",n:"Dubstep",g:E,s:"4/4",b:[138,145],t:{k808:"X.......x.......",sE:"........X.......",sub:"X..........x....",h808:"x.x.x.x.x.x.x.x."}},
+{id:"amapiano",n:"Amapiano",g:E,s:"4/4",b:[110,118],t:{k808:"X...X...X...X...",sub:"..X...x...X...x.",pcE:"..x..x..x..x..x.",h808:"x.x.x.x.x.x.x.x.",snap:"....o.......o..."}}
+);
 function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[ICO[k]||"drum"]+'</svg>'}
-window.NeoRit={icon:icon,RITMOS:RITMOS,INST:INST,VARP:VARP,SND:SND,SWV:[0,.14,.25,.33],SWN:["Ninguno","Suave","Medio","Triplete"],METERS:["2/4","3/4","4/4","6/8"],
+window.NeoRit={icon:icon,ICO:ICO,TRIM:TRIM,RITMOS:RITMOS,INST:INST,VARP:VARP,SND:SND,SWV:[0,.14,.25,.33],SWN:["Ninguno","Suave","Medio","Triplete"],METERS:["2/4","3/4","4/4","6/8"],
  setCtx:function(a){ac=a},len:ritLen,bar:ritBar,spb:ritSpb,
  vel:function(c){return c==="X"?1:c==="x"?.72:c==="o"?.42:0},
  stepOpts:function(r){var bar=ritBar(r);return bar===12?[12,24,48,96]:[8,16,32,64]}};

@@ -496,9 +496,9 @@ async function registroPush(){
     var m={};(cur.list||[]).forEach(function(x){m[x.id]=x});ART.list.forEach(function(x){if(vacio(x.id))return;if(!m[x.id]||(m[x.id].t||0)<=(x.t||0))m[x.id]={id:x.id,n:x.n,t:x.t||0}});
     return{list:Object.keys(m).map(function(k){return m[k]}).filter(function(x){return del.indexOf(x.id)<0}),del:del}})}
 async function ajustesPush(){if(!nubeOk()||NeoNube.rol()!=="editor")return;await NeoNube.guardar("pads-ajustes","banda",function(){return{drive:{folder:DR.folder,key:DR.key},t:Date.now()}})}
-function onNube(k){if(k!=="artistas"&&k.indexOf("pads-")!==0)return;clearTimeout(pullT);pullT=setTimeout(nubePull,500)}
+function onNube(k){if(k==="ritmos"){misPull();return}if(k!=="artistas"&&k.indexOf("pads-")!==0)return;clearTimeout(pullT);pullT=setTimeout(nubePull,500)}
 async function nubePull(){
-  if(pullBusy||!nubeOk())return;pullBusy=true;var cambioVista=false,nuevos=0;
+  if(pullBusy||!nubeOk())return;pullBusy=true;misPull();var cambioVista=false,nuevos=0;
   try{
     var aj=await NeoNube.leer("pads-ajustes");if(aj&&aj.data&&aj.data.drive&&!DR.key&&!DR.folder){DR.folder=aj.data.drive.folder||"";DR.key=aj.data.drive.key||"";lss("neopads_drive",JSON.stringify(DR))}
     var rg=await NeoNube.leer("artistas"),cl=(rg&&rg.data)||{list:[],del:[]};
@@ -800,10 +800,21 @@ function ask(msg,o){o=o||{};return new Promise(function(res){
 function sl(id,t,a,b,s,v){var k={pV:"v",pLo:"lo",pHi:"hi",pFl:"fl",pRv:"rv",rmV:"v",rmLo:"lo",rmHi:"hi",rmFl:"fl",rmRv:"rv"}[id],d=(k==="v"?.8:0);return'<div class="kn"><span class="kl">'+t+'</span><div class="kb" data-for="'+id+'" data-d="'+d+'" role="slider" aria-label="'+t+'">'+knobSvg((-135+(v-a)/(b-a)*270).toFixed(1))+'</div><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v+'" hidden><output>'+fmt(k,v)+'</output></div>'}
 
 /* ---------- editor de ritmo (caja de ritmos) ---------- */
-function misRit(){var o=[];["sd_misritmos","neotune_misritmos"].forEach(function(k){try{(JSON.parse(localStorage.getItem(k))||[]).forEach(function(x){if(x&&x.id&&x.t&&!x.del&&!o.some(function(y){return y.id===x.id}))o.push(Object.assign({g:"Mis ritmos"},x,{g:"Mis ritmos"}))})}catch(e){}});return o}
+var MISR=[];function misLoad(){try{MISR=JSON.parse(localStorage.getItem("sd_misritmos")||"[]")||[]}catch(e){MISR=[]}}misLoad();
+function misSave(){try{localStorage.setItem("sd_misritmos",JSON.stringify(MISR))}catch(e){}}
+function misRit(){var o=[];[MISR].concat((function(){try{return[JSON.parse(localStorage.getItem("neotune_misritmos"))||[]]}catch(e){return[]}})()).forEach(function(l){l.forEach(function(x){if(x&&x.id&&x.t&&typeof x.t==="object"&&!x.del&&!o.some(function(y){return y.id===x.id}))o.push(Object.assign({g:"Mis ritmos"},x,{g:"Mis ritmos"}))})});return o}
+/* Mis ritmos = la misma lista (neo_docs "ritmos") de SongDraft y NeoTune */
+function misMerge(list){var ch=false;(list||[]).forEach(function(x){if(!x||!x.id||!x.t||typeof x.t!=="object")return;var l=MISR.find(function(y){return y.id===x.id});if(!l){MISR.push(x);ch=true}else if((x.ts||0)>(l.ts||0)){Object.assign(l,x);ch=true}});if(ch)misSave();return ch}
+async function misPull(){try{await nubeInit();if(!nubeOk())return;var r=await NeoNube.leer("ritmos");if(r&&r.data&&r.data.list&&misMerge(r.data.list)&&RPK&&cfg.mode==="ritmo")dibujaRitmo()}catch(e){}}
+async function misPush(){try{await nubeInit();if(!nubeOk()||NeoNube.rol()!=="editor")return false;await NeoNube.guardar("ritmos","banda",function(cur){if(cur&&cur.list)misMerge(cur.list);return{list:MISR}});return true}catch(e){return false}}
+function misGuardar(p){var r=p.rt;if(!r)return;var nm=(p.n||r.n||"Mi ritmo").trim().slice(0,60)||"Mi ritmo",x=r.mid?MISR.find(function(y){return y.id===r.mid}):null;
+  if(!x){x={id:"u_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};MISR.push(x);r.mid=x.id}
+  Object.assign(x,{n:nm,g:"Mis ritmos",s:r.s||"4/4",b:r.b||[90,120],t:JSON.parse(JSON.stringify(r.t)),v:JSON.parse(JSON.stringify(r.v||{})),sw:r.sw||0,len:r.len||0,ts:Date.now(),del:false});
+  misSave();guardar();
+  misPush().then(function(ok){toast(ok?"Guardado en Mis ritmos ☁ (SongDraft y NeoTune lo ven)":(nubeOk()?"Guardado en este equipo (tu rol no puede escribir en la nube)":"Guardado en este equipo; se subirá a la nube cuando conectes el estudio"),3200)})}
 function ritList(){return misRit().concat(NeoRit.RITMOS)}
 function ritPreset(p,id){var r=ritList().find(function(x){return x.id===id})||NeoRit.RITMOS[0];
-  p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:{},b:r.b};
+  p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:JSON.parse(JSON.stringify(r.v||{})),b:r.b};if(r.g==="Mis ritmos")p.rt.mid=r.id;
   if(!p.n||/^Pad \d$/.test(p.n)||p.autoN)p.n=r.n,p.autoN=1;if(p.c==null)p.c=1}
 function ritIcon(k){try{return NeoRit.icon?NeoRit.icon(k):""}catch(e){return""}}
 function emptyRit(p){p.rt={id:"_new",n:"Mi ritmo",s:"4/4",t:{},len:16,sw:0,v:{}};if(!p.n||/^Pad \d$/.test(p.n)||p.autoN){p.n="Mi ritmo";p.autoN=1}if(p.c==null)p.c=1}
@@ -839,7 +850,7 @@ var RPG=0,RSEL=-1,RDRAG=null,RPH=-1;
 function ritPad(){var i=cfg.rs||0;return escena().pads[i]}
 function dibujaRitmo(){
   var sc=escena(),i=Math.min(cfg.rs||0,7),p=sc.pads[i],h="",bk=banco();
-  h+='<div class="rtit">'+(p&&p.m==="rit"?'<input type="text" id="rName" class="rname" value="'+esc(p.n||"")+'" placeholder="Nombre del pad" aria-label="Nombre del pad">'+(!RPK&&Object.keys(p.rt.t).length>1?'<button class="pill" id="rSep">Separar</button>':'')+'<button class="eqb'+(RMIX?" on":"")+'" id="rMixT" aria-label="Volumen y ecualizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 8h4"/></svg></button>':'<span style="flex:1">'+esc(bk.n)+' · '+esc(sc.n)+'</span>')+'</div>';
+  h+='<div class="rtit">'+(p&&p.m==="rit"?'<input type="text" id="rName" class="rname" value="'+esc(p.n||"")+'" placeholder="Nombre del pad" aria-label="Nombre del pad">'+(!RPK&&Object.keys(p.rt.t).length>1?'<button class="pill" id="rSep">Separar</button>':'')+(!RPK&&Object.keys(p.rt.t).length?'<button class="eqb" id="rSave" aria-label="Guardar en Mis ritmos" title="Guardar en Mis ritmos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg></button>':'')+'<button class="eqb'+(RMIX?" on":"")+'" id="rMixT" aria-label="Volumen y ecualizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 8h4"/></svg></button>':'<span style="flex:1">'+esc(bk.n)+' · '+esc(sc.n)+'</span>')+'</div>';
   if(p&&p.m==="rit"&&RMIX){
     h+='<div class="mixp" id="rMixP"><div class="sw" id="rmC">'+COL.map(function(c,j){return'<button data-c="'+j+'" style="--c:'+c+'" class="'+((p.c==null?i:p.c)%COL.length===j?"on":"")+'"></button>'}).join("")+'</div><div class="amp">'+
       sl("rmV","Volumen",0,1,.01,p.v==null?.8:p.v)+sl("rmLo","Graves",-12,12,.5,p.lo||0)+sl("rmHi","Agudos",-12,12,.5,p.hi||0)+sl("rmFl","Filtro",-1,1,.01,p.fl||0)+sl("rmRv","Reverb",0,1,.01,p.rv||0)+'</div></div>';
@@ -904,6 +915,7 @@ function ritBind(i,p){
   $("#rGo").onclick=function(){lanzar(key,p)};
   var sp=$("#rSep");if(sp)sp.onclick=async function(){if(await ask("¿Separar este ritmo en un pad por instrumento? Usará los pads libres de esta escena."))distribuir(p,i)};
   var rn=$("#rName");if(rn)rn.oninput=function(){p.n=this.value;p.autoN=0;guardar()};
+  var sv=$("#rSave");if(sv)sv.onclick=function(){misGuardar(p)};
   var mt=$("#rMixT");if(mt)mt.onclick=function(){RMIX=!RMIX;dibujaRitmo()};
   var mp=$("#rMixP");if(mp){
     mp.querySelector("#rmC").onclick=function(e){var b=e.target.closest("button");if(!b)return;p.c=+b.dataset.c;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});guardar();document.querySelectorAll(".rs.sel").forEach(function(x){x.style.setProperty("--c",COL[p.c%COL.length])})};

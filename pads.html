@@ -88,6 +88,17 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .li.ok small{color:var(--ok)}
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000d;border:1px solid var(--ln);border-radius:99px;padding:9px 16px;font-size:13px;z-index:80;max-width:90vw;text-align:center}
 .neo-sync{font-size:13px}
+.rgw{overflow-x:auto;margin-top:6px;padding-bottom:4px}
+.rg{display:flex;flex-direction:column;gap:5px;min-width:max-content}
+.rr{display:flex;align-items:center;gap:3px}
+.rl{width:96px;flex:none;text-align:left;background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:5px 7px;line-height:1.15;position:sticky;left:0;z-index:2}
+.rl b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}.rl small{font-size:10px;color:var(--mut)}
+.rc{width:clamp(17px,calc((100vw - 190px)/var(--n)),30px);min-width:17px;height:30px;border-radius:5px;background:#10131d;border:1px solid var(--ln);display:block;flex:none}
+.rc.bt{margin-left:3px}.rc.bar{margin-left:8px}
+.rc.o{background:#5a4a1c}.rc.x{background:#b8902f}.rc.X{background:var(--gold);border-color:#fff}
+.rc.ph{outline:2px solid #fff;outline-offset:-1px}
+#rW button,#rM button,#rL button{padding:7px 10px;font-size:13px}
+.rx{border:0;background:none;color:var(--mut);font-size:18px;padding:0 4px;flex:none}
 </style>
 </head>
 <body>
@@ -141,12 +152,15 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 
 <!-- Editor de pad -->
 <div class="ov" id="ovPad" hidden><div class="sheet" id="padSheet"></div></div>
+<!-- Caja de ritmos -->
+<div class="ov" id="ovRit" hidden><div class="sheet" id="ritSheet"></div></div>
 <!-- Biblioteca -->
 <div class="ov" id="ovLib" hidden><div class="sheet" id="libSheet"></div></div>
 <!-- Gestión de banco/escena -->
 <div class="ov" id="ovMng" hidden><div class="sheet" id="mngSheet"></div></div>
 <input type="file" id="fileIn" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg,.caf" multiple hidden>
 
+<script src="neo-ritmos.js"></script>
 <script>
 "use strict";
 (function(){
@@ -210,24 +224,30 @@ function qMs(){return cfg.quant==="bar"?barMs():cfg.quant==="beat"?beatMs():0}
 function sync(){return !!(window.NeoSync&&NeoSync.activo&&NeoSync.activo())}
 function sonando(){var n=now(),k=false;T.voices.forEach(function(v){if(!v.dead&&(!v.stopR||v.stopR>n-50))k=true});return k}
 function idle(){var k=true;T.voices.forEach(function(v){if(!v.dead)k=false});return k}
-function snapshot(p){return{aid:p.aid,n:p.n,m:p.m,v:p.v,lo:p.lo,hi:p.hi,fl:p.fl,rv:p.rv,bo:p.bo}}
-function loopMs(v){return v.buf.duration/v.rate*1000}
+function pid(p){return p.aid||p.rid||""}
+function snapshot(p){return{aid:pid(p),rt:p.rt,n:p.n,m:p.m,v:p.v,lo:p.lo,hi:p.hi,fl:p.fl,rv:p.rv,bo:p.bo}}
+function stepMs(r){return r.s==="6/8"?60000/cfg.bpm/6:60000/cfg.bpm/4}
+function loopMs(v){return v.kind==="rit"?NeoRit.len(v.p.rt)*stepMs(v.p.rt):v.buf.duration/v.rate*1000}
 
 function mkVoz(key,p,buf,startR,stopR){
   var a=ctx();
-  var v={key:key,p:p,buf:buf,startR:startR,stopR:stopR||null,dead:false};
-  v.rate=(p.bo>0)?cfg.bpm/p.bo:1;
-  var s=a.createBufferSource();s.buffer=buf;s.playbackRate.value=v.rate;s.loop=p.m==="loop";
+  var v={key:key,p:p,buf:buf,startR:startR,stopR:stopR||null,dead:false,kind:p.m==="rit"?"rit":"aud"};
   var g=a.createGain(),lo=a.createBiquadFilter(),hi=a.createBiquadFilter(),fl=a.createBiquadFilter(),rs=a.createGain(),vg=a.createGain();
   lo.type="lowshelf";lo.frequency.value=200;hi.type="highshelf";hi.frequency.value=3500;fl.type="lowpass";fl.Q.value=.9;
-  s.connect(vg);vg.connect(g);g.connect(lo);lo.connect(hi);hi.connect(fl);fl.connect(master);fl.connect(rs);rs.connect(revIn);
-  v.s=s;v.g=g;v.lo=lo;v.hi=hi;v.fl=fl;v.rs=rs;v.vg=vg;
-  fx(v,p);
+  vg.connect(g);g.connect(lo);lo.connect(hi);hi.connect(fl);fl.connect(master);fl.connect(rs);rs.connect(revIn);
+  v.g=g;v.lo=lo;v.hi=hi;v.fl=fl;v.rs=rs;v.vg=vg;fx(v,p);
+  if(v.kind==="rit"){v.pans={};v.nextN=null;if(stopR)v.stopR=stopR;return v}
+  // Loop: se ajusta para durar compases exactos y así reiniciar justo con la rejilla
+  var barS=barMs()/1000,dur=buf.duration;v.rate=1;
+  if(p.m==="loop"){
+    if(p.bo>0){var nb=Math.max(1,Math.round(dur*p.bo/60/cfg.beats));v.rate=dur/(nb*barS)}
+    else{var nb2=Math.max(1,Math.round(dur/barS));var r2=dur/(nb2*barS);if(Math.abs(r2-1)<.1)v.rate=r2}
+  }else if(p.bo>0)v.rate=cfg.bpm/p.bo;
+  var s=a.createBufferSource();s.buffer=buf;s.playbackRate.value=v.rate;s.loop=p.m==="loop";s.connect(vg);v.s=s;
   var tA=toAC(startR),cur=a.currentTime,off=0;
   if(tA<cur+.02){
-    var el=(cur+.02-tA);   // segundos que ya pasaron desde el inicio
-    var dur=buf.duration/v.rate;
-    if(p.m==="loop")off=(el%dur)*v.rate;else if(el>dur){return null}else off=el*v.rate;
+    var el=(cur+.02-tA),d2=buf.duration/v.rate;
+    if(p.m==="loop")off=(el%d2)*v.rate;else if(el>d2){return null}else off=el*v.rate;
     tA=cur+.02;
   }
   s.start(tA,off);v.tA=tA;
@@ -235,6 +255,27 @@ function mkVoz(key,p,buf,startR,stopR){
   if(stopR)progStop(v,stopR);
   return v;
 }
+/* Caja de ritmos: agenda cada paso con el reloj común */
+function ritPan(v,k){if(v.pans[k])return v.pans[k];var n;try{n=ctx().createStereoPanner();n.pan.value=(NeoRit.INST[k]&&NeoRit.INST[k].p)||0}catch(e){n=ctx().createGain()}n.connect(v.vg);return v.pans[k]=n}
+function ritTick(){
+  if(!ac)return;var nR=now(),look=document.hidden?4000:140;NeoRit.setCtx(ac);
+  T.voices.forEach(function(v,key){
+    if(v.kind!=="rit"||v.dead)return;var r=v.p.rt;if(!r)return;
+    var L=NeoRit.len(r),dur=stepMs(r),sw=(r.s==="6/8"?0:NeoRit.SWV[r.sw||0])*dur;
+    if(v.nextN==null)v.nextN=Math.max(0,Math.ceil((nR-v.startR)/dur));
+    for(var guard=0;guard<64;guard++){
+      var st=v.nextN%L,tR=v.startR+v.nextN*dur+(st%2?sw:0);
+      if(tR>=nR+look)break;
+      v.nextN++;
+      if(tR<nR-30)continue;
+      if(v.stopR&&tR>=v.stopR-1)continue;
+      var tA=Math.max(toAC(tR),ac.currentTime+.005);
+      for(var k in r.t){var pt=r.t[k],vl=NeoRit.vel(pt.charAt(st%pt.length));if(vl&&NeoRit.SND[k]){var vi=(r.v&&r.v[k])||0;try{NeoRit.SND[k](ritPan(v,k),tA,vl,NeoRit.VARP[vi],vi)}catch(e){}}}
+    }
+    if(v.stopR&&nR>v.stopR+800){v.dead=true;try{[v.vg,v.g,v.lo,v.hi,v.fl,v.rs].forEach(function(n){n.disconnect()})}catch(e){}T.voices.delete(key)}
+  });
+}
+setInterval(ritTick,25);
 function fx(v,p){
   v.g.gain.value=p.v==null?.8:p.v;v.lo.gain.value=p.lo||0;v.hi.gain.value=p.hi||0;v.rs.gain.value=p.rv||0;
   var f=p.fl||0;if(f<=0){v.fl.type="lowpass";v.fl.frequency.value=20000*Math.pow(.01,-f)*1;if(f===0)v.fl.frequency.value=22000}
@@ -265,9 +306,9 @@ async function lanzar(key,p){
     var t=proximo();if(idle())t=now()+30;
     progStop(v,t);difundir({act:"stop",k:key},t);return;
   }
-  if(!p||!p.aid){abrirPad(key);return}
-  var buf=await bufOf(p.aid);
-  if(!buf){toast("Falta el audio «"+(p.an||p.n)+"». Elígelo de nuevo.");abrirPad(key);return}
+  if(!p||!(p.aid||(p.m==="rit"&&p.rt))){abrirPad(key);return}
+  var buf=p.m==="rit"?null:await bufOf(p.aid);
+  if(p.m!=="rit"&&!buf){toast("Falta el audio «"+(p.an||p.n)+"». Elígelo de nuevo.");abrirPad(key);return}
   var primero=idle(),t=proximo();
   if(primero)T.gridR=t;
   v=mkVoz(key,p,buf,t,null);if(!v)return;
@@ -291,10 +332,10 @@ function aplicarRemoto(e,at){
     T.gridR=at+(e.dt||0);
     var keep={};
     for(var i=0;i<(e.on||[]).length;i++){
-      var s=e.on[i],lp=padOf(s.k),mk=(lp&&lp.aid===s.aid)?s.k:"r:"+s.k;s.mk=mk;keep[mk]=1;var v=T.voices.get(mk);
+      var s=e.on[i],lp=padOf(s.k),mk=(lp&&pid(lp)===s.aid)?s.k:"r:"+s.k;s.mk=mk;keep[mk]=1;var v=T.voices.get(mk);
       if(v&&!v.dead&&!v.stopR)continue;
-      var buf=await bufOf(s.aid);
-      if(!buf){toast("Falta el audio «"+s.n+"»: bájalo de la carpeta de Drive");continue}
+      var buf=s.m==="rit"?null:await bufOf(s.aid);
+      if(s.m!=="rit"&&!buf){toast("Falta el audio «"+s.n+"»: bájalo de la carpeta de Drive");continue}
       var nv=mkVoz(mk,s,buf,at+(s.ds||0),null);if(nv)T.voices.set(mk,nv);
     }
     T.voices.forEach(function(v,k){if(!keep[k]&&!v.dead&&!(v.stopR&&v.stopR<=at+5)){progStop(v,Math.max(at,now()+20))}});
@@ -354,7 +395,7 @@ function pintaGrid(){
   var sc=escena(),h="";
   for(var i=0;i<8;i++){var p=sc.pads[i];
     if(!p){h+='<button class="pad empty" data-i="'+i+'"><span class="k">'+(i+1)+'</span><b>＋ Añadir</b></button>';continue}
-    h+='<button class="pad" data-i="'+i+'" style="--c:'+colorDe(p,i)+'"><span class="ty">'+(p.m==="loop"?"LOOP":"UNA VEZ")+'</span><span class="k">'+(i+1)+'</span><b>'+esc(p.n||"Pad")+'</b><small></small><div class="pg"></div></button>';
+    h+='<button class="pad" data-i="'+i+'" style="--c:'+colorDe(p,i)+'"><span class="ty">'+(p.m==="loop"?"LOOP":p.m==="rit"?"RITMO":"UNA VEZ")+'</span><span class="k">'+(i+1)+'</span><b>'+esc(p.n||"Pad")+'</b><small></small><div class="pg"></div></button>';
   }
   $("#grid").innerHTML=h;$("#main").classList.toggle("editing",edit);gridSig=cfg.bi+":"+banco().si;
 }
@@ -417,11 +458,13 @@ function frame(){
     var p=escena().pads[i];if(!p)return;
     if(v&&!v.dead){if(v.startR>n)st="wait";else if(v.stopR&&v.stopR>n)st="wstop";else st="play"}
     var cl=el.classList;cl.toggle("wait",st==="wait");cl.toggle("wstop",st==="wstop");cl.toggle("play",st==="play"||st==="wstop"&&false);
-    var sm=el.querySelector("small");if(!sm)return;var tx=st==="wait"?"entra en el compás…":st==="wstop"?"sale en el compás…":st==="play"?"sonando":(p.aid&&!enLib(p.aid)&&LIB.length?"falta el audio":"toca para lanzar");
+    var sm=el.querySelector("small");if(!sm)return;var tx=st==="wait"?"entra en el compás…":st==="wstop"?"sale en el compás…":st==="play"?"sonando":(p.m!=="rit"&&p.aid&&!enLib(p.aid)&&LIB.length?"falta el audio":"toca para lanzar");
     if(sm.textContent!==tx)sm.textContent=tx;
     var pg=el.querySelector(".pg");
-    if(pg){if(st==="play"||st==="wstop"){var L=loopMs(v);var f=p.m==="loop"?(((n-v.startR)%L)/L):Math.min(1,(n-v.startR)/L);pg.style.width=(f*100)+"%"}else pg.style.width="0"}
+    if(pg){if(st==="play"||st==="wstop"){var L=loopMs(v);var f=p.m!=="one"?((((n-v.startR)%L)+L)%L/L):Math.min(1,Math.max(0,(n-v.startR)/L));pg.style.width=(f*100)+"%"}else pg.style.width="0"}
   });
+  if(!$("#ovRit").hidden&&RP){var vv=T.voices.get(curKey),cs=document.querySelectorAll("#ritSheet .rc"),Lr=NeoRit.len(RP.rt),cur=-1;if(vv&&!vv.dead&&vv.kind==="rit"&&n>=vv.startR)cur=Math.floor((n-vv.startR)/stepMs(RP.rt))%Lr;
+  if(cur!==window.__phl){window.__phl=cur;cs.forEach(function(c){c.classList.toggle("ph",+c.dataset.i===cur)})}}
   var lk=!idle();if($("#bpmBox").classList.contains("lock")!==lk)$("#bpmBox").classList.toggle("lock",lk);
   requestAnimationFrame(frame);
 }
@@ -434,29 +477,83 @@ function abrirPad(k,i){
   if(!p){p={n:"Pad "+(i+1),aid:"",an:"",m:"loop",c:i,v:.8,lo:0,hi:0,fl:0,rv:0,bo:0,au:false,fi:false};sc.pads[i]=p;guardar()}
   var h='<h3>Pad '+(i+1)+' <button data-close>×</button></h3>'+
   '<input type="text" id="pN" value="'+esc(p.n)+'" placeholder="Nombre">'+
-  '<div class="row"><span>Audio</span><button class="btn" id="pA" style="flex:1;text-align:left">'+esc(p.an||"Elegir audio…")+'</button></div>'+
-  '<div class="row"><span>Tipo</span><div class="seg" id="pM"><button data-m="loop"'+(p.m==="loop"?' class="on"':'')+'>Loop</button><button data-m="one"'+(p.m==="one"?' class="on"':'')+'>Una vez</button></div></div>'+
+  '<div class="row"><span>Tipo</span><div class="seg" id="pM"><button data-m="loop"'+(p.m==="loop"?' class="on"':'')+'>Loop</button><button data-m="one"'+(p.m==="one"?' class="on"':'')+'>Una vez</button><button data-m="rit"'+(p.m==="rit"?' class="on"':'')+'>Ritmo</button></div></div>'+
+  (p.m==="rit"?'<div class="row"><span>Ritmo</span><button class="btn" id="pR" style="flex:1;text-align:left">🥁 '+esc(p.rt?(p.rt.n||"Mi ritmo")+" · "+NeoRit.len(p.rt)+" pasos · "+p.rt.s:"Elegir ritmo…")+'</button></div>':
+  '<div class="row"><span>Audio</span><button class="btn" id="pA" style="flex:1;text-align:left">'+esc(p.an||"Elegir audio…")+'</button></div>')+
   '<div class="row"><span>Color</span><div class="sw" id="pC">'+COL.map(function(c,j){return'<button data-c="'+j+'" style="--c:'+c+'" class="'+((p.c==null?i:p.c)%COL.length===j?"on":"")+'"></button>'}).join("")+'</div></div>'+
   sl("pV","Volumen",0,1,.01,p.v==null?.8:p.v)+sl("pLo","Graves",-12,12,.5,p.lo||0)+sl("pHi","Agudos",-12,12,.5,p.hi||0)+sl("pFl","Filtro",-1,1,.01,p.fl||0)+sl("pRv","Reverb",0,1,.01,p.rv||0)+
   '<div class="hint">Filtro: a la izquierda quita agudos (sonido “lejano”), a la derecha quita graves. En el centro no hace nada.</div>'+
-  '<div class="row"><span>BPM audio</span><input type="number" id="pB" value="'+(p.bo||"")+'" placeholder="Si se pone, se ajusta al tempo" inputmode="numeric"></div>'+
+  (p.m==="rit"?'':'<div class="row"><span>BPM audio</span><input type="number" id="pB" value="'+(p.bo||"")+'" placeholder="Si se pone, se ajusta al tempo" inputmode="numeric"></div><div class="hint">Con los BPM del audio, el loop se estira para durar compases exactos y entra siempre justo con el metrónomo (cambia un poco el tono).</div>')+
   '<label class="row"><input type="checkbox" id="pAu"'+(p.au?" checked":"")+'> <span style="width:auto;color:var(--fg)">Arranca al entrar a la escena</span></label>'+
   '<label class="row"><input type="checkbox" id="pFi"'+(p.fi?" checked":"")+'> <span style="width:auto;color:var(--fg)">Sigue sonando al cambiar de escena</span></label>'+
   '<div class="two" style="margin-top:14px"><button class="btn" id="pT">▶ Probar</button><button class="btn r" id="pD">Vaciar pad</button></div>';
   $("#padSheet").innerHTML=h;$("#ovPad").hidden=false;
   $("#padSheet").querySelector("[data-close]").onclick=function(){$("#ovPad").hidden=true;pintaTodo()};
   var g=function(id){return $("#"+id)};
-  g("pN").oninput=function(){p.n=this.value;guardar()};
-  g("pA").onclick=function(){abrirLib(function(item){p.aid=item.id;p.an=item.name;if(!p.n||/^Pad \d$/.test(p.n))p.n=item.name.replace(/\.[^.]+$/,"").slice(0,28);g("pA").textContent=p.an;g("pN").value=p.n;guardar()})};
-  g("pM").onclick=function(e){var b=e.target.closest("button");if(!b)return;p.m=b.dataset.m;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});guardar()};
+  g("pN").oninput=function(){p.n=this.value;p.autoN=0;guardar()};
+  if(g("pR"))g("pR").onclick=function(){abrirRit(p)};
+  if(g("pA"))g("pA").onclick=function(){abrirLib(function(item){p.aid=item.id;p.an=item.name;if(!p.n||/^Pad \d$/.test(p.n))p.n=item.name.replace(/\.[^.]+$/,"").slice(0,28);g("pA").textContent=p.an;g("pN").value=p.n;guardar()})};
+  g("pM").onclick=function(e){var b=e.target.closest("button");if(!b)return;var antes=p.m;p.m=b.dataset.m;
+    if(p.m==="rit"&&!p.rt){ritPreset(p,"pop");if(!p.rid)p.rid="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+    guardar();if((antes==="rit")!==(p.m==="rit"))abrirPad(curKey,curIdx);else this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)})};
   g("pC").onclick=function(e){var b=e.target.closest("button");if(!b)return;p.c=+b.dataset.c;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});guardar()};
   [["pV","v"],["pLo","lo"],["pHi","hi"],["pFl","fl"],["pRv","rv"]].forEach(function(a){g(a[0]).oninput=function(){p[a[1]]=+this.value;this.parentNode.querySelector("output").textContent=fmt(a[1],+this.value);var v=T.voices.get(curKey);if(v&&!v.dead)fx(v,p);guardar()}});
-  g("pB").onchange=function(){p.bo=+this.value||0;guardar()};g("pAu").onchange=function(){p.au=this.checked;guardar()};g("pFi").onchange=function(){p.fi=this.checked;guardar()};
+  if(g("pB"))g("pB").onchange=function(){p.bo=+this.value||0;guardar()};g("pAu").onchange=function(){p.au=this.checked;guardar()};g("pFi").onchange=function(){p.fi=this.checked;guardar()};
   g("pT").onclick=function(){lanzar(curKey,p)};
   g("pD").onclick=function(){if(!confirm("¿Vaciar este pad?"))return;var v=T.voices.get(curKey);if(v)killVoz(v);escena().pads[curIdx]=null;guardar();$("#ovPad").hidden=true;pintaTodo()};
 }
 function fmt(k,v){return k==="v"||k==="rv"?Math.round(v*100):k==="fl"?(v===0?"0":(v<0?"◀ ":"")+Math.round(Math.abs(v)*100)+(v>0?" ▶":"")):(v>0?"+":"")+v}
 function sl(id,t,a,b,s,v){var k={pV:"v",pLo:"lo",pHi:"hi",pFl:"fl",pRv:"rv"}[id];return'<div class="row"><span>'+t+'</span><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v+'"><output>'+fmt(k,v)+'</output></div>'}
+
+/* ---------- editor de ritmo (caja de ritmos) ---------- */
+function misRit(){var o=[];["sd_misritmos","neotune_misritmos"].forEach(function(k){try{(JSON.parse(localStorage.getItem(k))||[]).forEach(function(x){if(x&&x.id&&x.t&&!x.del&&!o.some(function(y){return y.id===x.id}))o.push(Object.assign({g:"Mis ritmos"},x,{g:"Mis ritmos"}))})}catch(e){}});return o}
+function ritList(){return misRit().concat(NeoRit.RITMOS)}
+function ritPreset(p,id){var r=ritList().find(function(x){return x.id===id})||NeoRit.RITMOS[0];
+  p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:{},b:r.b};
+  if(!p.n||/^Pad \d$/.test(p.n)||p.autoN)p.n=r.n,p.autoN=1;if(p.c==null)p.c=1}
+var RP=null;
+function abrirRit(p){RP=p;if(!p.rt)ritPreset(p,"pop");dibujaRit();$("#ovRit").hidden=false}
+function nombreInst(k){return(NeoRit.INST[k]||{n:k}).n}
+function dibujaRit(){
+  var p=RP,r=p.rt,L=NeoRit.len(r),spb=NeoRit.spb(r),all=ritList(),gs={},h='';
+  all.forEach(function(x){(gs[x.g||"Otros"]=gs[x.g||"Otros"]||[]).push(x)});
+  var opts='<option value="_p">'+esc(r.n||"Mi ritmo")+' (actual)</option>';for(var g in gs){opts+='<optgroup label="'+esc(g)+'">'+gs[g].map(function(x){return'<option value="'+esc(x.id)+'">'+esc(x.n)+'</option>'}).join("")+'</optgroup>'}
+  h+='<h3>Caja de ritmos <button data-close>×</button></h3>';
+  h+='<div class="row"><span>Estilo</span><select id="rS" style="flex:1;background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:10px;padding:10px;font:inherit">'+opts+'</select></div>';
+  if(r.b)h+='<div class="hint">Tempo sugerido: '+r.b[0]+'–'+r.b[1]+' BPM · ahora '+Math.round(cfg.bpm)+'</div>';
+  h+='<div class="row"><span>Compás</span><div class="seg" id="rM">'+NeoRit.METERS.map(function(m){return'<button data-m="'+m+'"'+(r.s===m?' class="on"':'')+'>'+m+'</button>'}).join("")+'</div></div>';
+  h+='<div class="row"><span>Pasos</span><div class="seg" id="rL">'+NeoRit.stepOpts(r).map(function(n){return'<button data-l="'+n+'"'+(L===n?' class="on"':'')+'>'+n+'</button>'}).join("")+'</div></div>';
+  h+='<div class="row"><span>Swing</span><div class="seg" id="rW">'+NeoRit.SWN.map(function(n,i){return'<button data-w="'+i+'"'+((r.sw||0)===i?' class="on"':'')+(r.s==="6/8"?' disabled':'')+'>'+n+'</button>'}).join("")+'</div></div>';
+  h+='<div class="rgw"><div class="rg" style="--n:'+L+'">';
+  Object.keys(r.t).forEach(function(k){var pt=r.t[k],vi=(r.v&&r.v[k])||0;
+    h+='<div class="rr"><button class="rl" data-k="'+k+'" title="Toca: cambia el sonido"><b>'+esc(nombreInst(k))+'</b><small>'+esc((NeoRit.INST[k]&&NeoRit.INST[k].v[vi])||"")+'</small></button>';
+    for(var i=0;i<L;i++){var c=pt.charAt(i%pt.length);h+='<i class="rc'+(c==="X"?" X":c==="x"?" x":c==="o"?" o":"")+(i%spb===0?" bt":"")+(i%NeoRit.bar(r)===0?" bar":"")+'" data-k="'+k+'" data-i="'+i+'"></i>'}
+    h+='<button class="rx" data-x="'+k+'" aria-label="Quitar">×</button></div>'});
+  h+='</div></div>';
+  h+='<div class="two" style="margin-top:12px"><button class="btn" id="rAdd">＋ Instrumento</button><button class="btn g" id="rPlay">▶ Probar</button></div>';
+  h+='<div class="hint">Toca una casilla: suave → normal → fuerte → vacía. Toca el nombre de un instrumento para cambiar su sonido. Si el pad está sonando, los cambios se oyen en vivo.</div>';
+  $("#ritSheet").innerHTML=h;var sh=$("#ritSheet");
+  sh.querySelector("[data-close]").onclick=function(){$("#ovRit").hidden=true;abrirPad(curKey,curIdx)};
+  $("#rS").onchange=function(){if(this.value==="_p")return;ritPreset(p,this.value);var m=r2bpm();guardar();dibujaRit()};
+  function r2bpm(){var b=p.rt.b;if(b&&idle()){setBpm(Math.round((b[0]+b[1])/2))}}
+  $("#rM").onclick=function(e){var b=e.target.closest("button");if(!b)return;r.s=b.dataset.m;r.sw=r.s==="6/8"?0:r.sw;resizeRit(r,NeoRit.bar(r));guardar();dibujaRit()};
+  $("#rL").onclick=function(e){var b=e.target.closest("button");if(!b)return;resizeRit(r,+b.dataset.l);guardar();dibujaRit()};
+  $("#rW").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;r.sw=+b.dataset.w;guardar();dibujaRit()};
+  sh.querySelector(".rg").onclick=function(e){
+    var c=e.target.closest(".rc");
+    if(c){var k=c.dataset.k,i=+c.dataset.i,pt=r.t[k];while(pt.length<NeoRit.len(r))pt+=pt;pt=pt.slice(0,NeoRit.len(r));var cur=pt.charAt(i),nx={".":"o","o":"x","x":"X","X":"."}[cur]||"x";
+      r.t[k]=pt.slice(0,i)+nx+pt.slice(i+1);c.className="rc"+(nx==="X"?" X":nx==="x"?" x":nx==="o"?" o":"")+(i%spb===0?" bt":"")+(i%NeoRit.bar(r)===0?" bar":"");guardar();if(nx!==".")oir(k,NeoRit.vel(nx),r);return}
+    var l=e.target.closest(".rl");if(l){var k2=l.dataset.k;r.v=r.v||{};r.v[k2]=((r.v[k2]||0)+1)%3;guardar();oir(k2,1,r);dibujaRit();return}
+    var x=e.target.closest(".rx");if(x){delete r.t[x.dataset.x];guardar();dibujaRit()}};
+  $("#rAdd").onclick=function(){
+    var libres=Object.keys(NeoRit.INST).filter(function(k){return!r.t[k]});
+    var mh='<h3>Añadir instrumento <button data-close>×</button></h3><div class="lib">'+libres.map(function(k){return'<button class="li" data-a="'+k+'">'+esc(nombreInst(k))+'</button>'}).join("")+'</div>';
+    $("#ritSheet").innerHTML=mh;$("#ritSheet").querySelector("[data-close]").onclick=dibujaRit;
+    $("#ritSheet").querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var k=b.dataset.a;r.t[k]=new Array(NeoRit.len(r)+1).join(".");guardar();oir(k,1,r);dibujaRit()}})};
+  $("#rPlay").onclick=function(){lanzar(curKey,p)};
+}
+function resizeRit(r,L){Object.keys(r.t).forEach(function(k){var pt=r.t[k];while(pt.length<L)pt+=pt.length?pt:".";r.t[k]=pt.slice(0,L)});r.len=L}
+function oir(k,v,r){try{var a=ctx();NeoRit.setCtx(a);var g=a.createGain();g.connect(master);var vi=(r.v&&r.v[k])||0;NeoRit.SND[k](g,a.currentTime+.01,v,NeoRit.VARP[vi],vi);setTimeout(function(){try{g.disconnect()}catch(e){}},1500)}catch(e){}}
 
 /* ---------- biblioteca ---------- */
 var libCb=null,drStack=[];

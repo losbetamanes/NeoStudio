@@ -531,10 +531,10 @@ function cambiarArtista(id){
   guardarYa();pararTodo(true);ART.cur=id;lss("neopads_art",JSON.stringify(ART));cfg=loadCfg(id);edit=false;RPK=false;
   $("#ovArt").hidden=true;artChip();pintaTodo();toast("Artista: "+artNombre());bajarFaltantes()}
 $("#artBtn").onclick=function(){nubeInit().then(function(){nubePull().then(function(){if(!$("#ovArt").hidden)dibujaArt()})});dibujaArt();$("#ovArt").hidden=false};
-$("#artNew").onclick=function(){var n=prompt("Nombre del artista");if(!n||!n.trim())return;guardarYa();pararTodo(true);var id=uid();ART.list.push({id:id,n:n.trim().slice(0,40),t:Date.now()});ART.cur=id;cfg=def();cfg.drive=DR;cfg._t=Date.now();edit=false;guardarYa();$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
-$("#artDup").onclick=function(){var n=prompt("Nombre de la copia",artNombre()+" copia");if(!n||!n.trim())return;guardarYa();pararTodo(true);var c=strip(cfg),id=uid();ART.list.push({id:id,n:n.trim().slice(0,40),t:Date.now()});ART.cur=id;cfg=c;cfg.drive=DR;edit=false;guardarYa();$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
-$("#artRen").onclick=function(){var m=ART.list.find(function(x){return x.id===ART.cur}),n=prompt("Nombre del artista",m.n);if(!n||!n.trim())return;m.n=n.trim().slice(0,40);guardarYa();artChip();dibujaArt();registroPush()};
-$("#artDel").onclick=function(){if(ART.list.length<2){toast("Debe quedar al menos un artista");return}if(!confirm("¿Eliminar a «"+artNombre()+"» con todo su repertorio? Se borra también de la nube."))return;
+$("#artNew").onclick=async function(){var n=await ask("Nombre del artista",{input:""});if(!n||!n.trim())return;guardarYa();pararTodo(true);var id=uid();ART.list.push({id:id,n:n.trim().slice(0,40),t:Date.now()});ART.cur=id;cfg=def();cfg.drive=DR;cfg._t=Date.now();edit=false;guardarYa();$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
+$("#artDup").onclick=async function(){var n=await ask("Nombre de la copia",{input:artNombre()+" copia"});if(!n||!n.trim())return;guardarYa();pararTodo(true);var c=strip(cfg),id=uid();ART.list.push({id:id,n:n.trim().slice(0,40),t:Date.now()});ART.cur=id;cfg=c;cfg.drive=DR;edit=false;guardarYa();$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
+$("#artRen").onclick=async function(){var m=ART.list.find(function(x){return x.id===ART.cur}),n=await ask("Nombre del artista",{input:m.n});if(!n||!n.trim())return;m.n=n.trim().slice(0,40);guardarYa();artChip();dibujaArt();registroPush()};
+$("#artDel").onclick=async function(){if(ART.list.length<2){toast("Debe quedar al menos un artista");return}if(!await ask("¿Eliminar a «"+artNombre()+"» con todo su repertorio? Se borra también de la nube."))return;
   var id=ART.cur;pararTodo(true);ART.del=(ART.del||[]).concat([id]);ART.list=ART.list.filter(function(x){return x.id!==id});try{localStorage.removeItem("neopads_a_"+id)}catch(e){}
   ART.cur=ART.list[0].id;cfg=loadCfg(ART.cur);lss("neopads_art",JSON.stringify(ART));$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
 async function bajarFaltantes(){
@@ -763,7 +763,7 @@ function abrirPad(k,i){
   [["pV","v"],["pLo","lo"],["pHi","hi"],["pFl","fl"],["pRv","rv"]].forEach(function(a){g(a[0]).oninput=function(){p[a[1]]=+this.value;this.parentNode.querySelector("output").textContent=fmt(a[1],+this.value);var v=T.voices.get(curKey);if(v&&!v.dead)fx(v,p);guardar()}});
   if(g("pB"))g("pB").onchange=function(){p.bo=+this.value||0;guardar()};g("pAu").onchange=function(){p.au=this.checked;guardar()};g("pFi").onchange=function(){p.fi=this.checked;guardar()};
   g("pT").onclick=function(){lanzar(curKey,p)};
-  g("pD").onclick=function(){if(!confirm("¿Vaciar este pad?"))return;var v=T.voices.get(curKey);if(v)killVoz(v);escena().pads[curIdx]=null;guardar();$("#ovPad").hidden=true;pintaTodo()};
+  g("pD").onclick=async function(){if(!await ask("¿Vaciar este pad?"))return;var v=T.voices.get(curKey);if(v)killVoz(v);escena().pads[curIdx]=null;guardar();$("#ovPad").hidden=true;pintaTodo()};
 }
 function fmt(k,v){return k==="v"||k==="rv"?Math.round(v*100):k==="fl"?(v===0?"0":(v<0?"◀ ":"")+Math.round(Math.abs(v)*100)+(v>0?" ▶":"")):(v>0?"+":"")+v}
 
@@ -786,6 +786,17 @@ document.addEventListener("pointermove",function(e){if(!cur)return;var el=cur.el
 function end(){cur=null}document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
 document.addEventListener("dblclick",function(e){var kb=e.target.closest&&e.target.closest(".kb");if(!kb)return;var el=document.getElementById(kb.dataset.for);if(el)knSet(kb,el,+kb.dataset.d)});
 window.knSet=function(kb,el,v){el.value=v;kb.querySelector(".kg").setAttribute("transform","rotate("+knAng(el).toFixed(1)+" 40 40)");el.dispatchEvent(new Event("input",{bubbles:true}))}})();
+/* Confirmaciones propias: no bloquean la página (los avisos del navegador congelan el audio) */
+function ask(msg,o){o=o||{};return new Promise(function(res){
+  var d=document.createElement("div");d.className="ov";d.style.zIndex=80;d.style.alignItems="center";
+  d.innerHTML='<div class="sheet" style="border-radius:20px;max-width:420px;padding-bottom:16px"><h3 style="white-space:normal;line-height:1.3">'+esc(msg)+'</h3>'+(o.input!=null?'<input type="text" class="askin" value="'+esc(o.input)+'" maxlength="60">':'')+'<div class="two" style="margin-top:12px"><button class="btn">Cancelar</button><button class="btn g askok">Aceptar</button></div></div>';
+  document.body.appendChild(d);var inp=d.querySelector(".askin"),done=false;
+  function fin(v){if(done)return;done=true;d.remove();res(v)}
+  d.querySelector(".btn").onclick=function(){fin(o.input!=null?null:false)};
+  d.querySelector(".askok").onclick=function(){fin(o.input!=null?inp.value:true)};
+  d.addEventListener("pointerdown",function(e){if(e.target===d)fin(o.input!=null?null:false)});
+  d.addEventListener("keydown",function(e){if(e.key==="Escape")fin(o.input!=null?null:false);if(e.key==="Enter"&&inp)fin(inp.value)});
+  if(inp){inp.focus();inp.select()}else d.querySelector(".askok").focus()})}
 function sl(id,t,a,b,s,v){var k={pV:"v",pLo:"lo",pHi:"hi",pFl:"fl",pRv:"rv",rmV:"v",rmLo:"lo",rmHi:"hi",rmFl:"fl",rmRv:"rv"}[id],d=(k==="v"?.8:0);return'<div class="kn"><span class="kl">'+t+'</span><div class="kb" data-for="'+id+'" data-d="'+d+'" role="slider" aria-label="'+t+'">'+knobSvg((-135+(v-a)/(b-a)*270).toFixed(1))+'</div><input type="range" id="'+id+'" min="'+a+'" max="'+b+'" step="'+s+'" value="'+v+'" hidden><output>'+fmt(k,v)+'</output></div>'}
 
 /* ---------- editor de ritmo (caja de ritmos) ---------- */
@@ -873,7 +884,7 @@ function ritBind(i,p){
   v.querySelectorAll(".rs").forEach(function(b){b.onclick=function(){cfg.rs=+b.dataset.j;RPG=0;guardar();dibujaRitmo()}});
   var mk=$("#rMake");if(mk)mk.onclick=function(){var q={n:"Pad "+(i+1),aid:"",an:"",m:"rit",c:i,v:.8,lo:0,hi:0,fl:0,rv:0,bo:0,rid:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
     var old=T.voices.get(keyOf(i));if(old)killVoz(old);emptyRit(q);RPK=true;escena().pads[i]=q;guardar();dibujaRitmo()};
-  var tr=v.querySelector("[data-trash]");if(tr)tr.onclick=function(){if(!confirm("¿Eliminar este pad"+(p&&p.m==="rit"?" y su ritmo":"")+"?"))return;var ov=T.voices.get(keyOf(i));if(ov)killVoz(ov);escena().pads[i]=null;RPK=false;guardar();dibujaRitmo()};
+  var tr=v.querySelector("[data-trash]");if(tr)tr.onclick=async function(){if(!await ask("¿Eliminar este pad"+(p&&p.m==="rit"?" y su ritmo":"")+"?"))return;var ov=T.voices.get(keyOf(i));if(ov)killVoz(ov);escena().pads[i]=null;RPK=false;guardar();dibujaRitmo()};
   if(!p||p.m!=="rit")return;var r=p.rt,key=keyOf(i);
   if(RPK){
     var gr0=$("#rPick");
@@ -891,7 +902,7 @@ function ritBind(i,p){
   v.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){delete r.t[b.dataset.del];guardar();dibujaRitmo()}});
   document.querySelectorAll("#rQ .pill").forEach(function(b){b.onclick=function(){cfg.quant=b.dataset.q;guardar();document.querySelectorAll("#rQ .pill").forEach(function(x){x.classList.toggle("on",x===b)});$("#qBtn").textContent="Entra: "+({bar:"compás",beat:"tiempo",now:"ya"}[cfg.quant])}});
   $("#rGo").onclick=function(){lanzar(key,p)};
-  var sp=$("#rSep");if(sp)sp.onclick=function(){if(confirm("¿Separar este ritmo en un pad por instrumento? Usará los pads libres de esta escena."))distribuir(p,i)};
+  var sp=$("#rSep");if(sp)sp.onclick=async function(){if(await ask("¿Separar este ritmo en un pad por instrumento? Usará los pads libres de esta escena."))distribuir(p,i)};
   var rn=$("#rName");if(rn)rn.oninput=function(){p.n=this.value;p.autoN=0;guardar()};
   var mt=$("#rMixT");if(mt)mt.onclick=function(){RMIX=!RMIX;dibujaRitmo()};
   var mp=$("#rMixP");if(mp){
@@ -994,7 +1005,7 @@ $("#drTest").onclick=async function(){DR.folder=$("#drFolder").value.trim();DR.k
     toast(r.ok?"✓ Drive responde bien":"Drive dice: "+((j.error&&j.error.message)||r.status),4000)}catch(e){toast("No hay conexión con Drive",3500)}};
 $("#expBtn").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({neopads:strip(cfg)},null,1)],{type:"application/json"}));a.download="neopads-respaldo.json";a.click()};
 $("#impBtn").onclick=function(){$("#impFile").click()};
-$("#impFile").onchange=async function(){var f=this.files[0];this.value="";if(!f)return;try{var j=JSON.parse(await f.text());var c=j.neopads||j;if(!c.banks)throw 0;if(!confirm("Esto reemplaza tus bancos actuales. ¿Seguir?"))return;pararTodo(true);cfg=c;cfg.drive=DR;guardar();pintaTodo();toast("Importado")}catch(e){toast("Ese archivo no es un respaldo de NeoPads")}};
+$("#impFile").onchange=async function(){var f=this.files[0];this.value="";if(!f)return;try{var j=JSON.parse(await f.text());var c=j.neopads||j;if(!c.banks)throw 0;if(!await ask("Esto reemplaza tus bancos actuales. ¿Seguir?"))return;pararTodo(true);cfg=c;cfg.drive=DR;guardar();pintaTodo();toast("Importado")}catch(e){toast("Ese archivo no es un respaldo de NeoPads")}};
 
 /* ---------- gestión de banco / escena ---------- */
 function abrirMng(que){
@@ -1011,9 +1022,9 @@ function abrirMng(que){
   if(isB)$("#mB").onchange=function(){bk.bpm=+this.value||0;if(bk.bpm&&idle()){cfg.bpm=bk.bpm}guardar()};
   var copia=function(x){var c=JSON.parse(JSON.stringify(x));c.n=x.n+" copia";return c};
   $("#mDup").onclick=function(){if(isB){var d0=cfg.bi;cfg.banks.splice(d0+1,0,copia(bk));cfg.bi++;rekey(function(a,b){return[a>d0?a+1:a,b]})}else{var d1=bk.si,bi1=cfg.bi;bk.scenes.splice(d1+1,0,copia(sc));bk.si++;rekey(function(a,b){return[a,a===bi1&&b>d1?b+1:b]})}guardar();$("#ovMng").hidden=true;pintaTodo()};
-  $("#mDel").onclick=function(){
-    if(isB){if(cfg.banks.length<2){toast("Debe quedar al menos un banco");return}if(!confirm("¿Borrar «"+bk.n+"»?"))return;var d2=cfg.bi;cfg.banks.splice(d2,1);cfg.bi=Math.max(0,cfg.bi-1);rekey(function(a,b){return a===d2?null:[a>d2?a-1:a,b]})}
-    else{if(bk.scenes.length<2){toast("Debe quedar al menos una escena");return}if(!confirm("¿Borrar «"+sc.n+"»?"))return;var d3=bk.si,bi3=cfg.bi;bk.scenes.splice(d3,1);bk.si=Math.max(0,bk.si-1);rekey(function(a,b){return a!==bi3?[a,b]:b===d3?null:[a,b>d3?b-1:b]})}
+  $("#mDel").onclick=async function(){
+    if(isB){if(cfg.banks.length<2){toast("Debe quedar al menos un banco");return}if(!await ask("¿Borrar «"+bk.n+"»?"))return;var d2=cfg.bi;cfg.banks.splice(d2,1);cfg.bi=Math.max(0,cfg.bi-1);rekey(function(a,b){return a===d2?null:[a>d2?a-1:a,b]})}
+    else{if(bk.scenes.length<2){toast("Debe quedar al menos una escena");return}if(!await ask("¿Borrar «"+sc.n+"»?"))return;var d3=bk.si,bi3=cfg.bi;bk.scenes.splice(d3,1);bk.si=Math.max(0,bk.si-1);rekey(function(a,b){return a!==bi3?[a,b]:b===d3?null:[a,b>d3?b-1:b]})}
     guardar();$("#ovMng").hidden=true;pintaTodo()};
   if(!isB&&$("#mUp")){$("#mUp").onclick=function(){if(bk.si>0){var t=bk.scenes[bk.si];bk.scenes[bk.si]=bk.scenes[bk.si-1];bk.scenes[bk.si-1]=t;var u1=bk.si,bi4=cfg.bi;bk.si--;rekey(function(a,b){return[a,a!==bi4?b:b===u1?u1-1:b===u1-1?u1:b]});guardar();$("#ovMng").hidden=true;pintaTodo()}};
     $("#mDn").onclick=function(){if(bk.si<bk.scenes.length-1){var t=bk.scenes[bk.si];bk.scenes[bk.si]=bk.scenes[bk.si+1];bk.scenes[bk.si+1]=t;var u2=bk.si,bi5=cfg.bi;bk.si++;rekey(function(a,b){return[a,a!==bi5?b:b===u2?u2+1:b===u2+1?u2:b]});guardar();$("#ovMng").hidden=true;pintaTodo()}}}

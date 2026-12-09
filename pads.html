@@ -176,6 +176,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .snd{position:relative}.snd::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#7fe0ff;box-shadow:0 0 8px #7fe0ff;animation:gopul 1s infinite}
 .chip.on.snd::after{background:#1a1405;box-shadow:none}
 .pill.sv{display:inline-flex;align-items:center;gap:6px;color:var(--gold);border-color:var(--gold);font-weight:800}.pill.sv svg{width:18px;height:18px}
+.tile.smn{border-style:dashed;color:var(--gold)}.tile.smn svg{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -329,7 +330,7 @@ function sync(){return !!(window.NeoSync&&NeoSync.activo&&NeoSync.activo())}
 function sonando(){var n=now(),k=false;T.voices.forEach(function(v){if(!v.dead&&(!v.stopR||v.stopR>n-50))k=true});return k}
 function idle(){var k=true;T.voices.forEach(function(v){if(!v.dead)k=false});return k}
 function pid(p){return p.aid||p.rid||""}
-function snapshot(p){return{aid:pid(p),rt:p.rt,n:p.n,m:p.m,v:p.v,lo:p.lo,hi:p.hi,fl:p.fl,rv:p.rv,bo:p.bo}}
+function snapshot(p){smSync(p.rt);return{aid:pid(p),rt:p.rt,n:p.n,m:p.m,v:p.v,lo:p.lo,hi:p.hi,fl:p.fl,rv:p.rv,bo:p.bo}}
 function stepMs(r){return r.s==="6/8"?60000/cfg.bpm/6:60000/cfg.bpm/4}
 function loopMs(v){return v.kind==="rit"?NeoRit.len(v.p.rt)*stepMs(v.p.rt):v.buf.duration/v.rate*1000}
 
@@ -340,7 +341,7 @@ function mkVoz(key,p,buf,startR,stopR){
   lo.type="lowshelf";lo.frequency.value=200;hi.type="highshelf";hi.frequency.value=3500;fl.type="lowpass";fl.Q.value=.9;
   vg.connect(g);g.connect(lo);lo.connect(hi);hi.connect(fl);fl.connect(master);fl.connect(rs);rs.connect(revIn);
   v.g=g;v.lo=lo;v.hi=hi;v.fl=fl;v.rs=rs;v.vg=vg;fx(v,p);
-  if(v.kind==="rit"){v.pans={};v.nextN=null;if(stopR)v.stopR=stopR;return v}
+  if(v.kind==="rit"){smFrom(p.rt);v.pans={};v.nextN=null;if(stopR)v.stopR=stopR;return v}
   // Loop: se ajusta para durar compases exactos y así reiniciar justo con la rejilla
   var barS=barMs()/1000,dur=buf.duration;v.rate=1;
   if(p.m==="loop"){
@@ -540,7 +541,7 @@ $("#artDel").onclick=async function(){if(ART.list.length<2){toast("Debe quedar a
   ART.cur=ART.list[0].id;cfg=loadCfg(ART.cur);lss("neopads_art",JSON.stringify(ART));$("#ovArt").hidden=true;artChip();pintaTodo();registroPush()};
 async function bajarFaltantes(){
   if(!DR.key||!navigator.onLine)return;var falt={};
-  cfg.banks.forEach(function(b){b.scenes.forEach(function(s){s.pads.forEach(function(p){if(p&&p.aid&&/^d:/.test(p.aid)&&!enLib(p.aid))falt[p.aid]=p.an||p.n})})});
+  cfg.banks.forEach(function(b){b.scenes.forEach(function(s){s.pads.forEach(function(p){if(p&&p.aid&&/^d:/.test(p.aid)&&!enLib(p.aid))falt[p.aid]=p.an||p.n;if(p&&p.rt&&p.rt.sm)for(var kk in p.rt.sm){var q=p.rt.sm[kk];if(q&&/^d:/.test(q.id)&&!enLib(q.id))falt[q.id]=q.n}})})});
   var ids=Object.keys(falt);if(!ids.length)return;var ok=0;
   for(var i=0;i<ids.length;i++){toast("Bajando audios de "+artNombre()+" "+(i+1)+"/"+ids.length+"…",1800);
     try{var r=await fetch("https://www.googleapis.com/drive/v3/files/"+ids[i].slice(2)+"?alt=media&key="+encodeURIComponent(DR.key));if(!r.ok)throw 0;var data=await r.arrayBuffer();await idbPut({id:ids[i],name:falt[ids[i]],size:data.byteLength,from:"drive",data:data});await libRefresh();ok++}catch(e){}}
@@ -812,7 +813,7 @@ async function misPush(){try{await nubeInit();if(!nubeOk()||NeoNube.rol()!=="edi
 function ritPadsEsc(){var o=[];escena().pads.forEach(function(q,j){if(q&&q.m==="rit"&&q.rt&&Object.keys(q.rt.t||{}).length)o.push(j)});return o}
 function combinar(idxs,nombre){var P=escena().pads,t={},v={},len=0,first=null;
   idxs.forEach(function(j){var r=P[j].rt;if(!first)first=r;len=Math.max(len,NeoRit.len(r));for(var k in r.t){if(!t[k]){t[k]=r.t[k];if(r.v&&r.v[k])v[k]=r.v[k]}}});
-  return{id:"_unido",n:nombre,s:first.s||"4/4",t:t,len:len,sw:first.sw||0,v:v,b:first.b}}
+  var u={id:"_unido",n:nombre,s:first.s||"4/4",t:t,len:len,sw:first.sw||0,v:v,b:first.b};smSync(u);return u}
 function uneRitmos(ids,i,nm){nm=(nm||"").trim().slice(0,60)||"Mi ritmo";var P=escena().pads,tgt=P[i]&&ids.indexOf(i)>=0?i:ids[0],n=now(),t=proximo(),was=false,rt=combinar(ids,nm);
   ids.forEach(function(j){var v=T.voices.get(keyOf(j));if(v&&!v.dead&&!(v.stopR&&v.stopR<=n+5)){was=true;progStop(v,t);if(j===tgt){T.voices.delete(keyOf(j));var ok="~"+(++ORF)+":0:"+j;v.key=ok;T.voices.set(ok,v)}}});
   var pt=P[tgt];pt.rt=rt;pt.n=nm;pt.autoN=0;delete pt.rt.mid;
@@ -820,14 +821,30 @@ function uneRitmos(ids,i,nm){nm=(nm||"").trim().slice(0,60)||"Mi ritmo";var P=es
   guardar();RPK=false;cfg.rs=tgt;
   if(was){SIL=true;lanzar(keyOf(tgt),pt,t).then(function(){SIL=false;difundir({act:"relevo"},t)},function(){SIL=false})}
   pintaTodo();toast("Unidos en un solo pad ✓ — ahora puedes guardarlo")}
-function misGuardar(p,rt,nom){var r=rt||p.rt;if(!r)return;var nm=(nom||p.n||r.n||"Mi ritmo").trim().slice(0,60)||"Mi ritmo",x=!rt&&p.rt&&p.rt.mid?MISR.find(function(y){return y.id===p.rt.mid}):null;
+function misGuardar(p,rt,nom){var r=rt||p.rt;if(!r)return;smSync(r);var nm=(nom||p.n||r.n||"Mi ritmo").trim().slice(0,60)||"Mi ritmo",x=!rt&&p.rt&&p.rt.mid?MISR.find(function(y){return y.id===p.rt.mid}):null;
   if(!x){x={id:"u_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};MISR.push(x);if(!rt&&p.rt)p.rt.mid=x.id}
-  Object.assign(x,{n:nm,g:"Mis ritmos",s:r.s||"4/4",b:r.b||[90,120],t:JSON.parse(JSON.stringify(r.t)),v:JSON.parse(JSON.stringify(r.v||{})),sw:r.sw||0,len:r.len||0,ts:Date.now(),del:false});
+  Object.assign(x,{n:nm,g:"Mis ritmos",s:r.s||"4/4",b:r.b||[90,120],t:JSON.parse(JSON.stringify(r.t)),v:JSON.parse(JSON.stringify(r.v||{})),sw:r.sw||0,len:r.len||0,ts:Date.now(),del:false});if(r.sm)x.sm=JSON.parse(JSON.stringify(r.sm));
   misSave();guardar();
   misPush().then(function(ok){toast(ok?"Guardado en Mis ritmos ☁ (SongDraft y NeoTune lo ven)":(nubeOk()?"Guardado en este equipo (tu rol no puede escribir en la nube)":"Guardado en este equipo; se subirá a la nube cuando conectes el estudio"),3200)})}
+/* ---------- Sonidos reales como instrumentos de la caja de ritmos (carpeta de Drive o archivos del equipo) ---------- */
+var SMP={},SMG={};try{SMP=JSON.parse(localStorage.getItem("neopads_smp")||"{}")||{}}catch(e){SMP={}}
+function smKey(id){return"s_"+String(id).replace(/[^a-z0-9]/gi,"").slice(-16)}
+function smPersist(){try{localStorage.setItem("neopads_smp",JSON.stringify(SMP))}catch(e){}}
+function smReg(key,id,n){
+  SMP[key]={id:id,n:n};var nm=String(n||"Sonido").replace(/\.[^.]+$/,"").slice(0,22);
+  NeoRit.INST[key]={n:nm,p:0,v:["Normal","Agudo","Grave"]};NeoRit.ICO[key]="wave";
+  NeoRit.SND[key]=function(o,t,v,q,vi){var b=decoded.get(SMP[key].id);if(!b)return;
+    if(SMG[key]==null){var d=b.getChannelData(0),pk=.0001;for(var j=0;j<d.length;j+=3){var a=Math.abs(d[j]);if(a>pk)pk=a}SMG[key]=Math.min(1.5,.9/pk)}
+    var a2=ctx(),s=a2.createBufferSource(),g=a2.createGain();s.buffer=b;s.playbackRate.value=vi===1?1.15:vi===2?.87:1;g.gain.value=v*SMG[key]*.85;s.connect(g);g.connect(o);s.start(t)};
+  if(!decoded.has(id))bufOf(id).catch(function(){})}
+function smSync(r){if(!r||!r.t)return;var sm=r.sm||{},any=false;for(var k in r.t)if(SMP[k]){sm[k]=SMP[k];any=true}if(any)r.sm=sm}
+function smFrom(r){if(!r||!r.sm)return;var ch=false;for(var k in r.sm){var x=r.sm[k];if(!x||!x.id)continue;if(!SMP[k]||SMP[k].id!==x.id||!NeoRit.SND[k]){smReg(k,x.id,x.n);ch=true}}if(ch)smPersist()}
+Object.keys(SMP).forEach(function(k){smReg(k,SMP[k].id,SMP[k].n)});
+function smElegir(r,cb){abrirLib(async function(it){if(!it)return;var key=smKey(it.id);smReg(key,it.id,it.name);smPersist();await bufOf(it.id);
+  r.sm=r.sm||{};r.sm[key]=SMP[key];if(!r.t[key])r.t[key]=new Array(NeoRit.len(r)+1).join(".");guardar();cb(key)})}
 function ritList(){return misRit().concat(NeoRit.RITMOS)}
 function ritPreset(p,id){var r=ritList().find(function(x){return x.id===id})||NeoRit.RITMOS[0];
-  p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:JSON.parse(JSON.stringify(r.v||{})),b:r.b};if(r.g==="Mis ritmos")p.rt.mid=r.id;
+  p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:JSON.parse(JSON.stringify(r.v||{})),b:r.b};if(r.g==="Mis ritmos")p.rt.mid=r.id;if(r.sm){p.rt.sm=JSON.parse(JSON.stringify(r.sm));smFrom(p.rt)}
   if(!p.n||/^Pad \d$/.test(p.n)||p.autoN)p.n=r.n,p.autoN=1;if(p.c==null)p.c=1}
 function ritIcon(k){try{return NeoRit.icon?NeoRit.icon(k):""}catch(e){return""}}
 function emptyRit(p){p.rt={id:"_new",n:"Mi ritmo",s:"4/4",t:{},len:16,sw:0,v:{}};if(!p.n||/^Pad \d$/.test(p.n)||p.autoN){p.n="Mi ritmo";p.autoN=1}if(p.c==null)p.c=1}
@@ -839,7 +856,7 @@ function distribuir(p,i){
   var slots=[i];for(var j=0;j<8;j++)if(j!==i&&!sc.pads[j])slots.push(j);
   function mk(k){var t={},v={};t[k]=rt.t[k];v[k]=(rt.v&&rt.v[k])||0;
     return{n:nombreInst(k),aid:"",an:"",m:"rit",c:COLG[NeoRit.ICO[k]||"drum"]||0,v:p.v==null?.8:p.v,lo:0,hi:0,fl:0,rv:0,bo:0,au:true,rid:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+k,
-      rt:{id:rt.id,n:(rt.n||"Mi ritmo")+" · "+nombreInst(k),s:rt.s,t:t,len:rt.len||NeoRit.len(rt),sw:rt.sw||0,v:v}}}
+      rt:(function(){var q={id:rt.id,n:(rt.n||"Mi ritmo")+" · "+nombreInst(k),s:rt.s,t:t,len:rt.len||NeoRit.len(rt),sw:rt.sw||0,v:v};smSync(q);return q})()}}
   var extra=[];keys.forEach(function(k,n){if(n<slots.length)sc.pads[slots[n]]=mk(k);else extra.push(k)});
   var base=sc.n,pos=bk.si,nsc=0;
   while(extra.length){var np=[null,null,null,null,null,null,null,null];extra.splice(0,8).forEach(function(k,n){np[n]=mk(k)});nsc++;bk.scenes.splice(pos+nsc,0,{n:base+" · "+(nsc+1),pads:np})}
@@ -862,7 +879,7 @@ function nombreInst(k){return(NeoRit.INST[k]||{n:k}).n}
 var RPG=0,RSEL=-1,RDRAG=null,RPH=-1;
 function ritPad(){var i=cfg.rs||0;return escena().pads[i]}
 function dibujaRitmo(){
-  var sc=escena(),i=Math.min(cfg.rs||0,7),p=sc.pads[i],h="",bk=banco();
+  var sc=escena(),i=Math.min(cfg.rs||0,7),p=sc.pads[i],h="",bk=banco();if(p&&p.rt)smFrom(p.rt);
   h+='<div class="rtit">'+(p&&p.m==="rit"?'<input type="text" id="rName" class="rname" value="'+esc(p.n||"")+'" placeholder="Nombre del pad" aria-label="Nombre del pad">'+(!RPK&&Object.keys(p.rt.t).length>1?'<button class="pill" id="rSep">Separar</button>':'')+(!RPK&&ritPadsEsc().length>1?'<button class="pill" id="rJoin">Unir</button>':'')+(!RPK&&Object.keys(p.rt.t).length?'<button class="pill sv" id="rSave" aria-label="Guardar en Mis ritmos" title="Guardar en Mis ritmos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg> Guardar</button>':'')+'<button class="eqb'+(RMIX?" on":"")+'" id="rMixT" aria-label="Volumen y ecualizador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 15h4M17 8h4"/></svg></button>':'<span style="flex:1">'+esc(bk.n)+' · '+esc(sc.n)+'</span>')+'</div>';
   if(p&&p.m==="rit"&&RMIX){
     h+='<div class="mixp" id="rMixP"><div class="sw" id="rmC">'+COL.map(function(c,j){return'<button data-c="'+j+'" style="--c:'+c+'" class="'+((p.c==null?i:p.c)%COL.length===j?"on":"")+'"></button>'}).join("")+'</div><div class="amp">'+
@@ -882,6 +899,7 @@ function dibujaRitmo(){
     var rr=p.rt,all0=ritList(),gs0={};all0.forEach(function(x){(gs0[x.g||"Otros"]=gs0[x.g||"Otros"]||[]).push(x)});
     h+='<div class="rgrid" id="rPick"><div class="rpt">Arma tu ritmo</div><div class="hint" style="margin-top:0">Toca los instrumentos que quieras usar. Los pasos los pintas en el siguiente paso.</div><div class="tiles t4">';
     Object.keys(NeoRit.INST).forEach(function(k){h+='<button class="tile'+(rr.t[k]?" sel":"")+'" data-pk="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'});
+    h+='<button class="tile smn" data-smp="1">'+svgI(PIC.plus)+'<span>Sonido de mi carpeta</span></button>';
     h+='</div><div class="rpt" style="margin-top:18px;font-size:14px;color:var(--mut)">O parte de un estilo ya hecho</div>';
     for(var gg in gs0)h+='<div class="rgt">'+esc(gg)+'</div><div class="pills wr">'+gs0[gg].map(function(x){return'<button class="pill" data-ps="'+esc(x.id)+'">'+esc(x.n)+'</button>'}).join("")+'</div>';
     h+='</div><div class="rbar"><button class="btn g" id="rNext" style="padding:15px"'+(Object.keys(rr.t).length?"":" disabled")+'>Seguir: pintar los pasos →</button></div>';
@@ -915,6 +933,7 @@ function ritBind(i,p){
     v.querySelectorAll("[data-pk]").forEach(function(b){b.onclick=function(){var k=b.dataset.pk,y=gr0.scrollTop;
       if(r.t[k]){delete r.t[k];if(r.v)delete r.v[k]}else{r.t[k]=new Array(NeoRit.len(r)+1).join(".");oir(k,1,r)}
       guardar();dibujaRitmo();var g2=$("#rPick");if(g2)g2.scrollTop=y}});
+    v.querySelectorAll("[data-smp]").forEach(function(b){b.onclick=function(){smElegir(r,function(){RPK=true;dibujaRitmo()})}});
     v.querySelectorAll("[data-ps]").forEach(function(b){b.onclick=function(){elegirCompletoOSeparado(p,i,b.dataset.ps)}});
     $("#rNext").onclick=function(){RPK=false;dibujaRitmo()};
     return}
@@ -939,10 +958,11 @@ function ritBind(i,p){
   $("#rAdd").onclick=function(){
     var libres=Object.keys(NeoRit.INST).filter(function(k){return!r.t[k]});
     var d=document.createElement("div");d.className="pop";
-    d.innerHTML='<div class="popc"><h3>Añadir instrumento <button aria-label="Cerrar">×</button></h3>'+(libres.length?'<div class="tiles">'+libres.map(function(k){return'<button class="tile" data-a="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'}).join("")+'</div>':'<div class="hint">Ya añadiste todos los instrumentos.</div>')+'</div>';
+    d.innerHTML='<div class="popc"><h3>Añadir instrumento <button aria-label="Cerrar">×</button></h3>'+(libres.length?'<div class="tiles">'+libres.map(function(k){return'<button class="tile" data-a="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'}).join("")+'<button class="tile smn" data-smp="1">'+svgI(PIC.plus)+'<span>Sonido de mi carpeta</span></button></div>':'<div class="tiles"><button class="tile smn" data-smp="1">'+svgI(PIC.plus)+'<span>Sonido de mi carpeta</span></button></div>')+'</div>';
     document.body.appendChild(d);
     var cerrar=function(){d.remove()};
     d.addEventListener("pointerdown",function(e){if(e.target===d)cerrar()});d.querySelector("h3 button").onclick=cerrar;
+    d.querySelectorAll("[data-smp]").forEach(function(b){b.onclick=function(){cerrar();smElegir(r,function(){dibujaRitmo()})}});
     d.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var k=b.dataset.a;r.t[k]=new Array(NeoRit.len(r)+1).join(".");guardar();oir(k,1,r);cerrar();dibujaRitmo()}})};
   // pintar casillas: toca, o arrastra para pintar varias
   var gr=$("#rGrid");

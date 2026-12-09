@@ -284,7 +284,7 @@
         g.gain.setValueAtTime(.0001, ta); g.gain.exponentialRampToValueAtTime(fuerte ? .5 : .3, ta + .002); g.gain.exponentialRampToValueAtTime(.0001, ta + .07);
         o2.connect(g); g.connect(ac.destination); o2.start(ta); o2.stop(ta + .09); entradaNodos.push(o2);
       } catch (e) { }
-      (function (num) { entradaT.push(setTimeout(function () { aviso("Entrada… " + num + " / " + ci.n); }, Math.max(0, (ta - ac.currentTime) * 1000))); })(k + 1);
+      (function (num) { entradaT.push(setTimeout(function () { aviso("Entrada… " + num + " / " + ci.n); if (o.alPulso) o.alPulso((num - 1) % ci.pb === 0); }, Math.max(0, (ta - ac.currentTime) * 1000))); })(k + 1);
     }
   }
 

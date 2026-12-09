@@ -14,6 +14,14 @@ main{max-width:1180px;margin:0 auto;padding:28px 18px 60px}
 h1{font-size:clamp(36px,7vw,64px);line-height:.95;letter-spacing:-.045em;font-weight:800;margin:0 0 10px}
 h1 span{color:var(--wave)}
 .sub{color:var(--muted);margin:0 0 20px;max-width:62ch}
+#playBar{position:sticky;top:0;z-index:20;display:flex;align-items:stretch;gap:8px;padding:8px 0}
+.playBig{flex:1;min-width:0;height:var(--pbh,72px);border-radius:18px;border:3px solid #d9a441;background:#d9a441;color:#14110a;font-family:inherit;font-weight:800;font-size:calc(var(--pbh,72px)*.36);letter-spacing:.01em;cursor:pointer;box-shadow:0 4px 18px rgba(217,164,65,.28);margin:0;padding:0 16px;touch-action:manipulation;will-change:transform}
+.playBig::before{content:"\25B6\FE0E  "}.playBig.on::before{content:"\25A0  "}
+.playBig.on{background:#14110a;color:#d9a441}
+.pbSz{position:relative;align-self:center}.pbSz summary{list-style:none;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(217,164,65,.5);color:#d9a441;font-size:18px}.pbSz summary::-webkit-details-marker{display:none}
+.pbSz label{position:absolute;right:0;top:46px;z-index:30;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:10px 12px;border-radius:12px;background:#141417;border:1px solid #2b2b31;color:#f3efe6;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.pbSz input{width:140px;accent-color:#d9a441}
+
 .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
 aside{flex:0 0 340px;max-width:100%;min-width:0}
 .col{flex:1 1 440px;min-width:0}
@@ -108,7 +116,7 @@ details.adv[open] summary{margin-bottom:10px}
 #chbub .bh{min-height:0;font-size:.85rem}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-@media (min-width:821px){.harm{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel)}}
+@media (min-width:821px){.harm{position:sticky;top:calc(var(--pbh,72px) + 24px);z-index:5;background:var(--panel)}}
 
 .top{margin-bottom:16px}
 .stp{font-size:.82rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
@@ -318,6 +326,7 @@ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length
 Primera línea de la letra
 C         G
 Segunda línea..."></textarea><div class="row"><button id="pgc" type="button">Cancelar</button><button id="pgok" type="button">Convertir y guardar</button></div></dialog><button id="out" hidden>Salir</button></div>
+<div id="playBar"><button id="mtBig" class="playBig" type="button">Iniciar</button><details class="pbSz"><summary aria-label="Tamaño del botón">⚙</summary><label>Tamaño del botón <input type="range" id="pbSz" min="48" max="170" step="4"></label></details></div>
 <div class="wrap">
 <aside>
 <section class="panel"><h2>Mis canciones</h2><select id="songSel" aria-label="Mis canciones"></select><button class="primary full rw" id="new" style="margin-top:10px">+ Nueva canción</button></section>
@@ -740,7 +749,7 @@ function ritTick(){var r=RIT.cur;if(!r)return;var L=ritLen(r),spb=ritSpb(r),dur=
 if(RIT.next<now-.03){var miss=Math.ceil((now+.02-RIT.next)/dur);RIT.step=(RIT.step+miss)%L;RIT.abs+=miss;RIT.next+=miss*dur}
 var swd=(r.s==="6/8"?0:[0,.14,.25,.33][r.sw||0]||0)*dur;
 while(RIT.next<now+.12){var st=RIT.step%L;if(st===0)synFix(RIT,dur,now);var t=RIT.next+(st%2?swd:0);ritPlay(r,st,t);
-(function(st,ms){setTimeout(function(){if(!mt)return;var bs=$("beats").children,bi=Math.floor(st/spb)%bs.length;if(st%spb===0)for(var k=0;k<bs.length;k++)bs[k].classList.toggle("on",k===bi);ritHead(st)},Math.max(0,ms))})(st,(t-ac.currentTime)*1000);
+(function(st,ms){setTimeout(function(){if(!mt)return;var bs=$("beats").children,bi=Math.floor(st/spb)%bs.length;if(st%(r.s==="6/8"?6:spb)===0)pulso(st===0);if(st%spb===0)for(var k=0;k<bs.length;k++)bs[k].classList.toggle("on",k===bi);ritHead(st)},Math.max(0,ms))})(st,(t-ac.currentTime)*1000);
 RIT.next+=dur;RIT.step=(st+1)%L;RIT.abs++}}
 function ritStart(t0){RIT.step=0;RIT.abs=0;RIT.next=t0;rOut();ritTick();mt=setInterval(ritTick,25);$("mt").textContent="Detener ritmo"}
 function ritLoad(id){var r=ritById(id)||RITMOS[0];RIT.orig=r;RIT.cur=JSON.parse(JSON.stringify({id:r.id,n:r.n,g:r.g,s:r.s,b:r.b,t:r.t,sw:r.sw||0}));RIT.v=JSON.parse(JSON.stringify(r.v||{}));RIT.ed=false;$("ritSel").value=r.id;ritInfo()}
@@ -801,7 +810,7 @@ function mkBeats(){var n=SIG[$("sig").value][0],b=$("beats");b.innerHTML="";for(
 $("sigQ").dataset.tip=$("sig").value==="6/8"?"En 6/8 el BPM marca la negra con puntillo: acento fuerte en el 1 y suave en el 4.":"El BPM marca la negra. Acento fuerte en el 1."}
 function clk(i,t){var n=SIG[$("sig").value][0],st=i===0,md=n===6&&i===3;t=t||ac.currentTime;
 {var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=st?1200:md?900:700;g.gain.value=st?.35:md?.25:.15;o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.05)}
-setTimeout(function(){if(!mt)return;var bs=$("beats").children;for(var k=0;k<bs.length;k++)bs[k].classList.toggle("on",k===i)},Math.max(0,(t-ac.currentTime)*1000))}
+setTimeout(function(){if(!mt)return;pulso(i===0);var bs=$("beats").children;for(var k=0;k<bs.length;k++)bs[k].classList.toggle("on",k===i)},Math.max(0,(t-ac.currentTime)*1000))}
 /* Tocar juntos: SYN.at = instante común de arranque (reloj, ms); SYN.dur = duración de un paso (s) */
 var SYN={at:null,dur:0},syncB=null,sincRemoto=false,CL={i:0,abs:0,next:0};
 function tempoB(){return syncB||Math.min(260,Math.max(30,+$("bpm").value||100))}
@@ -1103,6 +1112,13 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden){pul
 setInterval(function(){if(user&&pending())pushAll()},30000);
 ["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
 document.addEventListener("touchmove",function(ev){if(ev.touches&&ev.touches.length>1)ev.preventDefault()},{passive:false});
+/* Botón grande de iniciar/detener, arriba, con destello al pulso */
+function pulso(f){var b=document.getElementById("mtBig");if(!b||!b.animate)return;try{b.animate(f?[{transform:"scale(1)",boxShadow:"0 0 0 0 rgba(255,214,120,.9)",filter:"brightness(1)"},{transform:"scale(1.07)",boxShadow:"0 0 0 18px rgba(255,214,120,0)",filter:"brightness(1.35)",offset:.25},{transform:"scale(1)",boxShadow:"0 0 0 0 rgba(255,214,120,0)",filter:"brightness(1)"}]:[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(1.035)",filter:"brightness(1.18)",offset:.3},{transform:"scale(1)",filter:"brightness(1)"}],{duration:f?260:180,easing:"ease-out"})}catch(e){}}
+var pbSz=+(function(){try{return localStorage.getItem("neo_pbsz")}catch(e){return 0}})()||72;
+function pbAplica(){document.documentElement.style.setProperty("--pbh",pbSz+"px");var r=document.getElementById("pbSz");if(r)r.value=pbSz}
+function pbSync(){var t=$("mt").textContent||"",b=$("mtBig");b.textContent=t.replace(/ (ritmo|metrónomo)$/,"");b.classList.toggle("on",/^Detener/.test(t))}
+$("mtBig").onclick=function(){$("mt").click()};new MutationObserver(pbSync).observe($("mt"),{childList:true,characterData:true,subtree:true});pbSync();
+$("pbSz").oninput=function(){pbSz=+this.value;try{localStorage.setItem("neo_pbsz",pbSz)}catch(e){}pbAplica()};pbAplica();
 /* Tocar juntos: el play de un dispositivo arranca a todos (ver neo-sync.js) */
 function syncAplicar(e,at){sincRemoto=true;try{
 if(e.cancion&&e.cancion.id&&songs.some(function(x){return x.id===e.cancion.id})&&cur!==e.cancion.id){cur=e.cancion.id;fill()}
@@ -1119,7 +1135,7 @@ if(ac.state==="running"){go();return}
 setTimeout(function(){if(ac.state==="running")go();else NeoSync.pedirToque(function(){audioOk();go()})},300)}
 function syncIni(){if(!window.NeoSync)return;var nm="";try{nm=localStorage.getItem("neo_nombre")||""}catch(e){}
 NeoSync.iniciar({cliente:function(){return sb},app:"SongDraft",nombre:nm,caja:$("syncBox"),claseBoton:"sm",
-alActivar:function(){audioOk()},alTocar:syncAplicar,alParar:function(){if(mt)mtStop()},sonando:function(){return!!mt}})}
+alActivar:function(){audioOk()},alPulso:pulso,alTocar:syncAplicar,alParar:function(){if(mt)mtStop()},sonando:function(){return!!mt}})}
 load();fill();initDb().then(initAuth).then(syncIni,syncIni);
 </script>
 </body>

@@ -815,7 +815,7 @@ r:r?{id:r.id,n:r.n,g:r.g,s:r.s,b:r.b,t:r.t,len:r.len,sw:r.sw||0}:null,v:RIT.v,ca
 /* at: instante común (ms) en que arrancan todos. Sin at y con "Tocar juntos" activo, este dispositivo manda. */
 function mtStart(at){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){return}
 if(at===undefined&&window.NeoSync&&NeoSync.activo())at=NeoSync.tocar(syncEstado());
-SYN.at=at!=null?at:null;var t0=SYN.at!=null?NeoSync.aAudio(SYN.at,ac):ac.currentTime+.06;
+SYN.at=at!=null?at:null;var t0=SYN.at!=null?NeoSync.aAudio(SYN.at,ac):ac.currentTime+.06;if(SYN.at!=null)NeoSync.entrada(ac,SYN.at);
 if(msnd==="rit"&&RIT.cur){SYN.dur=ritStepDur(RIT.cur);ritStart(t0);return}
 var c=SIG[$("sig").value];SYN.dur=60/tempoB()/c[1];CL={i:0,abs:0,next:t0};clTick();
 mt=setInterval(clTick,25);$("mt").textContent="Detener metrónomo"}

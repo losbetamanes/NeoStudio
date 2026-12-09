@@ -82,7 +82,7 @@
     }
     if (m.k === "hola") { ping(); if (lider === yo && ultimo && o.sonando && o.sonando()) enviar({ k: "play", para: m.de, at: ultimo.at, e: ultimo.e }); return; }
     if (m.k === "play") { llegaPlay(m); return; }
-    if (m.k === "stop") { lider = null; ultimo = null; if (o.alParar) o.alParar(); aviso((p.n || "Otro dispositivo") + " detuvo"); return; }
+    if (m.k === "stop") { cancelarEntrada(); lider = null; ultimo = null; if (o.alParar) o.alParar(); aviso((p.n || "Otro dispositivo") + " detuvo"); return; }
   }
   function llegaPlay(m) {
     var hecho = false;
@@ -168,6 +168,7 @@
       ".neo-sync .ns-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.neo-sync .ns-b.on{background:#d9a441;border-color:#d9a441;color:#14110a;font-weight:700}" +
       ".neo-sync .ns-e{opacity:.8;font-size:13px;margin-top:6px;min-height:1.2em}.neo-sync .ns-l{font-size:13px;margin-top:4px;opacity:.9}" +
       ".neo-sync .ns-a{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}.neo-sync .ns-a input{flex:1;min-width:90px}" +
+      ".neo-sync .ns-c{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;cursor:pointer}.neo-sync .ns-c input{width:20px;height:20px;margin:0;accent-color:#d9a441}.neo-sync[data-on='0'] .ns-c{display:none}" +
       ".neo-sync .ns-a b{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}.neo-sync[data-on='0'] .ns-a,.neo-sync[data-on='0'] .ns-l,.neo-sync[data-on='0'] .ns-x{display:none}" +
       "#neo-sync-toque{position:fixed;inset:0;z-index:90;background:rgba(10,10,12,.88);display:flex;align-items:center;justify-content:center;padding:20px}" +
       "#neo-sync-toque button{font-family:inherit;font-weight:700;font-size:20px;line-height:1.3;padding:22px 28px;border-radius:16px;border:0;background:#d9a441;color:#14110a;max-width:340px}";
@@ -180,9 +181,12 @@
     caja.innerHTML = '<div class="ns-f"><button class="ns-b ' + c + '" type="button">🔗 Tocar juntos</button>' +
       '<button class="ns-x ' + c + '" type="button" title="Cambiar de sala">Sala…</button></div>' +
       '<div class="ns-e" role="status"></div><div class="ns-l"></div>' +
+      '<label class="ns-c"><input type="checkbox"> Click de entrada (2 compases antes de arrancar)</label>' +
       '<label class="ns-a" title="Si este dispositivo suena tarde (por ejemplo con parlante Bluetooth), mueve a la izquierda; si suena antes, a la derecha.">Ajuste fino <small>(− si suena tarde)</small><input type="range" min="-300" max="300" step="5"><b></b></label>';
     el.b = caja.querySelector(".ns-b"); el.x = caja.querySelector(".ns-x"); el.e = caja.querySelector(".ns-e");
     el.l = caja.querySelector(".ns-l"); el.a = caja.querySelector(".ns-a input"); el.av = caja.querySelector(".ns-a b");
+    el.c = caja.querySelector(".ns-c input"); el.c.checked = ls("neo_sync_conteo") === "1";
+    el.c.onchange = function () { ls("neo_sync_conteo", this.checked ? "1" : "0"); };
     el.a.value = ajuste();
     el.a.oninput = function () { ls("neo_sync_ajuste", this.value); pintar(); };
     el.b.onclick = async function () {
@@ -243,13 +247,46 @@
 
   function tocar(e, mismo) {   // mismo: reusar un arranque aún pendiente (cambio de tempo justo después del play)
     if (!on) return null;
-    var at = mismo && mismo > reloj() + 250 ? mismo : reloj() + ANTICIPO;
+    var nuevo = !ultimo;   // play desde cero (no un cambio de tempo mientras suena)
+    if (mismo && ultimo && ultimo.e && ultimo.e.ci) e.ci = ultimo.e.ci;
+    else if (nuevo && ls("neo_sync_conteo") === "1") e.ci = conteoDe(e);
+    var at = mismo && mismo > reloj() + 250 ? mismo : reloj() + ANTICIPO + (e.ci ? e.ci.n * e.ci.ms : 0);
     lider = yo; ultimo = { at: at, e: e };
     enviar({ k: "play", at: at, e: e, n: o.nombre, app: o.app });
-    aviso("▶ Arrancan todos en 1,5 s");
+    aviso(e.ci ? "▶ Click de entrada: " + e.ci.n + " golpes" : "▶ Arrancan todos en 1,5 s");
     return at;
   }
-  function parar() { if (!on) return; lider = null; ultimo = null; enviar({ k: "stop", n: o.nombre }); }
+  function parar() { cancelarEntrada(); if (!on) return; lider = null; ultimo = null; enviar({ k: "stop", n: o.nombre }); }
+
+  /* ---------- Click de entrada: 2 compases antes del arranque común ---------- */
+  function conteoDe(e) {
+    var sg = String((e.modo === "rit" && e.r && e.r.s) || e.sig || "4/4").split("/"), n = +sg[0] || 4, ocho = sg[1] === "8";
+    var bpm = Math.max(20, Math.min(320, +e.bpm || 100));
+    // x/4: un golpe por negra · x/8: un golpe por corchea (el BPM marca la negra con puntillo)
+    return { n: 2 * n, pb: n, ms: ocho ? 60000 / bpm / 3 : 60000 / bpm };
+  }
+  var entradaNodos = [], entradaT = [];
+  function cancelarEntrada() {
+    entradaNodos.forEach(function (x) { try { x.stop(); } catch (e) { } }); entradaNodos = [];
+    entradaT.forEach(clearTimeout); entradaT = [];
+  }
+  // La app la llama al arrancar con un instante común (inicio = el mismo que usa para el ritmo)
+  function entrada(ac, inicio) {
+    cancelarEntrada();
+    var ci = ultimo && ultimo.e && ultimo.e.ci; if (!ci || !ac) return;
+    for (var k = 0; k < ci.n; k++) {
+      var tw = inicio - (ci.n - k) * ci.ms, ta = aAudio(tw, ac);
+      if (ta < ac.currentTime + .01) continue;   // si entró tarde, se salta lo que ya pasó
+      var fuerte = k % ci.pb === 0;
+      try {
+        var o2 = ac.createOscillator(), g = ac.createGain();
+        o2.frequency.value = fuerte ? 1500 : 1000;
+        g.gain.setValueAtTime(.0001, ta); g.gain.exponentialRampToValueAtTime(fuerte ? .5 : .3, ta + .002); g.gain.exponentialRampToValueAtTime(.0001, ta + .07);
+        o2.connect(g); g.connect(ac.destination); o2.start(ta); o2.stop(ta + .09); entradaNodos.push(o2);
+      } catch (e) { }
+      (function (num) { entradaT.push(setTimeout(function () { aviso("Entrada… " + num + " / " + ci.n); }, Math.max(0, (ta - ac.currentTime) * 1000))); })(k + 1);
+    }
+  }
 
   function iniciar(op) {
     o = op || {};
@@ -260,7 +297,7 @@
 
   window.NeoSync = {
     iniciar: iniciar, activo: function () { return on; }, tocar: tocar, parar: parar,
-    aAudio: aAudio, reloj: reloj, pedirToque: pedirToque, salir: salir,
+    aAudio: aAudio, reloj: reloj, entrada: entrada, pedirToque: pedirToque, salir: salir,
     _pares: function () { return pares; }
   };
 })();

@@ -166,6 +166,15 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .kn .kl{font:800 11px/1 Georgia,serif;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px}
 .kb{width:68px;height:68px;touch-action:none;cursor:ns-resize}.kb svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 3px #0007)}
 .kn output{font:800 12px/1 Georgia,serif;margin-top:1px;color:#1b1407}
+
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:8px 0;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(180deg,#f0cc6a,#d4a63c);color:#1a1405;font:inherit;padding:6px 14px;box-shadow:0 4px 18px #e8b84a40}
+.go .gt{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}.go b{font-size:clamp(18px,3.4vmin,26px);letter-spacing:1.5px;font-weight:900}.go small{font-size:12px;opacity:.8;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.go[data-st=relevo]{background:linear-gradient(180deg,#7fe0ff,#2fa8e0);border-color:#9fe8ff;box-shadow:0 4px 18px #2fa8e060;animation:gopul 1.6s ease-in-out infinite}
+.go[data-st=parar]{background:#2a1218;color:#ff8da1;border-color:#ff6b86;box-shadow:none}
+.go[data-st=vacio]{background:var(--pn);color:var(--mut);border-color:var(--ln);box-shadow:none}
+.go:active{transform:scale(.985)}@keyframes gopul{50%{box-shadow:0 4px 26px #2fa8e0a0}}
+.snd{position:relative}.snd::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#7fe0ff;box-shadow:0 0 8px #7fe0ff;animation:gopul 1s infinite}
+.chip.on.snd::after{background:#1a1405;box-shadow:none}
 </style>
 </head>
 <body>
@@ -184,6 +193,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
   <div class="seg" id="modeSeg"><button data-m="cancion">Canción</button><button data-m="libre">Libre</button><button data-m="ritmo">Ritmo</button></div>
   <div class="chips" id="chips"></div>
 </div>
+<button id="allBtn" class="go" aria-label="Lanzar escena"><span class="gi"></span><span class="gt"><b>▶ LANZAR</b><small></small></span></button>
 <div class="main" id="main">
   <div class="scenes" id="scenes"></div>
   <div class="grid" id="grid"></div>
@@ -191,7 +201,6 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 <div id="ritView" class="ritv" hidden></div>
 <div id="libre" class="libre" hidden></div>
 <div class="foot">
-  <button class="btn" id="allBtn">▶ Todos</button>
   <button class="btn" id="qBtn">Entra: compás</button>
 </div>
 
@@ -396,7 +405,7 @@ function proximo(){
   return T.gridR+Math.ceil((n+m-T.gridR)/q)*q;
 }
 
-async function lanzar(key,p){
+async function lanzar(key,p,tt){
   unlock();
   var v=T.voices.get(key);
   if(v&&!v.dead){
@@ -410,7 +419,7 @@ async function lanzar(key,p){
   if(!tieneContenido(p)){toast("Este pad está vacío: toca ✏ para elegir un audio o un ritmo");return}
   var buf=p.m==="rit"?null:await bufOf(p.aid);
   if(p.m!=="rit"&&!buf){toast("Falta el audio «"+(p.an||p.n)+"». Toca ✏ para elegirlo de nuevo.",3200);return}
-  var primero=idle(),t=proximo();
+  var primero=idle(),t=tt||proximo();
   if(primero)T.gridR=t;
   v=mkVoz(key,p,buf,t,null);if(!v)return;
   T.voices.set(key,v);
@@ -418,8 +427,9 @@ async function lanzar(key,p){
 }
 
 /* ---------- Tocar juntos ---------- */
+var SIL=false;
 function difundir(ev,at){
-  if(!sync()||sincRemoto)return;
+  if(SIL||!sync()||sincRemoto)return;
   var on=[];T.voices.forEach(function(v,k){if(v.dead)return;if(v.stopR&&v.stopR<=at+5)return;if(ev.act==="stop"&&k===ev.k)return;var s=snapshot(v.p);s.k=String(k).replace(/^r:/,"");s.ds=v.startR-at;on.push(s)});
   try{NeoSync.tocar({app:"NeoPads",bpm:cfg.bpm,beats:cfg.beats,dt:T.gridR-at,ev:ev,on:on},at)}catch(e){}
 }
@@ -648,7 +658,38 @@ document.addEventListener("keydown",function(e){
   if(e.key===" "){e.preventDefault();pararTodo()}
 });
 $("#stopTop").onclick=function(){pararTodo()};
-$("#allBtn").onclick=function(){escena().pads.forEach(function(q,j){if(!tieneContenido(q))return;var k=keyOf(j),v=T.voices.get(k);if(v&&!v.dead)return;lanzar(k,q)})};
+/* ▶ LANZAR / RELEVO: lo que suena sale y entra la escena elegida, todo en el mismo compás */
+var suenaT=0;
+function pintaSuena(){var n=now();if(n-suenaT<250)return;suenaT=n;var bs={},ss={};
+  T.voices.forEach(function(v,k){if(v.dead||(v.stopR&&v.stopR<=n+5))return;var a=String(k).split(":");if(a.length===3){bs[a[0]]=1;ss[a[0]+":"+a[1]]=1}});
+  document.querySelectorAll("[data-b]").forEach(function(el){el.classList.toggle("snd",!!bs[el.dataset.b])});
+  document.querySelectorAll("#scenes [data-s]").forEach(function(el){el.classList.toggle("snd",!!ss[cfg.bi+":"+el.dataset.s])})}
+function goInfo(){
+  var sc=escena(),tg={},nT=0,nOn=0,otros=0,n=now();
+  sc.pads.forEach(function(q,j){if(tieneContenido(q)){var k=keyOf(j);tg[k]=1;nT++;var v=T.voices.get(k);if(v&&!v.dead&&!(v.stopR&&v.stopR<=n+5))nOn++}});
+  T.voices.forEach(function(v,k){if(v.dead||tg[k]||(v.stopR&&v.stopR<=n+5)||(v.p&&v.p.fi))return;otros++});
+  var nom=cfg.mode==="cancion"?(banco().n||"Banco")+" · "+(sc.n||"Escena"):(banco().n||"Banco");
+  var est=!nT?"vacio":(otros?"relevo":(nOn===nT?"parar":"lanzar"));
+  return{est:est,tg:tg,nom:nom,c:banco().c}}
+async function goClick(){
+  var g=goInfo();if(g.est==="vacio"){toast("Esta escena no tiene pads con sonido todavía");return}
+  unlock();var t=g.est==="parar"?proximo():proximo(),idl=idle();
+  if(g.est==="parar"){T.voices.forEach(function(v,k){if(!v.dead&&g.tg[k]&&!(v.stopR&&v.stopR<=now()+5))progStop(v,t)});difundir({act:"stop",k:"-"},t);return}
+  SIL=true;
+  try{
+    T.voices.forEach(function(v,k){if(v.dead||g.tg[k]||(v.stopR&&v.stopR<=t+5)||(v.p&&v.p.fi))return;
+      if(v.startR>now()+30){killVoz(v);T.voices.delete(k)}else progStop(v,t)});
+    var ps=[];escena().pads.forEach(function(q,j){if(!tieneContenido(q))return;var k=keyOf(j),v=T.voices.get(k);if(v&&!v.dead&&!(v.stopR&&v.stopR<=now()+5))return;if(v&&!v.dead)T.voices.delete(k);ps.push([k,q])});
+    for(var i=0;i<ps.length;i++){var primero=idle();await lanzar(ps[i][0],ps[i][1],t);if(primero&&i===0)T.gridR=t}
+  }finally{SIL=false}
+  difundir({act:"relevo"},t);
+}
+$("#allBtn").onclick=goClick;
+var goTxt="";function pintaGo(){
+  var b=$("#allBtn");if(!b||b.hidden)return;var g=goInfo(),key=g.est+"|"+g.nom+"|"+g.c;if(key===goTxt)return;goTxt=key;
+  b.dataset.st=g.est;
+  b.querySelector("b").textContent={lanzar:"▶ LANZAR",relevo:"⇄ RELEVO",parar:"■ PARAR ESCENA",vacio:"▶ LANZAR"}[g.est];
+  b.querySelector("small").textContent={lanzar:g.nom,relevo:"Sale lo que suena y entra "+g.nom,parar:g.nom+" está sonando",vacio:"Sin pads con sonido en "+g.nom}[g.est]}
 $("#qBtn").onclick=function(){cfg.quant={bar:"beat",beat:"now",now:"bar"}[cfg.quant];guardar();pintaTodo()};
 $("#cfgBtn").onclick=function(){$("#mst").value=cfg.master;$("#clk").checked=!!cfg.click;$("#mstO").textContent=Math.round(cfg.master*100);$("#drFolder").value=DR.folder||"";$("#drKey").value=DR.key||"";libRefresh();$("#ovCfg").hidden=false};
 document.querySelectorAll(".ov").forEach(function(o){o.addEventListener("pointerdown",function(e){if(e.target===o||e.target.hasAttribute&&e.target.hasAttribute("data-close")){o.hidden=true;pintaTodo()}})});
@@ -659,7 +700,7 @@ $("#beatsSeg").onclick=function(e){var b=e.target.closest("button");if(!b)return
 
 /* animación */
 function frame(){
-  var n=now(),run=!idle();
+  var n=now(),run=!idle();pintaGo();pintaSuena();
   // pulsos
   var bs=$("#beats").children;
   if(run){var pos=((n-T.gridR)/beatMs());var bi=Math.floor(pos);var bb=((bi%cfg.beats)+cfg.beats)%cfg.beats;var fr=pos-bi;

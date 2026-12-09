@@ -280,7 +280,7 @@ if(!ART.list.some(function(x){return x.id===ART.cur}))ART.cur=ART.list[0].id;
 cfg=loadCfg(ART.cur);
 var gtm=0;
 function guardar(){clearTimeout(gtm);gtm=setTimeout(guardarYa,200)}
-function guardarYa(){clearTimeout(gtm);cfg._t=Date.now();var me=ART.list.find(function(x){return x.id===ART.cur});if(me)me.t=cfg._t;lss("neopads_a_"+ART.cur,JSON.stringify(strip(cfg)));lss("neopads_art",JSON.stringify(ART));lss("neopads_drive",JSON.stringify(DR));nubePushSoon(ART.cur)}
+function guardarYa(){clearTimeout(gtm);cfg._t=Date.now();var me=ART.list.find(function(x){return x.id===ART.cur});if(me)me.t=cfg._t;lss("neopads_a_"+ART.cur,JSON.stringify(strip(cfg)));lss("neopads_art",JSON.stringify(ART));lss("neopads_drive",JSON.stringify(DR));nubePushSoon(ART.cur);edScan()}
 function artNombre(){var m=ART.list.find(function(x){return x.id===ART.cur});return m?m.n:"Artista"}
 function banco(){return cfg.banks[Math.min(cfg.bi,cfg.banks.length-1)]}
 function escena(){var b=banco();b.si=Math.min(b.si||0,b.scenes.length-1);return b.scenes[b.si]}
@@ -548,7 +548,7 @@ async function bajarFaltantes(){
   toast(ok+" de "+ids.length+" audios listos",2600)}
 loadScript("neo-sync.js").then(function(){
   NeoSync.iniciar({cliente:syncCliente,app:"NeoPads",nombre:(function(){try{return localStorage.getItem("neo_nombre")}catch(e){return""}})()||"NeoPads",caja:$("#syncBox"),claseBoton:"btn",
-    alActivar:function(){unlock()},alTocar:aplicarRemoto,alParar:function(){sincRemoto=true;pararTodo(true);sincRemoto=false},sonando:sonando});
+    alActivar:function(){unlock()},alTocar:aplicarRemoto,alMensaje:edAplicar,alParar:function(){sincRemoto=true;pararTodo(true);sincRemoto=false},sonando:sonando});
 }).catch(function(){});
 $("#syncBtn").onclick=function(){$("#ovSync").hidden=false};
 
@@ -838,10 +838,48 @@ function smReg(key,id,n){
     var a2=ctx(),s=a2.createBufferSource(),g=a2.createGain();s.buffer=b;s.playbackRate.value=vi===1?1.15:vi===2?.87:1;g.gain.value=v*SMG[key]*.85;s.connect(g);g.connect(o);s.start(t)};
   if(!decoded.has(id))bufOf(id).catch(function(){})}
 function smSync(r){if(!r||!r.t)return;var sm=r.sm||{},any=false;for(var k in r.t)if(SMP[k]){sm[k]=SMP[k];any=true}if(any)r.sm=sm}
-function smFrom(r){if(!r||!r.sm)return;var ch=false;for(var k in r.sm){var x=r.sm[k];if(!x||!x.id)continue;if(!SMP[k]||SMP[k].id!==x.id||!NeoRit.SND[k]){smReg(k,x.id,x.n);ch=true}}if(ch)smPersist()}
+function smFrom(r){if(!r||!r.sm)return;var ch=false;for(var k in r.sm){var x=r.sm[k];if(!x||!x.id)continue;if(!SMP[k]||SMP[k].id!==x.id||!NeoRit.SND[k]){smReg(k,x.id,x.n);ch=true}if(/^d:/.test(x.id)&&!enLib(x.id)&&!decoded.has(x.id))smBajar(x.id,x.n)}if(ch)smPersist()}
 Object.keys(SMP).forEach(function(k){smReg(k,SMP[k].id,SMP[k].n)});
 function smElegir(r,cb){abrirLib(async function(it){if(!it)return;var key=smKey(it.id);smReg(key,it.id,it.name);smPersist();await bufOf(it.id);
   r.sm=r.sm||{};r.sm[key]=SMP[key];if(!r.t[key])r.t[key]=new Array(NeoRit.len(r)+1).join(".");guardar();cb(key)})}
+/* ---------- Ediciones en vivo entre dispositivos (Tocar juntos): cada cambio a un pad se manda y se aplica al instante ---------- */
+var ED={last:{},meta:null,rem:false};
+function edSig(p){return p?JSON.stringify(p):""}
+function edScan(){
+  if(ED.rem)return;var out=[];if(ED.cid!==ART.cur){ED.cid=ART.cur;ED.last={};ED.meta=null}
+  cfg.banks.forEach(function(bk,bi){bk.scenes.forEach(function(sc,si){sc.pads.forEach(function(p,j){var k=bi+":"+si+":"+j,sg=edSig(p);
+    if(ED.last[k]===undefined){ED.last[k]=sg;return}
+    if(ED.last[k]!==sg){ED.last[k]=sg;if(p&&p.rt)smSync(p.rt);out.push({bi:bi,si:si,j:j,p:p?JSON.parse(edSig(p)):null})}})})});
+  var meta=JSON.stringify({b:cfg.banks.map(function(b){return[b.n,b.c||0,b.bpm||0,b.scenes.map(function(s){return[s.n,s.c||0]})]}),bpm:cfg.bpm,beats:cfg.beats,quant:cfg.quant}),mt=null;
+  if(ED.meta!==null&&ED.meta!==meta)mt=JSON.parse(meta);ED.meta=meta;
+  if(!sync()||(!out.length&&!mt))return;
+  try{NeoSync.mensaje({t:"ed",e:out,m:mt,idle:idle()})}catch(e){}
+}
+function edAplicar(d){
+  if(!d||d.t!=="ed")return;ED.rem=true;var redraw=false;
+  try{
+    (d.e||[]).forEach(function(x){var bk=cfg.banks[x.bi];if(!bk)return;
+      while(bk.scenes.length<=x.si)bk.scenes.push({n:"Escena "+(bk.scenes.length+1),pads:[null,null,null,null,null,null,null,null]});
+      var sc=bk.scenes[x.si],cur=sc.pads[x.j],key=x.bi+":"+x.si+":"+x.j;
+      if(!x.p){var v0=T.voices.get(key);if(v0&&!v0.dead)killVoz(v0);sc.pads[x.j]=null}
+      else{if(cur&&typeof cur==="object"){Object.keys(cur).forEach(function(k){delete cur[k]});Object.assign(cur,x.p)}else sc.pads[x.j]=x.p;
+        var pd=sc.pads[x.j];if(pd.rt)smFrom(pd.rt);
+        [key,"r:"+key].forEach(function(kk){var v=T.voices.get(kk);if(v&&!v.dead){v.p=pd;try{fx(v,pd)}catch(e){}}});
+        if(pd.m!=="rit"&&pd.aid&&!decoded.has(pd.aid)){var id0=pd.aid;bufOf(id0).then(function(b){if(!b&&/^d:/.test(id0))smBajar(id0,pd.an||pd.n)})}}
+      ED.last[key]=edSig(sc.pads[x.j]);if(x.bi===cfg.bi)redraw=true});
+    var m=d.m;if(m){
+      m.b.forEach(function(b,bi){var bk=cfg.banks[bi];if(!bk)return;bk.n=b[0];if(b[1])bk.c=b[1];else delete bk.c;if(b[2])bk.bpm=b[2];else delete bk.bpm;
+        b[3].forEach(function(s,si){var sc=bk.scenes[si];if(!sc)return;sc.n=s[0];if(s[1])sc.c=s[1];else delete sc.c})});
+      if(m.beats&&m.beats!==cfg.beats&&idle()){cfg.beats=m.beats;pintaBeats()}
+      if(m.quant&&m.quant!==cfg.quant)cfg.quant=m.quant;
+      if(m.bpm&&idle()&&m.bpm!==cfg.bpm){cfg.bpm=m.bpm;pintaBpm()}
+      ED.meta=JSON.stringify({b:cfg.banks.map(function(b){return[b.n,b.c||0,b.bpm||0,b.scenes.map(function(s){return[s.n,s.c||0]})]}),bpm:cfg.bpm,beats:cfg.beats,quant:cfg.quant});redraw=true}
+    guardarYa();
+    if(redraw){var ae=document.activeElement,typing=ae&&(ae.tagName==="INPUT"||ae.tagName==="SELECT");
+      if(cfg.mode==="ritmo"){if(!typing&&!RDRAG)dibujaRitmo()}else if(!typing&&$("#ovPad").hidden&&$("#ovMng").hidden)pintaTodo()}
+  }finally{ED.rem=false}
+}
+async function smBajar(id,n){if(!DR.key||!navigator.onLine||enLib(id))return;try{var r=await fetch("https://www.googleapis.com/drive/v3/files/"+id.slice(2)+"?alt=media&key="+encodeURIComponent(DR.key));if(!r.ok)return;var data=await r.arrayBuffer();await idbPut({id:id,name:n||"Sonido",size:data.byteLength,from:"drive",data:data});await libRefresh();bufOf(id)}catch(e){}}
 function ritList(){return misRit().concat(NeoRit.RITMOS)}
 function ritPreset(p,id){var r=ritList().find(function(x){return x.id===id})||NeoRit.RITMOS[0];
   p.rt={id:r.id,n:r.n,s:r.s,t:JSON.parse(JSON.stringify(r.t)),len:NeoRit.len(r),sw:r.sw||0,v:JSON.parse(JSON.stringify(r.v||{})),b:r.b};if(r.g==="Mis ritmos")p.rt.mid=r.id;if(r.sm){p.rt.sm=JSON.parse(JSON.stringify(r.sm));smFrom(p.rt)}
@@ -898,8 +936,8 @@ function dibujaRitmo(){
   if(RPK){
     var rr=p.rt,all0=ritList(),gs0={};all0.forEach(function(x){(gs0[x.g||"Otros"]=gs0[x.g||"Otros"]||[]).push(x)});
     h+='<div class="rgrid" id="rPick"><div class="rpt">Arma tu ritmo</div><div class="hint" style="margin-top:0">Toca los instrumentos que quieras usar. Los pasos los pintas en el siguiente paso.</div><div class="tiles t4">';
-    Object.keys(NeoRit.INST).forEach(function(k){h+='<button class="tile'+(rr.t[k]?" sel":"")+'" data-pk="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'});
     h+='<button class="tile smn" data-smp="1">'+svgI(PIC.plus)+'<span>Sonido de mi carpeta</span></button>';
+    Object.keys(NeoRit.INST).forEach(function(k){h+='<button class="tile'+(rr.t[k]?" sel":"")+'" data-pk="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'});
     h+='</div><div class="rpt" style="margin-top:18px;font-size:14px;color:var(--mut)">O parte de un estilo ya hecho</div>';
     for(var gg in gs0)h+='<div class="rgt">'+esc(gg)+'</div><div class="pills wr">'+gs0[gg].map(function(x){return'<button class="pill" data-ps="'+esc(x.id)+'">'+esc(x.n)+'</button>'}).join("")+'</div>';
     h+='</div><div class="rbar"><button class="btn g" id="rNext" style="padding:15px"'+(Object.keys(rr.t).length?"":" disabled")+'>Seguir: pintar los pasos →</button></div>';
@@ -958,7 +996,7 @@ function ritBind(i,p){
   $("#rAdd").onclick=function(){
     var libres=Object.keys(NeoRit.INST).filter(function(k){return!r.t[k]});
     var d=document.createElement("div");d.className="pop";
-    d.innerHTML='<div class="popc"><h3>Añadir instrumento <button aria-label="Cerrar">×</button></h3>'+(libres.length?'<div class="tiles">'+libres.map(function(k){return'<button class="tile" data-a="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'}).join("")+'<button class="tile smn" data-smp="1">'+svgI(PIC.plus)+'<span>Sonido de mi carpeta</span></button></div>':'<div class="tiles"><button class="tile smn" data-smp="1">'+svgI(PIC.plus)+'<span>Sonido de mi carpeta</span></button></div>')+'</div>';
+    d.innerHTML='<div class="popc"><h3>Añadir instrumento <button aria-label="Cerrar">×</button></h3>'+'<div class="tiles"><button class="tile smn" data-smp="1">'+svgI(PIC.plus)+'<span>Sonido de mi carpeta</span></button>'+libres.map(function(k){return'<button class="tile" data-a="'+k+'">'+ritIcon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'}).join("")+'</div>'+'</div>';
     document.body.appendChild(d);
     var cerrar=function(){d.remove()};
     d.addEventListener("pointerdown",function(e){if(e.target===d)cerrar()});d.querySelector("h3 button").onclick=cerrar;

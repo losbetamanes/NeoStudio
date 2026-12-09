@@ -82,6 +82,7 @@
     }
     if (m.k === "hola") { ping(); if (lider === yo && ultimo && o.sonando && o.sonando()) enviar({ k: "play", para: m.de, at: ultimo.at, e: ultimo.e }); return; }
     if ((m.k === "play" || m.k === "stop") && !mismaFamilia(m.app)) return;   // NeoPads y el metrónomo (SongDraft/NeoTune) no se mezclan
+    if (m.k === "u") { if (mismaFamilia(m.app) && o.alMensaje) { try { o.alMensaje(m.d, m.de); } catch (e) { } } return; }   // mensajes sueltos de la app (ediciones en vivo)
     if (m.k === "play") { llegaPlay(m); return; }
     if (m.k === "stop") { cancelarEntrada(); lider = null; ultimo = null; if (o.alParar) o.alParar(); aviso((p.n || "Otro dispositivo") + " detuvo"); return; }
   }
@@ -259,6 +260,7 @@
     aviso(e.ci ? "▶ Click de entrada: " + e.ci.n + " golpes" : "▶ Arrancan todos en 1,5 s");
     return at;
   }
+  function mensaje(d) { if (!on || !canal) return false; enviar({ k: "u", d: d, app: o.app }); return true; }
   function parar() { cancelarEntrada(); if (!on) return; lider = null; ultimo = null; enviar({ k: "stop", n: o.nombre, app: o.app }); }
 
   /* ---------- Click de entrada: 2 compases antes del arranque común ---------- */
@@ -299,7 +301,7 @@
   }
 
   window.NeoSync = {
-    iniciar: iniciar, activo: function () { return on; }, tocar: tocar, parar: parar,
+    iniciar: iniciar, activo: function () { return on; }, tocar: tocar, parar: parar, mensaje: mensaje,
     aAudio: aAudio, reloj: reloj, entrada: entrada, pedirToque: pedirToque, salir: salir,
     _pares: function () { return pares; }
   };

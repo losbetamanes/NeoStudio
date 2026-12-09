@@ -13,15 +13,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:
 body{display:flex;flex-direction:column;height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 button{font:inherit;color:inherit;cursor:pointer}
 [hidden]{display:none!important}
-.top{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:nowrap}
+.top{display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:nowrap}
 .top .brand{color:var(--gold);font-weight:800;font-size:16px;letter-spacing:.5px}
 .top a.home{color:var(--mut);text-decoration:none;font-size:13px;border:1px solid var(--ln);border-radius:99px;padding:4px 10px}
-.chipb{border:1px solid var(--ln);background:var(--pn);border-radius:99px;padding:5px 11px;font-size:12px;color:var(--mut)}
+.chipb{white-space:nowrap;border:1px solid var(--ln);background:var(--pn);border-radius:99px;padding:5px 9px;font-size:12px;color:var(--mut)}
 .chipb.on{color:var(--ok);border-color:#1f5c52}
 .sp{flex:1}
 .bpm{display:flex;align-items:center;gap:2px;background:var(--pn);border:1px solid var(--ln);border-radius:12px}
-.bpm button{border:0;background:none;width:30px;height:34px;font-size:20px;color:var(--gold)}
-.bpm b{min-width:62px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+.bpm button{border:0;background:none;width:28px;height:34px;font-size:20px;color:var(--gold)}
+.bpm b{min-width:56px;font-size:14px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
 .bpm.lock b{opacity:.55}
 .beats{display:flex;gap:4px;margin-bottom:8px}
 .beats i{flex:1;height:9px;border-radius:5px;background:var(--ln);transition:background .06s}
@@ -101,20 +101,39 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 .rctl #rS{flex:1 1 100%}
 @media (min-width:700px){.rctl #rS{flex:1 1 0}}
 .rtit{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
-.rpg{display:flex;gap:6px}.rpg button{flex:1;padding:7px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--mut);font-size:13px;font-weight:700}.rpg button.on{background:#2b2410;border-color:var(--gold);color:var(--gold)}
+.rpgx{display:none}.rpg{display:flex;gap:6px}.rpg button{flex:1;padding:7px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--mut);font-size:13px;font-weight:700}.rpg button.on{background:#2b2410;border-color:var(--gold);color:var(--gold)}
 .rgrid{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto}
-.rrow{flex:1 0 40px;max-height:76px;display:flex;align-items:stretch;gap:6px;min-height:40px}
+.rrow{display:flex;align-items:stretch;gap:6px}
 .rlab{width:78px;flex:none;text-align:left;background:var(--pn2);border:1px solid var(--ln);border-radius:10px;padding:4px 7px;line-height:1.15;display:flex;flex-direction:column;justify-content:center}
 .rlab b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rlab small{font-size:10px;color:var(--mut)}
-.rcells{flex:1;display:flex;gap:3px;touch-action:none;min-width:0}
+.rcells{flex:1;display:grid;grid-template-columns:repeat(var(--grp,4),1fr);grid-auto-rows:1fr;gap:3px 9px;touch-action:none;min-width:0}
+.gp{display:grid;grid-template-columns:repeat(var(--spb,4),1fr);gap:3px;min-width:0}
 .c{flex:1;min-width:0;border-radius:7px;background:#12151f;border:1px solid #232941}
-.c.g{margin-left:6px}.c.g:first-child{margin-left:0}
+
 .c.o{background:#5a4a1c;border-color:#5a4a1c}.c.x{background:#b8902f;border-color:#b8902f}.c.X{background:var(--gold);border-color:#fff}
 .c.ph{box-shadow:inset 0 0 0 2px #fff}
 .rdel{width:26px;flex:none;border:0;background:none;color:var(--mut);font-size:18px;padding:0}
-.rq{display:flex;gap:6px;align-items:center}.rq .seg{flex:1}.rq .seg button{flex:1;padding:9px 4px;font-size:14px}
-.ract{display:flex;gap:8px}
-.ract .btn{flex:1}.ract .big{flex:2;font-size:17px;padding:15px 8px}
+.pills{display:inline-flex;gap:4px}
+.pill{border:1px solid var(--ln);background:none;color:var(--mut);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;letter-spacing:.2px}
+.pill.on{border-color:var(--gold);color:var(--gold);background:#2b24101f}
+.rsw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rsw small{color:var(--mut);font-size:12px}
+.rbar{display:flex;align-items:center;gap:10px;padding-top:2px}
+.rbar .pills{flex:1;flex-wrap:wrap}
+.rbar small{display:block;color:var(--mut);font-size:11px;margin-bottom:4px;width:100%}
+.rq{flex:1}
+.round{width:62px;height:62px;border-radius:50%;border:0;background:var(--gold);color:#1a1405;font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px #e8b94a40;flex:none;padding:0}
+.round.wait{animation:bl .32s infinite alternate}
+.round.stop{background:#f3efe3}
+.round.plus{width:54px;height:54px;background:var(--pn2);color:var(--gold);border:2px solid var(--gold);font-size:32px;font-weight:300;box-shadow:none}
+.ico{width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:var(--pn);color:#ffb3bb;font-size:18px;padding:0;flex:none}
+.pop{position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px}
+.popc{width:100%;max-width:440px;max-height:86dvh;overflow-y:auto;background:var(--pn);border:1px solid var(--ln);border-radius:22px;padding:16px}
+.popc h3{margin:0 0 12px;font-size:16px;color:var(--gold);display:flex}.popc h3 button{margin-left:auto;border:0;background:none;color:var(--mut);font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;background:var(--pn2);border:1px solid var(--ln);color:var(--fg);font-size:12px;text-align:center;line-height:1.2}
+.tile svg{width:30px;height:30px;color:var(--gold)}
+.tile:active{background:#2b2410;border-color:var(--gold)}
+.rlab{position:relative}.rlab svg{width:16px;height:16px;color:var(--gold);margin-bottom:2px}
 .rmsg{margin:auto;text-align:center;color:var(--mut);padding:24px;line-height:1.5}
 </style>
 </head>
@@ -122,8 +141,9 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 <div class="top">
   <span class="brand">NEOPADS</span>
   <a class="home" id="home" href="index.html" hidden>Inicio</a>
-  <button class="chipb" id="syncBtn">🔗 Juntos</button>
+  <button class="chipb" id="syncBtn">🔗</button>
   <span class="sp"></span>
+  <button class="ico" id="stopTop" aria-label="Parar todo" title="Parar todo (barra espaciadora)">■</button>
   <div class="bpm" id="bpmBox"><button id="bm" aria-label="Menos tempo">−</button><b id="bpmV">100 BPM</b><button id="bp" aria-label="Más tempo">+</button></div>
   <button class="chipb" id="cfgBtn" aria-label="Ajustes">⚙</button>
 </div>
@@ -139,7 +159,6 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 <div id="ritView" class="ritv" hidden></div>
 <div id="libre" class="libre" hidden></div>
 <div class="foot">
-  <button class="btn r" id="stopAll">■ Parar todo</button>
   <button class="btn" id="qBtn">Entra: compás</button>
   <button class="btn" id="editBtn">Editar</button>
 </div>
@@ -457,9 +476,9 @@ $("#grid").addEventListener("pointerdown",function(e){
 document.addEventListener("keydown",function(e){
   if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key>="1"&&e.key<="8"&&!e.repeat&&!document.querySelector(".ov:not([hidden])")){var i=+e.key-1,p=escena().pads[i];if(p)lanzar(keyOf(i),p)}
-  if(e.key===" "){e.preventDefault();$("#stopAll").click()}
+  if(e.key===" "){e.preventDefault();pararTodo()}
 });
-$("#stopAll").onclick=function(){pararTodo()};
+$("#stopTop").onclick=function(){pararTodo()};
 $("#qBtn").onclick=function(){cfg.quant={bar:"beat",beat:"now",now:"bar"}[cfg.quant];guardar();pintaTodo()};
 $("#editBtn").onclick=function(){edit=!edit;pintaTodo()};
 $("#cfgBtn").onclick=function(){$("#mst").value=cfg.master;$("#clk").checked=!!cfg.click;$("#mstO").textContent=Math.round(cfg.master*100);$("#drFolder").value=cfg.drive.folder||"";$("#drKey").value=cfg.drive.key||"";libRefresh();$("#ovCfg").hidden=false};
@@ -499,10 +518,10 @@ function abrirPad(k,i){
   curKey=k;if(i==null)i=+String(k).split(":")[2];curIdx=i;
   var sc=escena(),p=sc.pads[i];
   if(!p){p={n:"Pad "+(i+1),aid:"",an:"",m:"loop",c:i,v:.8,lo:0,hi:0,fl:0,rv:0,bo:0,au:false,fi:false};sc.pads[i]=p;guardar()}
-  var h='<h3>Pad '+(i+1)+' <button data-close>×</button></h3>'+
+  var h='<h3>Pad '+(i+1)+' · volumen, efectos y opciones <button data-close>×</button></h3>'+
   '<input type="text" id="pN" value="'+esc(p.n)+'" placeholder="Nombre">'+
   '<div class="row"><span>Tipo</span><div class="seg" id="pM"><button data-m="loop"'+(p.m==="loop"?' class="on"':'')+'>Loop</button><button data-m="one"'+(p.m==="one"?' class="on"':'')+'>Una vez</button><button data-m="rit"'+(p.m==="rit"?' class="on"':'')+'>Ritmo</button></div></div>'+
-  (p.m==="rit"?'<div class="row"><span>Ritmo</span><button class="btn" id="pR" style="flex:1;text-align:left">🥁 '+esc(p.rt?(p.rt.n||"Mi ritmo")+" · "+NeoRit.len(p.rt)+" pasos · "+p.rt.s:"Elegir ritmo…")+'</button></div>':
+  (p.m==="rit"?'<div class="row"><span>Ritmo</span><button class="btn" id="pR" style="flex:1;text-align:left">🥁 Abrir caja de ritmos · '+esc(p.rt?(p.rt.n||"Mi ritmo"):"")+'</button></div>':
   '<div class="row"><span>Audio</span><button class="btn" id="pA" style="flex:1;text-align:left">'+esc(p.an||"Elegir audio…")+'</button></div>')+
   '<div class="row"><span>Color</span><div class="sw" id="pC">'+COL.map(function(c,j){return'<button data-c="'+j+'" style="--c:'+c+'" class="'+((p.c==null?i:p.c)%COL.length===j?"on":"")+'"></button>'}).join("")+'</div></div>'+
   sl("pV","Volumen",0,1,.01,p.v==null?.8:p.v)+sl("pLo","Graves",-12,12,.5,p.lo||0)+sl("pHi","Agudos",-12,12,.5,p.hi||0)+sl("pFl","Filtro",-1,1,.01,p.fl||0)+sl("pRv","Reverb",0,1,.01,p.rv||0)+
@@ -541,30 +560,29 @@ var RPG=0,RSEL=-1,RDRAG=null,RPH=-1;
 function ritPad(){var i=cfg.rs||0;return escena().pads[i]}
 function dibujaRitmo(){
   var sc=escena(),i=Math.min(cfg.rs||0,7),p=sc.pads[i],h="",bk=banco();
-  h+='<div class="rtit">'+esc(bk.n)+' · '+esc(sc.n)+' <span style="flex:1"></span>elige un pad para armar su ritmo</div><div class="rslots">';
+  h+='<div class="rtit">'+esc(bk.n)+' · '+esc(sc.n)+'<span style="flex:1"></span>'+(p&&p.m==="rit"?'<button class="pill" id="rMix">🎚 Volumen y efectos</button>':'')+'</div><div class="rslots">';
   for(var j=0;j<8;j++){var q=sc.pads[j],isR=q&&q.m==="rit";
     h+='<button class="rs'+(q?" has":"")+(j===i?" sel":"")+'" data-j="'+j+'" style="--c:'+(q?colorDe(q,j):"#888")+'">'+(q?(isR?"🥁":"♪"):"＋")+'<small>'+(j+1)+'</small></button>'}
   h+='</div>';
   if(!p||p.m!=="rit"){
     h+='<div class="rmsg">'+(p?'El pad '+(i+1)+' tiene un audio («'+esc(p.n)+'»).<br>':'El pad '+(i+1)+' está vacío.<br>')+'<br><button class="btn g" id="rMake" style="flex:none;padding:14px 22px">🥁 '+(p?'Cambiarlo por un ritmo':'Crear ritmo aquí')+'</button></div>';
     $("#ritView").innerHTML=h;ritBind(i,p);return}
-  var r=p.rt,L=NeoRit.len(r),spb=NeoRit.spb(r),spp=Math.min(L,NeoRit.bar(r)),pages=Math.ceil(L/spp);RPG=Math.min(RPG,pages-1);
+  var r=p.rt,L=NeoRit.len(r),spb=NeoRit.spb(r),bar=Math.min(L,NeoRit.bar(r)),lines=Math.ceil(L/bar);
   var all=ritList(),gs={};all.forEach(function(x){(gs[x.g||"Otros"]=gs[x.g||"Otros"]||[]).push(x)});
   var o1='<option value="_p">'+esc(r.n||"Mi ritmo")+'</option>';for(var g in gs)o1+='<optgroup label="'+esc(g)+'">'+gs[g].map(function(x){return'<option value="'+esc(x.id)+'">'+esc(x.n)+'</option>'}).join("")+'</optgroup>';
   h+='<div class="rctl"><select id="rS" aria-label="Estilo">'+o1+'</select><select id="rM" aria-label="Compás">'+NeoRit.METERS.map(function(m){return'<option'+(r.s===m?" selected":"")+'>'+m+'</option>'}).join("")+'</select>'+
      '<select id="rL" aria-label="Pasos">'+NeoRit.stepOpts(r).map(function(n){return'<option value="'+n+'"'+(L===n?" selected":"")+'>'+n+' pasos</option>'}).join("")+'</select>'+
-     '<select id="rW" aria-label="Swing"'+(r.s==="6/8"?" disabled":"")+'>'+NeoRit.SWN.map(function(n,k){return'<option value="'+k+'"'+((r.sw||0)===k?" selected":"")+'>'+(k?"Swing "+n.toLowerCase():"Sin swing")+'</option>'}).join("")+'</select></div>';
-  if(pages>1){h+='<div class="rpg">';for(var k=0;k<pages;k++)h+='<button data-pg="'+k+'" class="'+(k===RPG?"on":"")+'">Compás '+(k+1)+'</button>';h+='</div>'}
-  h+='<div class="rgrid" id="rGrid">';
+     '<div class="pills" id="rW" style="margin-left:auto">'+NeoRit.SWN.map(function(n,k){return'<button class="pill'+((r.sw||0)===k?" on":"")+'" data-w="'+k+'"'+(r.s==="6/8"?" disabled":"")+'>'+(k?n:"Recto")+'</button>'}).join("")+'</div></div>';
+  h+='<div class="rgrid" id="rGrid" style="--cols:'+bar+'">';
   Object.keys(r.t).forEach(function(k){var pt=r.t[k],vi=(r.v&&r.v[k])||0;
-    h+='<div class="rrow" data-k="'+k+'"><button class="rlab" data-lab="'+k+'"><b>'+esc(nombreInst(k))+'</b><small>'+esc((NeoRit.INST[k]&&NeoRit.INST[k].v[vi])||"")+'</small></button><div class="rcells">';
-    for(var c=RPG*spp;c<Math.min(L,(RPG+1)*spp);c++){var ch=pt.charAt(c%pt.length);h+='<i class="c'+(ch==="X"||ch==="x"||ch==="o"?" "+ch:"")+((c-RPG*spp)%spb===0?" g":"")+'" data-i="'+c+'"></i>'}
+    h+='<div class="rrow" data-k="'+k+'" style="flex:'+lines+' 0 '+(lines*40)+'px;max-height:'+(lines*78)+'px"><button class="rlab" data-lab="'+k+'">'+NeoRit.icon(k)+'<b>'+esc(nombreInst(k))+'</b><small>'+esc((NeoRit.INST[k]&&NeoRit.INST[k].v[vi])||"")+'</small></button><div class="rcells" style="--grp:'+(bar/spb)+';--spb:'+spb+'">';
+    for(var c=0;c<L;c++){var ch=pt.charAt(c%pt.length);if(c%spb===0)h+='<div class="gp">';h+='<i class="c'+(ch==="X"||ch==="x"||ch==="o"?" "+ch:"")+'" data-i="'+c+'"></i>';if(c%spb===spb-1||c===L-1)h+='</div>'}
     h+='</div><button class="rdel" data-del="'+k+'" aria-label="Quitar">×</button></div>'});
   h+='</div>';
-  h+='<div class="rq"><div class="seg" id="rQ"><button data-q="bar">Al compás</button><button data-q="beat">Al tiempo</button><button data-q="now">Al toque</button></div></div>';
-  h+='<div class="ract"><button class="btn" id="rAdd">＋ Sonido</button><button class="btn" id="rPad">Pad…</button><button class="btn g big" id="rGo">▶ Lanzar</button></div>';
+  h+='<div class="rbar"><div class="rq"><small>Entra</small><div class="pills" id="rQ"><button class="pill" data-q="bar">Compás</button><button class="pill" data-q="beat">Tiempo</button><button class="pill" data-q="now">Toque</button></div></div>'+
+     '<button class="round" id="rGo" aria-label="Lanzar">▶</button><button class="round plus" id="rAdd" aria-label="Añadir instrumento">+</button></div>';
   $("#ritView").innerHTML=h;ritBind(i,p);RPH=-1;
-  document.querySelectorAll("#rQ button").forEach(function(b){b.classList.toggle("on",b.dataset.q===cfg.quant)});
+  document.querySelectorAll("#rQ .pill").forEach(function(b){b.classList.toggle("on",b.dataset.q===cfg.quant)});
 }
 function ritBind(i,p){
   var v=$("#ritView");
@@ -575,24 +593,26 @@ function ritBind(i,p){
   $("#rS").onchange=function(){if(this.value==="_p")return;ritPreset(p,this.value);var b=p.rt.b;if(b&&idle())setBpm(Math.round((b[0]+b[1])/2));RPG=0;guardar();dibujaRitmo()};
   $("#rM").onchange=function(){r.s=this.value;if(r.s==="6/8")r.sw=0;resizeRit(r,NeoRit.bar(r));RPG=0;guardar();dibujaRitmo()};
   $("#rL").onchange=function(){resizeRit(r,+this.value);RPG=0;guardar();dibujaRitmo()};
-  $("#rW").onchange=function(){r.sw=+this.value;guardar()};
-  v.querySelectorAll("[data-pg]").forEach(function(b){b.onclick=function(){RPG=+b.dataset.pg;dibujaRitmo()}});
-  v.querySelectorAll("[data-lab]").forEach(function(b){b.onclick=function(){var k=b.dataset.lab;r.v=r.v||{};r.v[k]=((r.v[k]||0)+1)%3;guardar();oir(k,1,r);b.querySelector("small").textContent=NeoRit.INST[k].v[r.v[k]]}});
+  $("#rW").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;r.sw=+b.dataset.w;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});guardar()};
+    v.querySelectorAll("[data-lab]").forEach(function(b){b.onclick=function(){var k=b.dataset.lab;r.v=r.v||{};r.v[k]=((r.v[k]||0)+1)%3;guardar();oir(k,1,r);b.querySelector("small").textContent=NeoRit.INST[k].v[r.v[k]]}});
   v.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){delete r.t[b.dataset.del];guardar();dibujaRitmo()}});
-  document.querySelectorAll("#rQ button").forEach(function(b){b.onclick=function(){cfg.quant=b.dataset.q;guardar();document.querySelectorAll("#rQ button").forEach(function(x){x.classList.toggle("on",x===b)});$("#qBtn").textContent="Entra: "+({bar:"compás",beat:"tiempo",now:"ya"}[cfg.quant])}});
+  document.querySelectorAll("#rQ .pill").forEach(function(b){b.onclick=function(){cfg.quant=b.dataset.q;guardar();document.querySelectorAll("#rQ .pill").forEach(function(x){x.classList.toggle("on",x===b)});$("#qBtn").textContent="Entra: "+({bar:"compás",beat:"tiempo",now:"ya"}[cfg.quant])}});
   $("#rGo").onclick=function(){lanzar(key,p)};
-  $("#rPad").onclick=function(){abrirPad(key,i)};
+  var mx=$("#rMix");if(mx)mx.onclick=function(){abrirPad(key,i)};
   $("#rAdd").onclick=function(){
     var libres=Object.keys(NeoRit.INST).filter(function(k){return!r.t[k]});
-    $("#ritView").innerHTML='<div class="rtit"><b style="color:var(--gold);font-size:15px">Añadir sonido</b><span style="flex:1"></span><button class="chip" id="rBack">Volver</button></div><div class="lib" style="overflow-y:auto">'+libres.map(function(k){return'<button class="li" data-a="'+k+'">'+esc(nombreInst(k))+'<small>toca para oír y añadir</small></button>'}).join("")+'</div>';
-    $("#rBack").onclick=dibujaRitmo;
-    $("#ritView").querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var k=b.dataset.a;r.t[k]=new Array(NeoRit.len(r)+1).join(".");guardar();oir(k,1,r);dibujaRitmo()}})};
+    var d=document.createElement("div");d.className="pop";
+    d.innerHTML='<div class="popc"><h3>Añadir instrumento <button aria-label="Cerrar">×</button></h3>'+(libres.length?'<div class="tiles">'+libres.map(function(k){return'<button class="tile" data-a="'+k+'">'+NeoRit.icon(k)+'<span>'+esc(nombreInst(k))+'</span></button>'}).join("")+'</div>':'<div class="hint">Ya añadiste todos los instrumentos.</div>')+'</div>';
+    document.body.appendChild(d);
+    var cerrar=function(){d.remove()};
+    d.addEventListener("pointerdown",function(e){if(e.target===d)cerrar()});d.querySelector("h3 button").onclick=cerrar;
+    d.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var k=b.dataset.a;r.t[k]=new Array(NeoRit.len(r)+1).join(".");guardar();oir(k,1,r);cerrar();dibujaRitmo()}})};
   // pintar casillas: toca, o arrastra para pintar varias
   var gr=$("#rGrid");
-  function setCell(el,ch){var k=el.parentNode.parentNode.dataset.k,ix=+el.dataset.i,L=NeoRit.len(r),pt=r.t[k];while(pt.length<L)pt+=pt;pt=pt.slice(0,L);
+  function setCell(el,ch){var k=el.closest(".rrow").dataset.k,ix=+el.dataset.i,L=NeoRit.len(r),pt=r.t[k];while(pt.length<L)pt+=pt;pt=pt.slice(0,L);
     r.t[k]=pt.slice(0,ix)+ch+pt.slice(ix+1);el.className=el.className.replace(/\b[xXo]\b/g,"").replace(/\s+/g," ").trim()+(ch!=="."?" "+ch:"");guardar()}
   gr.addEventListener("pointerdown",function(e){var el=e.target.closest(".c");if(!el)return;e.preventDefault();
-    var k=el.parentNode.parentNode.dataset.k,cur=el.classList.contains("X")?"X":el.classList.contains("x")?"x":el.classList.contains("o")?"o":".";
+    var k=el.closest(".rrow").dataset.k,cur=el.classList.contains("X")?"X":el.classList.contains("x")?"x":el.classList.contains("o")?"o":".";
     var nx={".":"x","x":"X","X":"o","o":"."}[cur];RDRAG={ch:nx,last:el};setCell(el,nx);if(nx!==".")oir(k,NeoRit.vel(nx),r)});
   gr.addEventListener("pointermove",function(e){if(!RDRAG)return;var el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!el.classList||!el.classList.contains("c")||el===RDRAG.last)return;RDRAG.last=el;setCell(el,RDRAG.ch)});
   ["pointerup","pointercancel","pointerleave"].forEach(function(ev){gr.addEventListener(ev,function(){RDRAG=null})});
@@ -600,10 +620,11 @@ function ritBind(i,p){
 function ritFrame(n){
   if(cfg.mode!=="ritmo")return;var p=ritPad(),go=$("#rGo");if(!p||p.m!=="rit"||!go)return;
   var i=cfg.rs||0,key=keyOf(i),v=T.voices.get(key),st=v&&!v.dead?(v.startR>n?"wait":(v.stopR&&v.stopR>n?"wstop":"play")):"";
-  var tx=st==="wait"?"Entra en el compás…":st==="wstop"?"Sale en el compás…":st==="play"?"■ Parar":"▶ Lanzar";
-  if(go.textContent!==tx){go.textContent=tx;go.classList.toggle("g",st!=="play")}
+  var tx=st==="play"||st==="wstop"?"■":"▶";
+  if(go.textContent!==tx){go.textContent=tx;go.classList.toggle("stop",tx==="■")}
+  go.classList.toggle("wait",st==="wait"||st==="wstop");
   document.querySelectorAll(".rs").forEach(function(b){var q=escena().pads[+b.dataset.j];if(!q)return;var vv=T.voices.get(keyOf(+b.dataset.j)),s=vv&&!vv.dead?(vv.startR>n?"wait":"on"):"";b.classList.toggle("on",s==="on");b.classList.toggle("wait",s==="wait")});
-  var cur=-1,r=p.rt;if(v&&!v.dead&&v.kind==="rit"&&n>=v.startR){cur=Math.floor((n-v.startR)/stepMs(r))%NeoRit.len(r);var spp=Math.min(NeoRit.len(r),NeoRit.bar(r)),pg=Math.floor(cur/spp);if(pg!==RPG&&NeoRit.len(r)>spp){RPG=pg;dibujaRitmo();return}}
+  var cur=-1,r=p.rt;if(v&&!v.dead&&v.kind==="rit"&&n>=v.startR)cur=Math.floor((n-v.startR)/stepMs(r))%NeoRit.len(r);
   if(cur!==RPH){RPH=cur;document.querySelectorAll("#rGrid .c.ph").forEach(function(c){c.classList.remove("ph")});if(cur>=0)document.querySelectorAll('#rGrid .c[data-i="'+cur+'"]').forEach(function(c){c.classList.add("ph")})}
 }
 function resizeRit(r,L){Object.keys(r.t).forEach(function(k){var pt=r.t[k];while(pt.length<L)pt+=pt.length?pt:".";r.t[k]=pt.slice(0,L)});r.len=L}

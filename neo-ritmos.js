@@ -121,7 +121,22 @@ cajaT:function(o,t,v,q){modal(o,t,185*q.p,v*.85,.22*q.d,MEMB,[1,.4,.2,.1,0],.05)
 function ritLen(r){if(r.len)return r.len;var L=0;for(var k in r.t)L=Math.max(L,r.t[k].length);return L||16}
 function ritBar(r){return{"4/4":16,"3/4":12,"6/8":12,"2/4":8}[r.s]||16}
 function ritSpb(r){return r.s==="6/8"?2:4}
-window.NeoRit={RITMOS:RITMOS,INST:INST,VARP:VARP,SND:SND,SWV:[0,.14,.25,.33],SWN:["Ninguno","Suave","Medio","Triplete"],METERS:["2/4","3/4","4/4","6/8"],
+var IC={
+drum:'<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/>',
+snare:'<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M4 12.5c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+conga:'<ellipse cx="12" cy="5" rx="6" ry="2"/><path d="M6 5l2 14c.4 1.4 7.6 1.4 8 0l2-14"/>',
+cajon:'<rect x="5" y="4" width="14" height="16" rx="2"/><circle cx="12" cy="13" r="2.6"/>',
+hat:'<path d="M3 10c4-3.5 14-3.5 18 0"/><path d="M12 7V3M12 10v11"/>',
+shaker:'<ellipse cx="12" cy="8" rx="5" ry="6"/><path d="M12 14v7"/>',
+guiro:'<rect x="3" y="8.5" width="18" height="7" rx="3.5"/><path d="M7 8.5v7M10 8.5v7M13 8.5v7M16 8.5v7"/>',
+bell:'<path d="M12 3c-4 0-6 3-6 8l-2 8h16l-2-8c0-5-2-8-6-8z"/>',
+clave:'<path d="M5 19L15 9M9 21L19 11"/>',
+clap:'<path d="M9 11l-4-4M15 11l4-4M12 8V3M7 14c0 4 2 7 5 7s5-3 5-7"/>',
+tamb:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/>',
+bongo:'<ellipse cx="7" cy="8" rx="4" ry="1.7"/><path d="M3 8l1.5 9c.3 1 5.7 1 6-0l.5-9M13 9"/><ellipse cx="17" cy="8" rx="3.3" ry="1.5"/><path d="M13.7 8l1 8c.3.9 4.3.9 4.6 0l1-8"/>'};
+var ICO={kick:"drum",sn:"snare",rim:"snare",hh:"hat",oh:"hat",clap:"clap",sh:"shaker",chaj:"shaker",guasa:"shaker",mar:"shaker",gui:"guiro",guach:"guiro",guira:"guiro",bombo:"drum",aro:"snare",tamb:"drum",tambA:"clave",cajB:"cajon",cajS:"cajon",cO:"conga",cS:"conga",cM:"conga",cL:"conga",bH:"bongo",bL:"bongo",llam:"tamb",camp:"bell",clave:"clave",caja:"snare",cajaT:"drum"};
+function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+IC[ICO[k]||"drum"]+'</svg>'}
+window.NeoRit={icon:icon,RITMOS:RITMOS,INST:INST,VARP:VARP,SND:SND,SWV:[0,.14,.25,.33],SWN:["Ninguno","Suave","Medio","Triplete"],METERS:["2/4","3/4","4/4","6/8"],
  setCtx:function(a){ac=a},len:ritLen,bar:ritBar,spb:ritSpb,
  vel:function(c){return c==="X"?1:c==="x"?.72:c==="o"?.42:0},
  stepOpts:function(r){var bar=ritBar(r);return bar===12?[12,24,48,96]:[8,16,32,64]}};

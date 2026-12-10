@@ -466,8 +466,17 @@ function proximo(){
   return T.gridR+Math.ceil((n+m-T.gridR)/q)*q;
 }
 
+/* Canción manda: con audio sonando solo se pueden tocar pads de la canción/escena que suena; para cambiar hay que detener (■) */
+function ownerOf(key){var pp=String(key).replace(/^r:/,"").split(":"),b=cfg.banks[+pp[0]];if(!b||pp[0].charAt(0)==="~")return null;
+  if(b.h){for(var i=0;i<cfg.banks.length;i++)for(var j=0;j<cfg.banks[i].scenes.length;j++)if(cfg.banks[i].scenes[j].pads.some(function(q){return q&&q.m==="grp"&&q.gb===b.id}))return i+":"+j;return null}
+  return pp[0]+":"+pp[1]}
+function ownersVivos(){var n=now(),o={};T.voices.forEach(function(v,k){if(v.dead||(v.stopR&&v.stopR<=n+5))return;var w=ownerOf(k);if(w)o[w]=1});
+  return Object.keys(o).map(function(w){var q=w.split(":"),b=cfg.banks[+q[0]],sc=b&&b.scenes[+q[1]];return(b?b.n:"Canción")+" · "+(sc?sc.n:"")})}
+function ownerOk(key){if(idle())return true;var n=now(),w=ownerOf(key);if(!w)return true;var any=false,ok=false;
+  T.voices.forEach(function(v,k){if(v.dead||(v.stopR&&v.stopR<=n+5))return;var o=ownerOf(k);if(!o)return;any=true;if(o===w)ok=true});return!any||ok}
 async function lanzar(key,p,tt){
   unlock();
+  if(!tt&&!ownerOk(key)){var ow=ownersVivos()[0]||"";toast("Está sonando «"+ow+"». Para lanzar otra canción primero detén con ■",3400);return}
   if(p.m==="grp")return grpLanzar(key,p,tt);
   var v=T.voices.get(key);
   if(v&&!v.dead){
@@ -731,14 +740,9 @@ $("#scenes").onclick=function(e){var b=e.target.closest("button,.sc");if(!b)retu
   if(b.id==="addS"){var bk=banco();bk.scenes.push({n:"Escena "+(bk.scenes.length+1),pads:[null,null,null,null,null,null,null,null]});bk.si=bk.scenes.length-1;guardar();pintaTodo();abrirMng("escena");return}
   var i=+b.dataset.s;cambiarEscena(i)};
 function cambiarEscena(i){
-  var bk=banco(),prev=bk.si,antes=bk.scenes[prev];
-  bk.si=i;guardar();pintaTodo();
-  var nueva=bk.scenes[i];if(i===prev)return;
-  // si hay algo sonando: los loops de la escena anterior (sin "fija") salen en el compás y entran los de la nueva ("arranca con la escena")
-  var hay=!idle(),autos=nueva.pads.map(function(p,j){return p&&p.au?j:-1}).filter(function(j){return j>=0});
-  if(!hay&&!autos.length)return;
-  if(hay){antes.pads.forEach(function(p,j){if(!p||p.fi)return;var k=cfg.bi+":"+prev+":"+j,v=T.voices.get(k);if(v&&!v.dead&&!v.stopR){var t=proximo();progStop(v,t);difundir({act:"stop",k:k},t)}})}
-  autos.forEach(function(j){lanzar(cfg.bi+":"+i+":"+j,nueva.pads[j])});
+  var bk=banco(),prev=bk.si;bk.si=i;guardar();pintaTodo();
+  if(i===prev||!idle())return;   // con audio sonando, cambiar de escena NO toca el audio: solo se detiene con ■
+  var nueva=bk.scenes[i];nueva.pads.forEach(function(p,j){if(p&&p.au)lanzar(cfg.bi+":"+i+":"+j,p)});
 }
 
 /* toques en los pads: entra al tocar (sin esperar) */

@@ -117,6 +117,8 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 @media (min-width:700px){.rctl #rS{flex:1 1 0}}
 .rtit{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
 .rpgx{display:none}.rpg{display:flex;gap:6px}.rpg button{flex:1;padding:7px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--mut);font-size:13px;font-weight:700}.rpg button.on{background:#2b2410;border-color:var(--gold);color:var(--gold)}
+.bubp{position:fixed;z-index:70;width:300px;max-width:calc(100vw - 16px);background:#161826;border:1px solid #3a3320;border-radius:16px;padding:12px;box-shadow:0 12px 40px #000a;display:flex;flex-direction:column;gap:10px}
+.bubp input{background:#0d0f1a;color:var(--fg);border:1px solid #3a3320;border-radius:10px;padding:10px;font:inherit}
 .crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:#12141f;border-left:5px solid var(--acc,#e8b94a);font-size:14px;margin:0 0 8px}
 .crumb .cb{background:transparent;border:1px solid #3a3320;color:var(--fg);border-radius:10px;padding:6px 10px;font:inherit;font-weight:700}
 .crumb .cs{color:var(--mut);cursor:pointer;text-decoration:underline dotted}.crumb i{color:var(--mut);font-style:normal}.crumb b.lv{color:var(--mut);cursor:pointer}.crumb b.now{color:var(--acc,#e8b94a);font-size:16px}
@@ -205,7 +207,7 @@ body[data-niv=libre] #modeSeg button.on{background:#4aa8ff;color:#12100a}body[da
 <div class="sub">
   <div class="seg" id="modeSeg"><button data-m="cancion">Canción</button><button data-m="libre">Libre</button><button data-m="ritmo">Ritmo</button></div>
   <button class="pill cnt" id="cntBtn" aria-label="Conteo de entrada"></button>
-  <button class="pill" id="undoBtn" hidden title="Deshacer el último cambio">↶ Deshacer</button><button class="pill" id="clrBtn" hidden title="Dejar todos los pads de Libre vacíos">🧹 Limpiar</button>
+  <button class="pill" id="undoBtn" hidden title="Deshacer el último cambio">↶ Deshacer</button><button class="pill" id="colBtn" hidden title="Nombre, color, duplicar o eliminar esta parte">🎨 Parte</button><button class="pill" id="clrBtn" hidden title="Dejar todos los pads de Libre vacíos">🧹 Limpiar</button>
   <div class="chips" id="chips"></div>
 </div>
 <button id="allBtn" class="go" aria-label="Lanzar escena"><span class="gi"></span></button>
@@ -683,7 +685,7 @@ function tieneContenido(p){return !!p&&(p.m==="grp"?grpKeys(p).length>0:p.m==="r
 function limpiaVacios(){if(!$("#ovPad").hidden)return;cfg.banks.forEach(function(b){b.scenes.forEach(function(sc){sc.pads.forEach(function(p,i){if(p&&p.m!=="rit"&&p.m!=="grp"&&!p.aid)sc.pads[i]=null})})})}
 function colorDe(p,i){return COL[(p&&p.c!=null?p.c:i)%COL.length]}
 function pintaModo(){
-  document.querySelectorAll("#modeSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.m===cfg.mode);b.hidden=b.dataset.m!=="cancion"&&!cfg.ctx});document.body.dataset.niv=!cfg.ctx?"cancion":cfg.mode==="ritmo"?"ritmo":"libre";var cm=$("#crumbM");cm.hidden=true;$("#undoBtn").hidden=!cfg.ctx;$("#clrBtn").hidden=!(cfg.ctx&&cfg.mode==="libre");
+  document.querySelectorAll("#modeSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.m===cfg.mode);b.hidden=b.dataset.m!=="cancion"&&!cfg.ctx});document.body.dataset.niv=!cfg.ctx?"cancion":cfg.mode==="ritmo"?"ritmo":"libre";var cm=$("#crumbM");cm.hidden=true;$("#undoBtn").hidden=!cfg.ctx;$("#clrBtn").hidden=!(cfg.ctx&&cfg.mode==="libre");$("#colBtn").hidden=!(cfg.ctx&&cfg.mode==="libre");var bp=document.getElementById("bubP");if(bp&&!cfg.ctx)bp.remove();
   var can=cfg.mode==="cancion",rm=cfg.mode==="ritmo";$("#scenes").hidden=!can;$("#libre").hidden=true;$("#main").hidden=rm;$("#qBtn").hidden=rm;$("#allBtn").hidden=rm;pintaCnt();$("#ritView").hidden=!rm;
   if(can){
     var h="";cfg.banks.forEach(function(b,i){if(b.h)return;var dot=b.c!=null?'<i class="dot" style="background:'+COL[b.c%COL.length]+'"></i>':'';
@@ -755,6 +757,22 @@ function entrar(i){var p=escena().pads[i];if(!p)return;
   else if(p.m!=="grp")return;
   var hi=bIdx(p.gb);if(hi<0){var nb=crearBancoParte(p.n||"parte");p.gb=nb.id;hi=bIdx(nb.id)}
   cfg.ctx={bi:cfg.bi,si:banco().si,pi:i};cfg.bi=hi;cfg.banks[hi].si=0;cfg.mode="libre";cfg.rs=0;RPK=false;guardar();pintaTodo()}
+function dupPad(bi,si,pi){var pads=cfg.banks[bi].scenes[si].pads,p=pads[pi];if(!p)return false;var j=pads.indexOf(null);if(j<0){toast("No hay un hueco libre en esta escena");return false}
+  var c=JSON.parse(JSON.stringify(p));c.n=(p.n||"Pad")+" copia";c.autoN=0;
+  if(c.m==="grp"){var hi=bIdx(p.gb);if(hi>=0){var nb=JSON.parse(JSON.stringify(cfg.banks[hi]));nb.id=bnId();nb.n="Capas de "+c.n;cfg.banks.push(nb);c.gb=nb.id}}
+  pads[j]=c;guardar();toast("Pad duplicado en el hueco "+(j+1));return true}
+async function elimParte(){var c=cfg.ctx;if(!c)return;if(!await ask("¿Eliminar esta parte y sus capas? (puedes deshacerlo)"))return;
+  var par=cfg.banks[c.bi].scenes[c.si].pads[c.pi];grpKeys(par).forEach(function(a){var w=T.voices.get(a[0]);if(w)killVoz(w)});cfg.banks[c.bi].scenes[c.si].pads[c.pi]=null;salir()}
+/* burbuja flotante: nombre, color, duplicar y eliminar la parte */
+function burbujaParte(btn){var old=document.getElementById("bubP");if(old){old.remove();return}var pt=parteDe();if(!pt)return;
+  var d=document.createElement("div");d.id="bubP";d.className="bubp";
+  d.innerHTML='<input type="text" id="bpN" value="'+esc(pt.n||"")+'" placeholder="Nombre de la parte" maxlength="40"><div class="sw" id="bpC">'+COL.map(function(c,j){return'<button data-c="'+j+'" style="--c:'+c+'" class="'+((pt.c==null?(cfg.ctx.pi):pt.c)%COL.length===j?"on":"")+'"></button>'}).join("")+'</div><div class="two"><button class="btn" id="bpD">⧉ Duplicar parte</button><button class="btn r" id="bpX">Eliminar parte</button></div>';
+  document.body.appendChild(d);var r=btn.getBoundingClientRect();d.style.top=(r.bottom+8)+"px";d.style.left=Math.max(8,Math.min(r.left,innerWidth-d.offsetWidth-8))+"px";
+  d.querySelector("#bpN").oninput=function(){pt.n=this.value;pt.autoN=0;guardar()};
+  d.querySelector("#bpC").onclick=function(e){var b=e.target.closest("button");if(!b)return;pt.c=+b.dataset.c;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});guardar()};
+  d.querySelector("#bpD").onclick=function(){var c=cfg.ctx;if(dupPad(c.bi,c.si,c.pi))d.remove()};
+  d.querySelector("#bpX").onclick=function(){d.remove();elimParte()};
+  setTimeout(function(){var f=function(e){if(!d.contains(e.target)&&e.target!==btn){d.remove();document.removeEventListener("pointerdown",f,true)}};document.addEventListener("pointerdown",f,true)},0)}
 function salir(){var c=cfg.ctx;if(!c)return;cfg.ctx=null;cfg.bi=Math.min(c.bi,cfg.banks.length-1);banco().si=Math.min(c.si,banco().scenes.length-1);cfg.mode="cancion";guardar();pintaTodo()}
 function parteDe(){var c=cfg.ctx;if(!c)return null;var b=cfg.banks[c.bi],s=b&&b.scenes[c.si];return s&&s.pads[c.pi]||null}
 function crumbHTML(){var c=cfg.ctx;if(!c)return"";var b=cfg.banks[c.bi],sc=b&&b.scenes[c.si],pt=parteDe();
@@ -766,7 +784,7 @@ document.addEventListener("click",function(e){var cr=e.target.closest(".crumb");
   else if(b.dataset.c1||b.dataset.c2){salir()}
   else if(b.dataset.c3){cfg.mode="libre";guardar();pintaTodo()}});
 function penClick(i){var p=escena().pads[i];if(!p)return;
-  if(!cfg.ctx){abrirPad(keyOf(i),i);return}
+  if(!cfg.ctx){if(p.m==="grp"||p.m==="rit"){entrar(i);return}abrirPad(keyOf(i),i);return}
   if(p.m==="rit"){cfg.mode="ritmo";cfg.rs=i;RPK=!(p.rt&&Object.keys(p.rt.t).length);RMIX=true;guardar();pintaTodo()}
   else abrirPad(keyOf(i),i)}
 document.addEventListener("keydown",function(e){
@@ -814,7 +832,7 @@ function pintaGo(){
 $("#exc").checked=cfg.excl!==false;$("#exc").onchange=function(){cfg.excl=this.checked;guardar()};
 $("#klk").checked=KEYLOCK;$("#klk").onchange=function(){KEYLOCK=this.checked;try{localStorage.setItem("neopads_keylock",KEYLOCK?"1":"0")}catch(e){}T.voices.forEach(function(v){if(!v.dead&&v.kind==="aud"&&v.lk)pitchSet(v,ptEff(v,v.p))})};
 $("#splitSel").value=SPLIT;$("#splitSel").onchange=function(){setSplit(this.value)};
-$("#undoBtn").onclick=deshacer;$("#clrBtn").onclick=limpiarLibre;
+$("#colBtn").onclick=function(){burbujaParte(this)};$("#undoBtn").onclick=deshacer;$("#clrBtn").onclick=limpiarLibre;
 $("#cntBtn").onclick=function(){cfg.conteo=!cfg.conteo;guardar();pintaCnt()};
 $("#qBtn").onclick=function(){cfg.quant={bar:"beat",beat:"now",now:"bar"}[cfg.quant];guardar();pintaTodo()};
 $("#cfgBtn").onclick=function(){$("#mst").value=cfg.master;$("#clk").checked=!!cfg.click;$("#mstO").textContent=Math.round(cfg.master*100);$("#drFolder").value=DR.folder||"";$("#drKey").value=DR.key||"";libRefresh();$("#ovCfg").hidden=false};
@@ -881,7 +899,7 @@ function abrirPad(k,i){
   (p.m==="rit"||p.m==="grp"?'':'<div class="row"><span>BPM audio</span><input type="number" id="pB" value="'+(p.bo||"")+'" placeholder="Si se pone, se ajusta al tempo" inputmode="numeric"></div><div class="hint">Con los BPM del audio, el loop se estira para durar compases exactos y entra siempre justo con el metrónomo (cambia un poco el tono).</div>')+
   '<label class="row"><input type="checkbox" id="pAu"'+(p.au?" checked":"")+'> <span style="width:auto;color:var(--fg)">Arranca al entrar a la escena</span></label>'+
   '<label class="row"><input type="checkbox" id="pFi"'+(p.fi?" checked":"")+'> <span style="width:auto;color:var(--fg)">Sigue sonando al cambiar de escena</span></label>'+
-  '<div class="two" style="margin-top:14px"><button class="btn" id="pT">▶ Probar</button><button class="btn r" id="pD">Eliminar pad</button></div>';
+  '<div class="two" style="margin-top:14px"><button class="btn" id="pT">▶ Probar</button><button class="btn r" id="pD">Eliminar pad</button></div>'+(!cfg.ctx?'<button class="btn" id="pDup" style="width:100%;margin-top:8px">⧉ Duplicar pad</button>':'');
   $("#padSheet").innerHTML=h;$("#ovPad").hidden=false;
   $("#padSheet").querySelector("[data-close]").onclick=function(){$("#ovPad").hidden=true;pintaTodo()};
   var g=function(id){return $("#"+id)};
@@ -898,6 +916,7 @@ function abrirPad(k,i){
   [["pV","v"],["pLo","lo"],["pHi","hi"],["pFl","fl"],["pRv","rv"],["pT","pt"]].forEach(function(a){g(a[0]).oninput=function(){p[a[1]]=+this.value;this.parentNode.querySelector("output").textContent=fmt(a[1],+this.value);var v=T.voices.get(curKey);if(v&&!v.dead)fx(v,p);guardar()}});
   if(g("pB"))g("pB").onchange=function(){p.bo=+this.value||0;guardar()};g("pAu").onchange=function(){p.au=this.checked;guardar()};g("pFi").onchange=function(){p.fi=this.checked;guardar()};
   g("pT").onclick=function(){lanzar(curKey,p)};
+  if(g("pDup"))g("pDup").onclick=function(){if(dupPad(cfg.bi,banco().si,curIdx)){$("#ovPad").hidden=true;pintaTodo()}};
   g("pD").onclick=async function(){if(!await ask("¿Eliminar este pad?"))return;var v=T.voices.get(curKey);if(v)killVoz(v);var gp=escena().pads[curIdx];if(gp&&gp.m==="grp")grpKeys(gp).forEach(function(a){var w=T.voices.get(a[0]);if(w)killVoz(w)});escena().pads[curIdx]=null;guardar();$("#ovPad").hidden=true;pintaTodo()};
 }
 function fmt(k,v){if(k==="pt")return(v>0?"+":"")+v+" st";return k==="v"||k==="rv"?Math.round(v*100):k==="fl"?(v===0?"0":(v<0?"◀ ":"")+Math.round(Math.abs(v)*100)+(v>0?" ▶":"")):(v>0?"+":"")+v}
@@ -1086,6 +1105,8 @@ function elegirCompletoOSeparado(p,i,id,done){
   d.addEventListener("pointerdown",function(e){if(e.target===d)cerrar()});d.querySelector("h3 button").onclick=cerrar;
   d.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){cerrar();ritPreset(p,id);var bb=p.rt.b;if(bb&&idle())setBpm(Math.round((bb[0]+bb[1])/2));
     if(b.dataset.o==="sep"&&N>1){escena().pads[i]=p;distribuir(p,i)}else{RPK=false;guardar();dibujaRitmo()}}})}
+function autoNombre(p){if(!p||!p.rt||p.autoN===0)return;if(!(p.autoN||!p.n||/^Pad \d$|^Mi ritmo$/.test(p.n)))return;var ks=Object.keys(p.rt.t);if(!ks.length)return;
+  var nm=ks.slice(0,2).map(nombreInst).join(" + ")+(ks.length>2?" +"+(ks.length-2):"");p.n=nm;p.rt.n=nm;p.autoN=1}
 function nombreInst(k){return(NeoRit.INST[k]||{n:k}).n}
 /* ---------- Modo Ritmo (pantalla principal) ---------- */
 var RPG=0,RSEL=-1,RDRAG=null,RPH=-1;
@@ -1149,7 +1170,7 @@ function ritBind(i,p){
     var gr0=$("#rPick");
     v.querySelectorAll("[data-pk]").forEach(function(b){b.onclick=function(){var k=b.dataset.pk,y=gr0.scrollTop;
       if(r.t[k]){delete r.t[k];if(r.v)delete r.v[k]}else{r.t[k]=new Array(NeoRit.len(r)+1).join(".");oir(k,1,r)}
-      guardar();dibujaRitmo();var g2=$("#rPick");if(g2)g2.scrollTop=y}});
+      autoNombre(p);guardar();dibujaRitmo();var g2=$("#rPick");if(g2)g2.scrollTop=y}});
     v.querySelectorAll("[data-smp]").forEach(function(b){b.onclick=function(){smElegir(r,function(){RPK=true;dibujaRitmo()})}});
     v.querySelectorAll("[data-ps]").forEach(function(b){b.onclick=function(){elegirCompletoOSeparado(p,i,b.dataset.ps)}});
     $("#rNext").onclick=function(){RPK=false;dibujaRitmo()};
@@ -1159,7 +1180,7 @@ function ritBind(i,p){
   $("#rL").onchange=function(){resizeRit(r,+this.value);RPG=0;guardar();dibujaRitmo()};
   $("#rW").onclick=function(e){var b=e.target.closest("button");if(!b||b.disabled)return;r.sw=+b.dataset.w;this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});guardar()};
     v.querySelectorAll("[data-lab]").forEach(function(b){b.onclick=function(){var k=b.dataset.lab;r.v=r.v||{};r.v[k]=((r.v[k]||0)+1)%3;guardar();oir(k,1,r);b.querySelector("small").textContent=NeoRit.INST[k].v[r.v[k]]}});
-  v.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){delete r.t[b.dataset.del];guardar();dibujaRitmo()}});
+  v.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){delete r.t[b.dataset.del];autoNombre(p);guardar();dibujaRitmo()}});
   document.querySelectorAll("#rQ .pill").forEach(function(b){b.onclick=function(){cfg.quant=b.dataset.q;guardar();document.querySelectorAll("#rQ .pill").forEach(function(x){x.classList.toggle("on",x===b)});$("#qBtn").textContent="Entra: "+({bar:"compás",beat:"tiempo",now:"ya"}[cfg.quant])}});
   $("#rGo").onclick=function(){lanzar(key,p)};
   var sp=$("#rSep");if(sp)sp.onclick=async function(){if(await ask("¿Separar este ritmo en un pad por instrumento? Usará los pads libres de esta escena."))distribuir(p,i)};
@@ -1180,7 +1201,7 @@ function ritBind(i,p){
     var cerrar=function(){d.remove()};
     d.addEventListener("pointerdown",function(e){if(e.target===d)cerrar()});d.querySelector("h3 button").onclick=cerrar;
     d.querySelectorAll("[data-smp]").forEach(function(b){b.onclick=function(){cerrar();smElegir(r,function(){dibujaRitmo()})}});
-    d.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var k=b.dataset.a;r.t[k]=new Array(NeoRit.len(r)+1).join(".");guardar();oir(k,1,r);cerrar();dibujaRitmo()}})};
+    d.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){var k=b.dataset.a;r.t[k]=new Array(NeoRit.len(r)+1).join(".");autoNombre(p);guardar();oir(k,1,r);cerrar();dibujaRitmo()}})};
   // pintar casillas: toca, o arrastra para pintar varias
   var gr=$("#rGrid");
   function setCell(el,ch){var k=el.closest(".rrow").dataset.k,ix=+el.dataset.i,L=NeoRit.len(r),pt=r.t[k];while(pt.length<L)pt+=pt;pt=pt.slice(0,L);

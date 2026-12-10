@@ -117,6 +117,8 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
 @media (min-width:700px){.rctl #rS{flex:1 1 0}}
 .rtit{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
 .rpgx{display:none}.rpg{display:flex;gap:6px}.rpg button{flex:1;padding:7px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--mut);font-size:13px;font-weight:700}.rpg button.on{background:#2b2410;border-color:var(--gold);color:var(--gold)}
+.trashz{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:78px;height:78px;border-radius:50%;background:#2a1117;border:2px solid #ff5470;color:#ff5470;display:none;align-items:center;justify-content:center;z-index:290;transition:transform .12s,background .12s}
+body.dnd .trashz{display:flex}.trashz.on{background:#ff5470;color:#12100a;transform:translateX(-50%) scale(1.25)}
 .bubp{position:fixed;z-index:70;width:300px;max-width:calc(100vw - 16px);background:#161826;border:1px solid #3a3320;border-radius:16px;padding:12px;box-shadow:0 12px 40px #000a;display:flex;flex-direction:column;gap:10px}
 .bubp input{background:#0d0f1a;color:var(--fg);border:1px solid #3a3320;border-radius:10px;padding:10px;font:inherit}
 .crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:#12141f;border-left:5px solid var(--acc,#e8b94a);font-size:14px;margin:0 0 8px}
@@ -689,7 +691,7 @@ function limpiaVacios(){if(!$("#ovPad").hidden)return;var ch=false,enR=cfg.mode=
   if(vac){sc.pads[i]=null;ch=true}})})});if(ch)guardar()}
 function colorDe(p,i){return COL[(p&&p.c!=null?p.c:i)%COL.length]}
 function pintaModo(){
-  document.querySelectorAll("#modeSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.m===cfg.mode);b.hidden=b.dataset.m!=="cancion"&&!cfg.ctx});document.body.dataset.niv=!cfg.ctx?"cancion":cfg.mode==="ritmo"?"ritmo":"libre";var cm=$("#crumbM");cm.hidden=true;$("#undoBtn").hidden=!cfg.ctx;$("#clrBtn").hidden=!(cfg.ctx&&cfg.mode==="libre");$("#colBtn").hidden=!(cfg.ctx&&cfg.mode==="libre");var bp=document.getElementById("bubP");if(bp&&!cfg.ctx)bp.remove();
+  document.querySelectorAll("#modeSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.m===cfg.mode);b.hidden=b.dataset.m!=="cancion"&&!cfg.ctx});document.body.dataset.niv=!cfg.ctx?"cancion":cfg.mode==="ritmo"?"ritmo":"libre";var cm=$("#crumbM");cm.hidden=true;$("#undoBtn").hidden=false;$("#clrBtn").hidden=!(cfg.ctx&&cfg.mode==="libre");$("#colBtn").hidden=!(cfg.ctx&&cfg.mode==="libre");var bp=document.getElementById("bubP");if(bp&&!cfg.ctx)bp.remove();
   var can=cfg.mode==="cancion",rm=cfg.mode==="ritmo";$("#scenes").hidden=!can;$("#libre").hidden=true;$("#main").hidden=rm;$("#qBtn").hidden=rm;$("#allBtn").hidden=rm;pintaCnt();$("#ritView").hidden=!rm;
   if(can){
     var h="";cfg.banks.forEach(function(b,i){if(b.h)return;var dot=b.c!=null?'<i class="dot" style="background:'+COL[b.c%COL.length]+'"></i>':'';
@@ -1063,16 +1065,23 @@ function dndStart(i,el,e){
   if(DND)return;var r=el.getBoundingClientRect(),g=el.cloneNode(true);
   g.style.cssText="position:fixed;z-index:300;pointer-events:none;opacity:.92;width:"+r.width+"px;height:"+r.height+"px;left:"+r.left+"px;top:"+r.top+"px;box-shadow:0 10px 30px #000a;transform:scale(1.06)";
   g.classList.add("dghost");document.body.appendChild(g);el.classList.add("dragging");
+  if(!document.getElementById("dndTrash")){var tz=document.createElement("div");tz.id="dndTrash";tz.className="trashz";tz.setAttribute("aria-label","Soltar aquí para eliminar");tz.innerHTML='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';document.body.appendChild(tz)}
   DND={i:i,el:el,g:g,dx:e.clientX-r.left,dy:e.clientY-r.top,tg:null};document.body.classList.add("dnd");
   try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}
 document.addEventListener("pointermove",function(e){if(!DND)return;
   DND.g.style.left=(e.clientX-DND.dx)+"px";DND.g.style.top=(e.clientY-DND.dy)+"px";
-  var d=dndDestino(e.clientX,e.clientY);var el=d&&d.el;
+  var ov=sobreBasura(e.clientX,e.clientY);DND.bas=ov;document.getElementById("dndTrash").classList.toggle("on",ov);
+  var d=ov?null:dndDestino(e.clientX,e.clientY);var el=d&&d.el;
   if(DND.tg&&DND.tg!==el)DND.tg.classList.remove("dtgt");if(el&&(d.to||d.esc)&&!(d.to&&d.to[2]===DND.i)){el.classList.add("dtgt");DND.tg=el}else DND.tg=null;
   DND.d=d});
-function dndFin(e,cancel){if(!DND)return;var D=DND;DND=null;document.body.classList.remove("dnd");D.g.remove();D.el.classList.remove("dragging");if(D.tg)D.tg.classList.remove("dtgt");
+function sobreBasura(x,y){var t=document.getElementById("dndTrash");if(!t)return false;var r=t.getBoundingClientRect();return x>=r.left-14&&x<=r.right+14&&y>=r.top-14&&y<=r.bottom+14}
+function elimPadAt(bi,si,i){var pads=cfg.banks[bi].scenes[si].pads,p=pads[i];if(!p)return;var v=T.voices.get(bi+":"+si+":"+i);if(v)killVoz(v);
+  if(p.m==="grp")grpKeys(p).forEach(function(a){var w=T.voices.get(a[0]);if(w)killVoz(w)});pads[i]=null;if(cfg.rs===i&&cfg.mode==="ritmo")RPK=false;guardar();toast("Pad eliminado · ↶ Deshacer lo recupera",3000)}
+function dndFin(e,cancel){if(!DND)return;var D=DND;DND=null;var enBas=sobreBasura(e.clientX,e.clientY);var tz=document.getElementById("dndTrash");if(tz)tz.classList.remove("on");document.body.classList.remove("dnd");D.g.remove();D.el.classList.remove("dragging");if(D.tg)D.tg.classList.remove("dtgt");
   DNDJ=true;setTimeout(function(){DNDJ=false},120);
-  if(cancel)return;var d=D.d||dndDestino(e.clientX,e.clientY);if(!d)return;
+  if(cancel)return;
+  if(enBas){elimPadAt(cfg.bi,banco().si,D.i);if(cfg.mode==="ritmo")dibujaRitmo();else pintaTodo();return}
+  var d=D.d||dndDestino(e.clientX,e.clientY);if(!d)return;
   var bi=cfg.bi,si=banco().si,a=[bi,si,D.i];
   if(d.to){if(d.to[2]===D.i)return;moverPad(a,d.to)}
   else if(d.esc){var h=dndHueco(d.esc[0],d.esc[1]);if(h<0){toast("Esa escena no tiene un lugar libre");return}moverPad(a,[d.esc[0],d.esc[1],h]);toast("Pad movido")}

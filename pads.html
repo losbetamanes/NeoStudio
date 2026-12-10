@@ -196,7 +196,7 @@ body[data-niv=libre] #modeSeg button.on{background:#4aa8ff;color:#12100a}body[da
 </head>
 <body>
 <div class="top">
-  <span class="brand">NEOPADS</span>
+  <a class="brand" id="brandLink" href="index.html" style="text-decoration:none;color:inherit" aria-label="Ir al inicio de NeoStudio">NEOPADS</a>
   <button class="chipb art" id="artBtn" aria-label="Artista"><span id="artN">Artista</span> ▾</button>
   <button class="chipb" id="syncBtn" aria-label="Tocar juntos">🔗</button>
   <button class="chipb" id="cfgBtn" aria-label="Ajustes">⚙</button>
@@ -842,7 +842,8 @@ function pintaGo(){
 $("#exc").checked=cfg.excl!==false;$("#exc").onchange=function(){cfg.excl=this.checked;guardar()};
 $("#klk").checked=KEYLOCK;$("#klk").onchange=function(){KEYLOCK=this.checked;try{localStorage.setItem("neopads_keylock",KEYLOCK?"1":"0")}catch(e){}T.voices.forEach(function(v){if(!v.dead&&v.kind==="aud"&&v.lk)pitchSet(v,ptEff(v,v.p))})};
 $("#splitSel").value=SPLIT;$("#splitSel").onchange=function(){setSplit(this.value)};
-$("#colBtn").onclick=function(){burbujaParte(this)};$("#undoBtn").onclick=deshacer;$("#clrBtn").onclick=limpiarLibre;
+$("#colBtn").onclick=function(){burbujaParte(this)};$("#undoBtn").onclick=deshacer;
+$("#brandLink").onclick=async function(e){if(idle())return;e.preventDefault();if(await ask("Está sonando audio y al salir se detiene. ¿Ir al inicio de NeoStudio?"))location.href="index.html"};$("#clrBtn").onclick=limpiarLibre;
 $("#cntBtn").onclick=function(){cfg.conteo=!cfg.conteo;guardar();pintaCnt()};
 $("#qBtn").onclick=function(){cfg.quant={bar:"beat",beat:"now",now:"bar"}[cfg.quant];guardar();pintaTodo()};
 $("#cfgBtn").onclick=function(){$("#mst").value=cfg.master;$("#clk").checked=!!cfg.click;$("#mstO").textContent=Math.round(cfg.master*100);$("#drFolder").value=DR.folder||"";$("#drKey").value=DR.key||"";libRefresh();$("#ovCfg").hidden=false};

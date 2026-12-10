@@ -219,6 +219,7 @@ input[type=text],input[type=number],input[type=password]{width:100%;background:v
   <div class="row"><span>Volumen general</span><input type="range" id="mst" min="0" max="1" step=".01"><output id="mstO"></output></div>
   <div class="row"><span>Salida</span><select id="splitSel"><option value="off">Estéreo normal</option><option value="cl">Click a la izquierda · música a la derecha (mono)</option><option value="cr">Click a la derecha · música a la izquierda (mono)</option></select></div>
   <div class="hint">Para sacar el click por in-ear y la música por el PA con un solo cable estéreo. Vale para este dispositivo.</div>
+  <label class="row"><input type="checkbox" id="klk"> <span style="width:auto;color:var(--fg)">Mantener la tonalidad al cambiar el tempo (los loops no cambian de tono)</span></label>
   <label class="row"><input type="checkbox" id="clk"> <span style="width:auto;color:var(--fg)">Click del metrónomo mientras suena algo</span></label>
   <div class="hint"><b>Entrada de los pads:</b> “compás” espera al siguiente compás (el pad parpadea y entra justo a tiempo). “Tiempo” entra en el siguiente pulso. “Ya” entra al instante.</div>
   <h3 style="margin-top:18px">Carpeta de Google Drive</h3>
@@ -308,6 +309,7 @@ function enLib(id){return LIB.some(function(x){return x.id===id})}
 
 /* ---------- audio ---------- */
 var ac=null,master,comp,revIn,revNode,clickBus,mrg;
+var KEYLOCK=(function(){try{return localStorage.getItem("neopads_keylock")!=="0"}catch(e){return true}})();
 var SPLIT=(function(){try{return localStorage.getItem("neopads_split")||"off"}catch(e){return"off"}})();
 /* Salida dividida: el click por un canal (in-ear) y la música, en mono, por el otro (PA) */
 function routeOut(){if(!ac||!comp)return;try{comp.disconnect();clickBus.disconnect()}catch(e){}
@@ -362,7 +364,7 @@ function mkVoz(key,p,buf,startR,stopR){
     if(p.bo>0){var nb=Math.max(1,Math.round(dur*p.bo/60/cfg.beats));v.rate=dur/(nb*barS);v.lk=1}
     else{var nb2=Math.max(1,Math.round(dur/barS));var r2=dur/(nb2*barS);if(Math.abs(r2-1)<.1){v.rate=r2;v.lk=1}}
   }else if(p.bo>0){v.rate=cfg.bpm/p.bo;v.lk=1}
-  var s=a.createBufferSource();s.buffer=buf;s.playbackRate.value=v.rate;s.loop=p.m==="loop";s.connect(vg);v.s=s;
+  v.rate0=v.rate;var s=a.createBufferSource();s.buffer=buf;s.playbackRate.value=v.rate;s.loop=p.m==="loop";s.connect(vg);v.s=s;
   var tA=toAC(startR)-(v.lat||0),cur=a.currentTime,off=0;
   if(tA<cur+.02){
     var el=(cur+.02-tA),d2=buf.duration/v.rate;
@@ -414,6 +416,7 @@ function mkShift(a){
   return{i:inn,o:out,lat:0,
     set:function(ratio){var A=Math.min(.45,Math.abs(1-ratio)*P);this.lat=A/2;taps.forEach(function(t){if(ratio>=1){t.d.delayTime.value=A;t.mg.gain.value=-A}else{t.d.delayTime.value=0;t.mg.gain.value=A}})},
     stop:function(){taps.forEach(function(t){try{t.ms.stop();t.ws.stop();t.d.disconnect();t.g.disconnect()}catch(e){}});try{inn.disconnect();out.disconnect()}catch(e){}}}}
+function ptEff(v,p){var st=+(p&&p.pt)||0;if(KEYLOCK&&v.lk&&v.rate0&&v.rate)st-=12*Math.log2(v.rate/v.rate0);return Math.abs(st)<.03?0:st}
 function pitchSet(v,st){
   if(!v||v.dead)return;var a=ctx();
   if(!st){if(v.sh){try{v.vg.disconnect();v.sh.stop()}catch(e){}v.sh=null;v.lat=0;try{v.vg.connect(v.g)}catch(e){}}return}
@@ -421,7 +424,7 @@ function pitchSet(v,st){
   v.sh.set(Math.pow(2,st/12));v.lat=v.sh.lat}
 function fx(v,p){
   v.g.gain.value=p.v==null?.8:p.v;v.lo.gain.value=p.lo||0;v.hi.gain.value=p.hi||0;v.rs.gain.value=p.rv||0;
-  if(v.sh||p.pt)pitchSet(v,+p.pt||0);
+  if(v.sh||p.pt||(KEYLOCK&&v.lk))pitchSet(v,ptEff(v,p));
   var f=p.fl||0;if(f<=0){v.fl.type="lowpass";v.fl.frequency.value=20000*Math.pow(.01,-f)*1;if(f===0)v.fl.frequency.value=22000}
   else{v.fl.type="highpass";v.fl.frequency.value=20+Math.pow(f,2)*3500}
 }
@@ -607,7 +610,7 @@ function rebase(nb){
   T.voices.forEach(function(v){if(v.dead)return;
     v.startR=n-(n-v.startR)*k;
     if(v.stopR&&v.stopR>n)v.stopR=n-(n-v.stopR)*k;
-    if(v.kind==="aud"&&v.lk&&v.s){v.rate*=nb/ob;try{v.s.playbackRate.value=v.rate}catch(e){}}});
+    if(v.kind==="aud"&&v.lk&&v.s){v.rate*=nb/ob;try{v.s.playbackRate.value=v.rate}catch(e){}if(KEYLOCK||v.sh)pitchSet(v,ptEff(v,v.p))}});
   cfg.bpm=nb}
 function glideStep(){
   var n=now(),dt=Math.min(.2,(n-G.last)/1000);G.last=n;
@@ -739,6 +742,7 @@ var GOT={lanzar:"Lanzar escena",relevo:"Relevo: sale lo que suena y entra esta e
 function pintaGo(){
   var b=$("#allBtn");if(!b||b.hidden)return;var g=goInfo(),key=g.est+"|"+g.nom+"|"+g.c;if(key===goTxt)return;goTxt=key;
   b.dataset.st=g.est;b.querySelector(".gi").innerHTML=GOI[g.est==="vacio"?"lanzar":g.est];b.setAttribute("aria-label",GOT[g.est]);b.title=GOT[g.est]+" · "+g.nom}
+$("#klk").checked=KEYLOCK;$("#klk").onchange=function(){KEYLOCK=this.checked;try{localStorage.setItem("neopads_keylock",KEYLOCK?"1":"0")}catch(e){}T.voices.forEach(function(v){if(!v.dead&&v.kind==="aud"&&v.lk)pitchSet(v,ptEff(v,v.p))})};
 $("#splitSel").value=SPLIT;$("#splitSel").onchange=function(){setSplit(this.value)};
 $("#cntBtn").onclick=function(){cfg.conteo=!cfg.conteo;guardar();pintaCnt()};
 $("#qBtn").onclick=function(){cfg.quant={bar:"beat",beat:"now",now:"bar"}[cfg.quant];guardar();pintaTodo()};
